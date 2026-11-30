@@ -78,6 +78,23 @@
       font-family: 'Inter', system-ui, sans-serif; }
     footer.site a { font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--dim); text-decoration: none; }
     footer.site a:hover { color: var(--ink); }
+    sup.fn {
+      cursor: help; font-size: .62em; font-weight: 600; line-height: 0;
+      font-family: 'Inter', system-ui, sans-serif; color: var(--dim); padding: 0 1px;
+      transition: color .2s ease;
+    }
+    sup.fn:hover { color: var(--ink); text-decoration: underline; }
+    #tip {
+      position: fixed; z-index: 999; display: none; max-width: 340px;
+      background: #fff; color: var(--ink); border: 1px solid var(--line); border-radius: 10px;
+      padding: 13px 15px; box-shadow: 0 10px 34px rgba(0,0,0,.13);
+      font-family: 'Inter', system-ui, sans-serif; font-size: 12.5px; line-height: 1.55;
+    }
+    #tip .t { display: block; margin-bottom: 5px; color: var(--dim); font-size: 10.5px;
+      letter-spacing: .18em; text-transform: uppercase; }
+    #tip em { font-style: italic; }
+    #tip a { color: var(--dim); }
+    #tip a:hover { color: var(--ink); }
     @media (max-width: 600px) {
       main h2 { margin-top: 52px; }
       html, body { overflow-x: hidden; }
@@ -122,11 +139,11 @@
 
     <h2 class="r">3. Почему задерживаются: идентичность, социальный капитал и ловушка «карьеры»</h2>
 <p>Если вступление объясняется дефицитарными потребностями, то задержка — переходом к бытийным потребностям и к тому, что Маслоу называл самоактуализацией, но с поправкой на среду. Фирма не просто удовлетворяет потребности — она производит идентичность, и эта идентичность со временем становится самоценной.</p>
-<p>Первый механизм — интернализация роли. По мере участия роль «хулигана» перестаёт быть одной из ролей и становится основной. Французское исследование «карьеры хулигана» прямо описывает этот процесс: у людей с «долгой карьерой» общим является «постоянное и прогрессивное построение идентичностей». Возвращение в группу после перерыва переживается как «вторая жизнь», как то, чего им не хватало. Группа становится референтной средой, по отношению к которой другие сферы жизни проигрывают.</p>
+<p>Первый механизм — интернализация роли. По мере участия роль «хулигана» перестаёт быть одной из ролей и становится основной. Французское исследование<sup class="fn" data-n="1">1</sup> «карьеры хулигана» прямо описывает этот процесс: у людей с «долгой карьерой» общим является «постоянное и прогрессивное построение идентичностей». Возвращение в группу после перерыва переживается как «вторая жизнь», как то, чего им не хватало. Группа становится референтной средой, по отношению к которой другие сферы жизни проигрывают.</p>
 <p>Второй механизм — социальный капитал. Фирма — это сеть, которая даёт не только друзей, но и практическую поддержку. Исследование фиксирует: «фирма — не бизнес», но отдельные люди имели бизнес, связи, возможности. Английское свидетельство о фирме «Naughty Forty» описывает ту же логику: лояльность простирается до помощи в трудоустройстве и «отучения молодых членов фирмы от наркотиков».</p>
 <p>Это означает, что выход из фирмы — не просто потеря досуга, а потеря социального капитала: связей, которые дают работу, защиту, доступ. Уход становится дороже, чем участие.</p>
 <p>Третий механизм — карьерная структура самой фирмы. Исследование описывает «рынок молодых банд»: десятки новых банд в год, выживают единицы; крупные организации «затягивали» лучших и «сливали» остальных через проверки.</p>
-<p>Французский материал показывает, как это работает в старшем возрасте: 43-летний участник говорит, что «с возрастом больше опыта», «не лезешь в сомнительные дела», «оставляешь это молодым», «а сам вмешиваешься в нужные моменты… и учишь их ремеслу». Это смена роли внутри той же структуры: прямое участие заменяется на функции управления и передачи культуры.</p>
+<p>Французский материал<sup class="fn" data-n="2">2</sup> показывает, как это работает в старшем возрасте: 43-летний участник говорит, что «с возрастом больше опыта», «не лезешь в сомнительные дела», «оставляешь это молодым», «а сам вмешиваешься в нужные моменты… и учишь их ремеслу». Это смена роли внутри той же структуры: прямое участие заменяется на функции управления и передачи культуры.</p>
 <p>Маслоу назвал бы это самоактуализацией через наставничество — но в среде, где наставничество означает передачу практик насилия.</p>
 <p>Четвёртый механизм — гедонистическая адаптация. Исследование фиксирует парадокс: по мере профессионализации драки становились жёстче. В терминах Маслоу это означает, что уровень возбуждения, который когда-то удовлетворял, перестаёт удовлетворять; чтобы получить тот же эффект, требуется больше риска, больше интенсивности. Это классическая ловушка: фирма приучает к высокому уровню стимуляции, после которого «обычная» жизнь кажется пресной. Именно поэтому выход воспринимается не как освобождение, а как потеря смысла.</p>
 
@@ -164,6 +181,41 @@
         lnk.hidden = false;
       })
       .catch(function () {});
+  })();
+  </script>
+  <div id="tip"></div>
+  <script>
+  (function () {
+    var DOI = '<a href="https://doi.org/10.3917/ds.371.0005" target="_blank" rel="noopener">doi.org/10.3917/ds.371.0005</a>';
+    var SRC = 'Bodin D., Javerlhiac S., Héas S. <em>Une étape particulière de la carrière hooligan&nbsp;: la sortie temporaire du groupe</em> // Déviance et Société, 2013/1, vol.&nbsp;37, p.&nbsp;5–26.';
+    var NOTES = {
+      '1': '<span class="t">Источник</span>' + SRC +
+           '<br>31 биографическое интервью с французскими хулиганами; в анализ взяты 7 «долгих карьер», прерванных временным уходом из группы.' +
+           '<br>' + DOI,
+      '2': '<span class="t">Источник</span>Там же. Цитата участника «D., 43 ans».' +
+           '<br>' + DOI
+    };
+    var tip = document.getElementById('tip'), hideTimer = null;
+    function show(e) {
+      var n = e.target.getAttribute('data-n');
+      if (!NOTES[n]) return;
+      clearTimeout(hideTimer);
+      tip.innerHTML = NOTES[n];
+      tip.style.display = 'block';
+      var r = e.target.getBoundingClientRect();
+      tip.style.left = Math.max(8, Math.min(r.left, window.innerWidth - 356)) + 'px';
+      tip.style.top = (r.bottom + 8) + 'px';
+      var tr = tip.getBoundingClientRect();
+      if (tr.bottom > window.innerHeight - 8) tip.style.top = (r.top - tr.height - 8) + 'px';
+    }
+    function hide() { hideTimer = setTimeout(function () { tip.style.display = 'none'; }, 250); }
+    Array.prototype.forEach.call(document.querySelectorAll('sup.fn'), function (el) {
+      el.addEventListener('mouseenter', show);
+      el.addEventListener('mouseleave', hide);
+      el.addEventListener('click', show);
+    });
+    tip.addEventListener('mouseenter', function () { clearTimeout(hideTimer); });
+    tip.addEventListener('mouseleave', hide);
   })();
   </script>
   <script src="../../assets/reveal.js"></script>
