@@ -41,6 +41,16 @@
     <changefreq>monthly</changefreq>
   </url>
   <url>
+    <loc>https://antiosov.ru/nonfiction/firma-maslou/</loc>
+    <priority>0.8</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://antiosov.ru/nonfiction/ptsr-obshchestvo/</loc>
+    <priority>0.8</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
     <loc>https://antiosov.ru/nonfiction/cheetaht/</loc>
     <priority>0.8</priority>
     <changefreq>monthly</changefreq>
