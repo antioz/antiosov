@@ -68,6 +68,15 @@
     }
     main img.ill { display: block; max-width: 100%; height: auto; margin: 44px auto; }
     main hr { border: none; border-top: 1px solid var(--line); margin: 56px 0; }
+    .links {
+      margin: 72px 0 8px; padding-top: 24px; border-top: 1px solid var(--line);
+      text-align: center; font-family: 'Inter', system-ui, sans-serif;
+      font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase;
+    }
+    .links a { color: var(--dim); text-decoration: none; transition: color .2s ease; }
+    .links a:hover { color: var(--ink); }
+    .links a[hidden] { display: none; }
+    .links a + a::before { content: '·'; margin: 0 12px; letter-spacing: 0; color: var(--line); }
     footer.site { display: flex; justify-content: center; padding: 24px 24px 56px;
       font-family: 'Inter', system-ui, sans-serif; }
     footer.site a { font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--dim); text-decoration: none; }
@@ -138,10 +147,29 @@
 <p>Оптика Маслоу не объясняет, почему в одних странах фирмы криминализируются, а в других ритуализируются — это задача макроанализа. Но она объясняет микрооснование, без которого макрокритерии не работают: насилие привлекательно не само по себе, а потому что является средством удовлетворения базовых потребностей — в принадлежности, безопасности, уважении и смысле. Там, где эти потребности не удовлетворяются легально или удовлетворяются хуже, фирма предлагает свою, параллельную систему.</p>
 <p>Именно поэтому репрессии, направленные против насилия как такового (запреты, Fan ID, daspo), дают лишь частичный эффект: они подавляют форму, но не устраняют функцию.</p>
 <p>Пока фирма остаётся единственным доступным механизмом производства принадлежности и уважения для своей социальной ниши, она будет воспроизводиться — если не в драках, то в идентичности.</p>
+
+    <div class="links">
+      <a href="/products/vtoraya/">купить книгу</a><a href="/products/stihi-12-12/" id="lnk-stihi" hidden>послушать стихи</a><a href="/merch/">мерч</a>
+    </div>
   </main>
   <footer class="site">
     <a href="/nonfiction/">← все тексты</a>
   </footer>
+  <script>
+  (function () {
+    var lnk = document.getElementById('lnk-stihi');
+    fetch('https://functions.yandexcloud.net/d4eh4qtc4a7fria6mgmt?a=product&s=stihi-12-12')
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        var P = j && j.product;
+        if (!P || !P.active) return;
+        var now = Date.parse(j.now || new Date().toISOString());
+        if (P.event_at && Date.parse(P.event_at) <= now) return;
+        lnk.hidden = false;
+      })
+      .catch(function () {});
+  })();
+  </script>
   <script src="../../assets/reveal.js"></script>
 </body>
 </html>
