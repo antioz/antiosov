@@ -34,35 +34,32 @@
     * { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); }
     body { font-family: 'Inter', system-ui, -apple-system, sans-serif; -webkit-font-smoothing: antialiased; }
-    main {
-      min-height: 100vh; min-height: 100svh;
-      display: flex; flex-direction: column; text-align: center;
-    }
-    .hero {
-      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
-      padding: 48px 24px;
-    }
+    main { max-width: 1040px; margin: 0 auto; padding: 48px 24px 80px; text-align: center; }
     .name {
       margin: 0 0 16px; font-size: 13px; font-weight: 400;
       letter-spacing: 0.45em; text-indent: 0.45em; text-transform: uppercase;
     }
     .name a { color: inherit; text-decoration: none; }
     h1 {
-      margin: 0 0 64px;
+      margin: 0 0 48px;
       font-family: 'Cormorant Garamond', 'Times New Roman', Georgia, serif;
       font-style: italic; font-weight: 300;
       font-size: clamp(40px, 6.5vw, 88px); line-height: 1; letter-spacing: -0.01em;
     }
-    .list { display: flex; flex-direction: column; gap: 28px; }
-    .item { display: flex; flex-direction: column; align-items: center; gap: 8px; }
-    .item .title {
+    /* Карточки — язык мерча (merch/merch.css): сетка 4:5, серифный курсив заголовка. */
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 40px 28px; }
+    @media (max-width: 560px) { .grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 28px 16px; } }
+    .card { display: block; color: inherit; text-decoration: none; }
+    .card .ph { aspect-ratio: 4/5; background: #f4f4f4; overflow: hidden; margin-bottom: 14px; }
+    .card img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .4s ease; }
+    .card:hover img { transform: scale(1.02); }
+    .card .t {
       font-family: 'Cormorant Garamond', 'Times New Roman', Georgia, serif;
-      font-style: italic; font-weight: 400; font-size: 34px; line-height: 1;
-      color: var(--ink); text-decoration: none; transition: color .2s ease;
+      font-style: italic; font-weight: 400; font-size: 26px; line-height: 1.05;
+      color: var(--ink); transition: color .2s ease;
     }
-    a.title:hover { color: var(--dim); }
-    .item.soon .title { color: var(--dim); }
-    .item .meta { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--dim); }
+    a.card:hover .t { color: var(--dim); }
+    .card .p { margin-top: 6px; font-size: 12px; line-height: 1.4; letter-spacing: 0.06em; color: var(--dim); }
     footer { display: flex; justify-content: center; padding: 24px 24px 56px; }
     footer a {
       font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase;
@@ -78,31 +75,35 @@
 </head>
 <body>
   <main>
-    <div class="hero">
-      <h1 class="r" style="--i:1">Нехудожественные тексты</h1>
+    <p class="name r" style="--i:0"><a href="/">Дмитрий Антиосов</a></p>
+    <h1 class="r" style="--i:1">Нехудожественные тексты</h1>
 
-      <div class="list">
-        <div class="item r" style="--i:2">
-          <a class="title" href="/nonfiction/firma-maslou/">«Фирма важнее футбола»</a>
-          <span class="meta">эссе · как пирамида Маслоу удерживает человека в ОФ</span>
-        </div>
-        <div class="item r" style="--i:3">
-          <a class="title" href="/nonfiction/ptsr-obshchestvo/">Хронический ПТСР в современном обществе</a>
-          <span class="meta">исследование · массовая хроническая травматизация — миф или реальность</span>
-        </div>
-        <div class="item r" style="--i:4">
-          <a class="title" href="/nonfiction/cheetaht/">Антиосов х Адлер</a>
-          <span class="meta">заметки из канала · от размышления до продукта</span>
-        </div>
-        <div class="item r" style="--i:5">
-          <a class="title" href="/nonfiction/lyubit-pisat/">Любить писать</a>
-          <span class="meta">эссе · как я пишу тексты</span>
-        </div>
-        <div class="item r" style="--i:6">
-          <a class="title" href="https://t.me/ontiosov" target="_blank" rel="noopener">Онтологические записки</a>
-          <span class="meta">telegram-канал · @ontiosov</span>
-        </div>
-      </div>
+    <div id="grid" class="grid">
+      <a class="card r" style="--i:2" href="/nonfiction/firma-maslou/">
+        <div class="ph"><img src="/nonfiction/firma-maslou/tolpa.jpg" alt="«Фирма важнее футбола»" loading="lazy"></div>
+        <div class="t">«Фирма важнее футбола»</div>
+        <div class="p">эссе · как пирамида Маслоу удерживает человека в ОФ</div>
+      </a>
+      <a class="card r" style="--i:3" href="/nonfiction/ptsr-obshchestvo/">
+        <div class="ph"><img src="/nonfiction/ptsr-obshchestvo/ptsr-kot.jpg" alt="Хронический ПТСР в современном обществе" loading="lazy"></div>
+        <div class="t">Хронический ПТСР в современном обществе</div>
+        <div class="p">исследование · массовая хроническая травматизация — миф или реальность</div>
+      </a>
+      <a class="card r" style="--i:4" href="/nonfiction/cheetaht/">
+        <div class="ph"><img src="/nonfiction/cheetaht/img/og-cheetaht.png" alt="Антиосов х Адлер" loading="lazy"></div>
+        <div class="t">Антиосов х Адлер</div>
+        <div class="p">заметки из канала · от размышления до продукта</div>
+      </a>
+      <a class="card r" style="--i:5" href="/nonfiction/lyubit-pisat/">
+        <div class="ph"><img src="/assets/og-words.png" alt="Любить писать" loading="lazy"></div>
+        <div class="t">Любить писать</div>
+        <div class="p">эссе · как я пишу тексты</div>
+      </a>
+      <a class="card r" style="--i:6" href="https://t.me/ontiosov" target="_blank" rel="noopener">
+        <div class="ph"><img src="/assets/og-words.png" alt="Онтологические записки" loading="lazy"></div>
+        <div class="t">Онтологические записки</div>
+        <div class="p">telegram-канал · @ontiosov</div>
+      </a>
     </div>
 
     <footer class="r" style="--i:7">
@@ -112,14 +113,18 @@
   <script src="../assets/reveal.js"></script>
   <script src="../merch/api.js"></script>
   <script>
-    // Статьи, созданные в админке (YDB), — выше постоянного списка. Функция не отвечает — остаются только постоянные.
+    // Статьи, созданные в админке (YDB), — карточками выше постоянных. Функция не отвечает — остаются только постоянные.
     window.api('nonfiction').then(({ articles }) => {
-      const list = document.querySelector('.list'), anchor = list.firstChild;
-      articles.forEach(a => {
-        const el = document.createElement('div'); el.className = 'item r in';
-        const t = document.createElement('a'); t.className = 'title'; t.href = '/nonfiction/text/?s=' + encodeURIComponent(a.id); t.textContent = a.title;
-        const m = document.createElement('span'); m.className = 'meta'; m.textContent = a.subtitle || 'статья';
-        el.append(t, m); list.insertBefore(el, anchor);
+      const grid = document.getElementById('grid');
+      [...articles].reverse().forEach(a => {
+        const el = document.createElement('a'); el.className = 'card r in';
+        el.href = '/nonfiction/text/?s=' + encodeURIComponent(a.id);
+        const ph = document.createElement('div'); ph.className = 'ph';
+        const img = document.createElement('img'); img.src = '/assets/og-words.png'; img.alt = a.title; img.loading = 'lazy';
+        ph.append(img);
+        const t = document.createElement('div'); t.className = 't'; t.textContent = a.title;
+        const p = document.createElement('div'); p.className = 'p'; p.textContent = a.subtitle || 'статья';
+        el.append(ph, t, p); grid.insertBefore(el, grid.firstChild);
       });
     }).catch(() => {});
   </script>
