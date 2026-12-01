@@ -4,7 +4,7 @@ const crypto = require('crypto');
 // Домены грузим лениво по первому обращению: на холодном старте require-граф (ydb-sdk/grpc ~0,7 с локально,
 // на холодном диске инстанса больше) платят даже те вызовы, которым база не нужна (ping, admin/login).
 const lazy = p => { let m = null; return () => (m || (m = require(p))); };
-const orders = lazy('./lib/orders'), ext = lazy('./lib/ext'), admin = lazy('./lib/admin'), subscribers = lazy('./lib/subscribers'), waitlist = lazy('./lib/waitlist');
+const orders = lazy('./lib/orders'), ext = lazy('./lib/ext'), admin = lazy('./lib/admin'), subscribers = lazy('./lib/subscribers'), waitlist = lazy('./lib/waitlist'), articles = lazy('./lib/articles');
 const { tbToken } = require('./lib/tbank');
 const { json, text, redirect, HttpError, cors, setOrigin } = require('./lib/util');
 const ENV = process.env;
@@ -23,6 +23,10 @@ const safeEq = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(Str
 const page = msg => ({ statusCode: 200, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' },
   body: `<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Антиосов</title></head>
 <body style="font-family:Inter,system-ui,sans-serif;font-size:17px;line-height:1.5;color:#0a0a0a;background:#fff;max-width:560px;margin:15vh auto;padding:0 16px"><p>${msg}</p><p><a href="https://antiosov.ru" style="color:#0a0a0a">antiosov.ru</a></p></body></html>` });
+
+// Обслуживание из keep-warm пинга: первый пинг инстанса — только прогрев (на холодном тяжёлая работа рисковала бы
+// упереться в таймаут 30 с), дальше — не чаще раза в час (у maintenance внутри свой интервал 6 ч).
+let warmed = false, lastSvc = 0;
 
 async function notify(ev) {
   let body; try { body = JSON.parse(rawBody(ev) || '{}'); } catch (e) { return text(400, 'bad json'); }
@@ -68,13 +72,24 @@ module.exports.handler = async function (event) {
       // БЕЗ query (пути у триггеров нет) — пустой a тоже считается пингом.
       case 'ping': case '': {
         await require('./lib/ydb').query('SELECT 1;');
-        require('./lib/orders'); require('./lib/admin');
+        const o = require('./lib/orders'); require('./lib/admin');
+        // Тяжёлое обслуживание (обезличивание ПД, бэкапы книги, чистка waitlist) и синк статусов Яндекс
+        // Доставки — здесь, а не в admin/summary (30.11.2026): открытие админки их ждать не должно.
+        if (!warmed) warmed = true;
+        else if (Date.now() - lastSvc >= 3600000) {
+          lastSvc = Date.now();
+          try { await o.maintenance(); } catch (e) { console.error('service maintenance', e.message); }
+          try { await o.syncYdStatuses(4); } catch (e) { console.error('service yd', e.message); }
+        }
         return json(200, { ok: true, now: new Date().toISOString() });
       }
       case 'catalog': { try { await orders().gc(); } catch (e) { console.error('gc', e.message); } // сбой таблицы заказов не должен ронять витрину (Yandex Cloud, 19.10.2026)
         return json(200, { products: await orders().catalog(q.kind === 'digital' ? 'digital' : 'physical'), now: new Date().toISOString(), yd_mode: ext().yd.mode(), delivery_flat: ext().yd.mode() === 'off' ? parseInt(ENV.DELIVERY_FLAT || '400', 10) : null, qty_max: orders().QTY_MAX }); }
       case 'product': { const p = await orders().getProduct(String(q.s || ''), { promo: String(q.p || '') }); if (p && p.kind === 'digital') { try { p.downloads = await orders().downloadCount(p.id); } catch (e) { console.error('downloads', e.message); } } return p ? json(200, { product: p, yd_mode: ext().yd.mode(), now: new Date().toISOString() }) : json(404, { error: 'no_product' }); }
       case 'cities': return json(200, { cities: await ext().yd.cities(String(q.q || '')) });
+      // «Нехудожественные тексты»: статьи из админки (YDB) — оглавление /nonfiction/ и страница /nonfiction/text/?s=
+      case 'nonfiction': return json(200, { articles: await articles().list(), now: new Date().toISOString() });
+      case 'article': { const a = await articles().get(String(q.s || '')); return a ? json(200, { article: a, now: new Date().toISOString() }) : json(404, { error: 'no_article' }); }
       case 'pvz': return json(200, { points: await ext().yd.pvz(String(q.geo_id || '')) });
       case 'quote': {
         if (method !== 'POST') return json(405, { error: 'method' });

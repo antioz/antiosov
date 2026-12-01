@@ -3,6 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 YC=~/yandex-cloud/bin/yc
+PROF=--profile=antiosov
 rm -f merch-api.zip
 zip -qr merch-api.zip index.js package.json package-lock.json ru-ca.pem lib fonts schema.yql
 while IFS= read -r line || [[ -n "$line" ]]; do
@@ -13,8 +14,8 @@ while IFS= read -r line || [[ -n "$line" ]]; do
 done < .deploy.env
 ARGS=()
 while IFS= read -r line || [[ -n "$line" ]]; do [[ "$line" =~ ^[A-Z][A-Z0-9_]*= ]] && ARGS+=(--environment "$line"); done < .deploy.env
-$YC serverless function version create \
+$YC $PROF serverless function version create \
   --function-name merch-api --runtime nodejs18 --entrypoint index.handler \
   --memory 256m --execution-timeout 30s --service-account-id "$(grep '^SA_ID=' .deploy.env | cut -d= -f2)" \
   --source-path merch-api.zip "${ARGS[@]}"
-echo "deployed: $($YC serverless function get merch-api --format json | python3 -c 'import json,sys;print(json.load(sys.stdin)["http_invoke_url"])')"
+echo "deployed: $($YC $PROF serverless function get merch-api --format json | python3 -c 'import json,sys;print(json.load(sys.stdin)["http_invoke_url"])')"

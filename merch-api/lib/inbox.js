@@ -21,7 +21,13 @@ const knownEmails = async () => {
 const isClient = (m, known) => known.has(String(m.from || '').toLowerCase()) || OUR.test(m.in_reply_to || '') || OUR.test(m.references || '');
 const clientOf = (all, email) => all.find(c => c.email === String(email || '').toLowerCase()) || null;
 
+// Кэш списка на инстанс: IMAP-подключение и выборка 90 дней длятся ~10 с — при переключении вкладок
+// админки платить этим каждый раз незачем. Чтение письма правит флаги прямо в кэше (список не устаревает).
+let cache = { at: 0, data: null };
+const CACHE_TTL = 120000;
+
 async function list() {
+  if (cache.data && Date.now() - cache.at < CACHE_TTL) return cache.data;
   const known = await knownEmails();
   const mine = await withBox(async c => {
     const sel = (await c.recent(DAYS)).filter(m => isClient(m, known)).sort((a, b) => b.date - a.date).slice(0, MAX);
@@ -31,7 +37,8 @@ async function list() {
   const letters = mine.map(m => { const cl = clientOf(all, m.from);
     return { uid: m.uid, date: new Date(m.date).toISOString(), from: m.from, from_name: m.from_name || '', subject: m.subject || '', unread: !m.seen, snippet: m.snippet || '',
       client: cl && { orders_total: cl.orders_total, sum_paid: cl.sum_paid } }; });
-  return { unread: letters.filter(l => l.unread).length, letters };
+  cache = { at: Date.now(), data: { unread: letters.filter(l => l.unread).length, letters } };
+  return cache.data;
 }
 
 // Письмо по uid — только если оно клиентское (иначе 404: uid личного письма админку не откроет).
@@ -39,6 +46,7 @@ async function get(uid) {
   const known = await knownEmails();
   const m = await withBox(async c => { const x = await c.fetch(uid); if (x && isClient(x, known)) await c.markSeen(uid); return x; });
   if (!m || !isClient(m, known)) throw new HttpError(404, 'no_letter');
+  if (cache.data) { const l = cache.data.letters.find(x => x.uid === m.uid); if (l && l.unread) { l.unread = false; cache.data.unread = Math.max(0, cache.data.unread - 1); } }
   return { uid: m.uid, date: new Date(m.date).toISOString(), from: m.from, from_name: m.from_name || '', subject: m.subject || '', text: m.text || '',
     attachments: m.attachments || [], message_id: m.message_id || '', client: clientOf(await clients.listClients(), m.from) };
 }
@@ -55,4 +63,6 @@ async function reply(uid, text) {
   return { ok: true };
 }
 
-module.exports = { list, get, reply, isClient };
+const resetCache = () => { cache = { at: 0, data: null }; };
+
+module.exports = { list, get, reply, isClient, resetCache };

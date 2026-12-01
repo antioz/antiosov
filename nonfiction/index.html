@@ -110,5 +110,18 @@
     </footer>
   </main>
   <script src="../assets/reveal.js"></script>
+  <script src="../merch/api.js"></script>
+  <script>
+    // Статьи, созданные в админке (YDB), — выше постоянного списка. Функция не отвечает — остаются только постоянные.
+    window.api('nonfiction').then(({ articles }) => {
+      const list = document.querySelector('.list'), anchor = list.firstChild;
+      articles.forEach(a => {
+        const el = document.createElement('div'); el.className = 'item r in';
+        const t = document.createElement('a'); t.className = 'title'; t.href = '/nonfiction/text/?s=' + encodeURIComponent(a.id); t.textContent = a.title;
+        const m = document.createElement('span'); m.className = 'meta'; m.textContent = a.subtitle || 'статья';
+        el.append(t, m); list.insertBefore(el, anchor);
+      });
+    }).catch(() => {});
+  </script>
 </body>
 </html>

@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Статья — Дмитрий Антиосов</title>
+  <meta name="description" content="Статья Дмитрия Антиосова." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://antiosov.ru/nonfiction/text/" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://antiosov.ru/nonfiction/text/" />
+  <meta property="og:title" content="Статья — Дмитрий Антиосов" />
+  <meta property="og:description" content="Статья Дмитрия Антиосова." />
+  <meta property="og:image" content="https://antiosov.ru/assets/og-words.png" />
+  <meta property="og:locale" content="ru_RU" />
+  <meta property="og:site_name" content="Антиосов" />
+
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Cormorant+Garamond:ital,wght@1,300;1,400;1,500&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap">
+
+  <style>
+    :root { --bg: #ffffff; --ink: #0a0a0a; --dim: #888888; --line: #e6e6e6; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); }
+    body { font-family: 'PT Serif', Georgia, serif; -webkit-font-smoothing: antialiased; }
+    .top {
+      padding: 40px 24px 0; text-align: center;
+      font-family: 'Inter', system-ui, sans-serif; font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--dim);
+    }
+    .top a { color: var(--dim); text-decoration: none; transition: color .2s ease; }
+    .top a:hover { color: var(--ink); }
+    .sep { margin: 0 10px; color: var(--dim); }
+    header.hero { text-align: center; padding: 96px 24px 72px; }
+    header.hero h1 {
+      margin: 0 0 20px;
+      font-family: 'Cormorant Garamond', 'Times New Roman', Georgia, serif;
+      font-style: italic; font-weight: 300;
+      font-size: clamp(40px, 7vw, 96px); line-height: 1.05; letter-spacing: -0.01em;
+    }
+    header.hero .sub {
+      font-family: 'Inter', system-ui, sans-serif; font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--dim);
+    }
+    main { max-width: 640px; margin: 0 auto; padding: 0 24px 40px; font-size: 16.5px; line-height: 1.7; text-wrap: pretty; }
+    main p { margin: 0 0 16px; }
+    main h2 {
+      margin: 64px 0 20px;
+      font-family: 'Inter', system-ui, sans-serif; font-weight: 500; font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--dim);
+    }
+    main h3 {
+      margin: 44px 0 16px;
+      font-family: 'Cormorant Garamond', 'Times New Roman', Georgia, serif; font-style: italic; font-weight: 500;
+      font-size: 34px; line-height: 1.1; letter-spacing: -0.01em;
+    }
+    main h2 + h3 { margin-top: 0; }
+    main aside {
+      margin: 28px 0; padding: 2px 0 2px 24px; border-left: 1px solid var(--ink);
+      font-family: 'Inter', system-ui, sans-serif; font-size: 14px; line-height: 1.75; color: #555;
+    }
+    main ul { list-style: none; margin: 0 0 20px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+    main li { padding-left: 20px; position: relative; }
+    main li::before { content: ''; position: absolute; left: 0; top: 0.68em; width: 5px; height: 5px; border-radius: 50%; background: var(--ink); }
+    main figure { margin: 32px 0; text-align: center; }
+    main figure img { max-width: 100%; height: auto; }
+    main figcaption { margin-top: 10px; font-family: 'Inter', system-ui, sans-serif; font-size: 12px; letter-spacing: 0.1em; color: var(--dim); }
+    .state { color: var(--dim); font-style: italic; }
+    .end {
+      text-align: center; padding: 72px 24px 64px;
+      font-family: 'Inter', system-ui, sans-serif; font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase;
+    }
+    .end a { color: var(--dim); text-decoration: none; transition: color .2s ease; }
+    .end a:hover { color: var(--ink); }
+    @media (max-width: 600px) {
+      .top { padding-top: 28px; letter-spacing: 0.2em; }
+      header.hero { padding: 72px 16px 48px; }
+      main { padding: 0 20px 24px; font-size: 16px; }
+      main h3 { font-size: 30px; }
+    }
+  </style>
+<script src="/assets/consent.js" defer></script>
+</head>
+<body>
+  <div class="top"><a href="/nonfiction/">← назад</a><span class="sep">·</span><a href="/">главная</a></div>
+
+  <header class="hero">
+    <h1 id="title">…</h1>
+    <div class="sub" id="subtitle"></div>
+  </header>
+
+  <main id="body"><p class="state">Загружаю…</p></main>
+
+  <div class="end"><a href="/nonfiction/">← нехудожественные тексты</a></div>
+
+  <script src="../../merch/api.js"></script>
+  <script src="article.js?v=20261130a"></script>
+  <script>
+    // Статья из админки (YDB): ?s=<slug> → merch-api ?a=article. Оформление — как у статических эссе.
+    const s = new URLSearchParams(location.search).get('s') || '';
+    const root = document.getElementById('body');
+    window.api('article', { q: { s } }).then(({ article: a }) => {
+      document.title = a.title + ' — Дмитрий Антиосов';
+      document.getElementById('title').textContent = a.title;
+      const date = a.created_at ? new Date(a.created_at).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+      document.getElementById('subtitle').textContent = [a.subtitle, date].filter(Boolean).join(' · ');
+      root.innerHTML = window.renderArticle(a.body_md);
+      const url = 'https://antiosov.ru/nonfiction/text/?s=' + encodeURIComponent(a.id);
+      const set = (sel, attr, v) => document.querySelectorAll(sel).forEach(el => el.setAttribute(attr, v));
+      set('link[rel=canonical]', 'href', url);
+      set('meta[property="og:url"]', 'content', url);
+      set('meta[property="og:title"]', 'content', a.title + ' — Дмитрий Антиосов');
+      set('meta[property="og:description"]', 'content', a.subtitle || a.title);
+      set('meta[name=description]', 'content', a.subtitle || a.title);
+    }).catch(() => {
+      document.getElementById('title').textContent = 'Не нашлось';
+      root.innerHTML = '<p>Такой статьи нет или она ещё не опубликована. <a href="/nonfiction/">Все нехудожественные тексты</a>.</p>';
+    });
+  </script>
+</body>
+</html>

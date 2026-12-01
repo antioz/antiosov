@@ -16,13 +16,15 @@
   // price_diff:N — заявка создана, просто Яндекс посчитал доставку иначе, чем при оплате; это не ошибка
   const ydNote = e => { if (!e) return ''; const m = /^price_diff:(-?\d+)$/.exec(e); return m ? `<br><small class="meta">Яндекс посчитал доставку на ${Math.abs(+m[1])} ₽ ${+m[1] > 0 ? 'дороже' : 'дешевле'}, чем заплатил покупатель</small>` : `<br><small style="color:#7a1c1c">${esc(e)}</small>`; };
   const item = o => `${esc(o.product_title)}${o.size && o.size !== '-' ? ' ' + esc(o.size) : ''} × ${o.qty}`;
-  const fail = e => { if (e.code === 401) { token = null; try { localStorage.removeItem(tokKey); } catch (_) {} route(); } else { const x = e.data || {}; const m = { need_mark_codes: `Не хватает кодов маркировки (нужно ${x.need}, есть ${x.have}). Добавь коды в пул товара (Товары → карточка → «Пул кодов ЧЗ») или впиши в заказ вручную.`, closing_failed: 'Т-Банк не принял закрывающий чек: ' + (x.tb ? (x.tb.Message || '') + ' ' + (x.tb.Details || '') + ' (код ' + (x.tb.ErrorCode || '?') + ')' : (x.message || '')) + '. Статус не изменён.', closing_done: 'Закрывающий чек уже пробит — коды не меняются.', validation: x.field === 'mark_codes' ? (x.reason === 'duplicate' ? 'Один код вписан дважды.' : x.reason === 'too_many' ? `Кодов больше, чем штук в заказе (${x.need}).` : 'Это не код «Честного знака»: он начинается с 01, затем 14 цифр, затем 21… ' + (x.code || '')) : 'Проверь поле ' + x.field }[x.error]; alert(m || 'Ошибка: ' + (x.error || e.message)); } };
+  // Имена полей сервера → как поле называется в форме: ошибка должна называть то, что владелец видит на экране.
+  const FL = { id: '«Slug» — адрес страницы: строчная латиница, цифры и дефис, 2–41 символа, например nova-futbolka', title: '«Название»', price: '«Цена, ₽» — целое число от 1', kind: '«Тип»', event_at: '«Дата и время начала»', age_mark: '«Возрастной знак»', file_key: '«Архив»', free_file_key: '«Бесплатная версия»', free_until: '«Бесплатно до»', product_id: '«Slug» товара', body_md: '«Текст» статьи', subtitle: '«Подпись»', text: '«Ответ»', status: 'фильтр статусов' };
+  const fail = e => { if (e.code === 401) { token = null; try { localStorage.removeItem(tokKey); } catch (_) {} route(); } else { const x = e.data || {}; const m = { need_mark_codes: `Не хватает кодов маркировки (нужно ${x.need}, есть ${x.have}). Добавь коды в пул товара (Товары → карточка → «Пул кодов ЧЗ») или впиши в заказ вручную.`, closing_failed: 'Т-Банк не принял закрывающий чек: ' + (x.tb ? (x.tb.Message || '') + ' ' + (x.tb.Details || '') + ' (код ' + (x.tb.ErrorCode || '?') + ')' : (x.message || '')) + '. Статус не изменён.', closing_done: 'Закрывающий чек уже пробит — коды не меняются.', validation: x.field === 'mark_codes' ? (x.reason === 'duplicate' ? 'Один код вписан дважды.' : x.reason === 'too_many' ? `Кодов больше, чем штук в заказе (${x.need}).` : 'Это не код «Честного знака»: он начинается с 01, затем 14 цифр, затем 21… ' + (x.code || '')) : 'Проверь поле ' + (FL[x.field] || '«' + x.field + '»') }[x.error]; alert(m || 'Ошибка: ' + (x.error || e.message)); } };
 
   function login() {
     app.innerHTML = `<form id="lf" class="center" style="max-width:320px"><label class="field"><span>Пароль</span><input type="password" name="p" autofocus></label><button class="btn">Войти</button></form>`;
     app.querySelector('#lf').onsubmit = async e => { e.preventDefault(); try { const r = await api('admin/login', { method: 'POST', body: { password: e.target.p.value } }); token = r.token; try { localStorage.setItem(tokKey, token); } catch (_) {} location.hash = '#orders'; route(); } catch (err) { alert(err.message === 'too_many' ? 'Слишком много попыток, подожди 10 минут' : 'Неверный пароль'); } };
   }
-  const tabs = cur => `<div class="tabs"><a href="#orders" class="${cur === 'orders' ? 'on' : ''}">Заказы</a><a href="#products" class="${cur === 'products' ? 'on' : ''}">Товары</a><a href="#book" class="${cur === 'book' ? 'on' : ''}">Книга</a><a href="#mail" class="${cur === 'mail' ? 'on' : ''}">Рассылка</a><a href="#clients" class="${cur === 'clients' ? 'on' : ''}">Клиенты</a><a href="#inbox" class="${cur === 'inbox' || cur === 'letter' ? 'on' : ''}">Письма</a><a href="#" id="logout">Выйти</a></div>`;
+  const tabs = cur => `<div class="tabs"><a href="#orders" class="${cur === 'orders' ? 'on' : ''}">Заказы</a><a href="#products" class="${cur === 'products' ? 'on' : ''}">Товары</a><a href="#articles" class="${cur === 'articles' || cur === 'article' ? 'on' : ''}">Статьи</a><a href="#book" class="${cur === 'book' ? 'on' : ''}">Книга</a><a href="#mail" class="${cur === 'mail' ? 'on' : ''}">Рассылка</a><a href="#clients" class="${cur === 'clients' ? 'on' : ''}">Клиенты</a><a href="#inbox" class="${cur === 'inbox' || cur === 'letter' ? 'on' : ''}">Письма</a><a href="#" id="logout">Выйти</a></div>`;
   const bindLogout = () => { const l = document.getElementById('logout'); if (l) l.onclick = e => { e.preventDefault(); token = null; try { localStorage.removeItem(tokKey); } catch (_) {} route(); }; };
 
   // Сводка по всем активным товарам и всем, у кого есть продажи. «—» — показатель к товару не относится.
@@ -39,11 +41,10 @@
 
   let OF = ''; // фильтр заказов по товару; '' — все
   async function orders(status) {
-    // Прогрессивная загрузка (практика для тяжёлых дашбордов): критичное — список заказов — одним лёгким
-    // запросом, страница рисуется сразу; статистика, товары и предзаказы книги догружаются фоном
-    // и подставляются в плейсхолдеры. Раньше всё ждало один жирный dashboard (~16–18 с на холодном инстансе).
+    // Прогрессивная загрузка (практика для тяжёлых дашбордов): каркас вкладки рисуется сразу, список заказов —
+    // первым лёгким запросом; статистика, товары и предзаказы книги догружаются фоном и подставляются
+    // в плейсхолдеры. Раньше всё ждало один жирный dashboard (~16–18 с на холодном инстансе).
     const inboxP = A('admin/inbox').then(r => r, e => ({ error: e })); // письма грузятся параллельно и не мешают заказам
-    const orders = (await A('admin/orders', { q: { status } })).orders;
     let prods = [];
     const filters = ['', 'paid', 'packed', 'shipped', 'done', 'returned', 'new', 'cancelled', 'expired'];
     app.innerHTML = tabs('orders') + `<div class="summary"><span id="inboxLine" class="meta">письма…</span><span id="ydWarn" class="meta">статистика…</span></div>
@@ -51,7 +52,13 @@
       <div class="tabs">${filters.map(f => `<a href="#orders${f ? '/' + f : ''}" class="${(status || '') === f ? 'on' : ''}">${f ? ST[f] : 'все'}</a>`).join('')}</div>
       <div style="text-align:center;margin:0 0 16px"><select id="oProd" disabled style="height:40px;border:1px solid var(--line);font:inherit;font-size:14px;padding:0 8px;background:#fff">
         <option value="">товары…</option></select></div>
-      <table id="oTbl"></table>`;
+      <table id="oTbl"><tr><td colspan="6" class="meta" style="text-align:center">заказы грузятся…</td></tr></table>`;
+    bindLogout();
+    // Фоновый пинг: греет инстанс и запускает обслуживание БД по таймеру (ping в merch-api/index.js) — ничего не блокирует.
+    A('ping').catch(() => {});
+    let orders;
+    try { orders = (await A('admin/orders', { q: { status } })).orders; }
+    catch (e) { const t = app.querySelector('#oTbl'); if (t) t.innerHTML = '<tr><td colspan="6" class="meta" style="text-align:center">заказы не загрузились</td></tr>'; return fail(e); }
     const kindOf = id => { const p = prods.find(x => x.id === id); return p ? p.kind : ''; };
     // «все» — без неоплаченных (new — ждёт оплату, expired — не оплатили за 20 мин): их видно в своих фильтрах.
     // Фильтр по товару — по уже загруженным заказам, без повторного запроса (холодный старт функции — до 20 с).
@@ -71,7 +78,6 @@
     };
     drawOrders();
     app.querySelector('#oProd').onchange = e => { OF = e.target.value; drawOrders(); };
-    bindLogout();
     // Фон: сводка + товары + предзаказы книги. Подставляются по готовности, без блокировки таблицы.
     (async () => {
       let s, bookOrders;
@@ -287,7 +293,7 @@
     if (!p.dims_cm) p.dims_cm = { x: 30, y: 20, z: 3 }; if (!p.sizes) p.sizes = []; if (!p.variants) p.variants = []; if (!p.images) p.images = [];
     const f = (n, label, v, type = 'text', extra = '') => `<label class="field"><span>${label}</span><input name="${n}" type="${type}" value="${esc(v)}" ${extra}></label>`;
     app.innerHTML = tabs('products') + `<p class="meta"><a href="#products" style="color:inherit;text-decoration:none">← товары</a></p><form id="pf">
-      ${f('id', 'Slug (латиница, для адреса страницы)', p.id, 'text', isNew ? '' : 'readonly')}${f('title', 'Название', p.title)}
+      ${f('id', 'Slug — адрес страницы товара (строчная латиница, цифры и дефис; например, nova-futbolka)', p.id, 'text', isNew ? '' : 'readonly')}${f('title', 'Название', p.title)}
       <label class="field"><span>Описание (абзацы — пустой строкой)</span><textarea name="description_md" style="min-height:140px">${esc(p.description_md)}</textarea></label>
       ${f('price', 'Цена, ₽', p.price, 'number', 'min="1"')}
       <label class="field"><span>Тип</span><select name="kind"><option value="physical" ${!['digital', 'event', 'diploma', 'book'].includes(p.kind) ? 'selected' : ''}>вещь (мерч)</option><option value="book" ${p.kind === 'book' ? 'selected' : ''}>книга (в «Продуктах», с доставкой)</option><option value="digital" ${p.kind === 'digital' ? 'selected' : ''}>цифровой</option><option value="event" ${p.kind === 'event' ? 'selected' : ''}>мероприятие</option><option value="diploma" ${p.kind === 'diploma' ? 'selected' : ''}>практикум (диплом)</option></select></label>
@@ -385,15 +391,79 @@
         free_file_key: p.free_file_key || '', free_until: F('free_until').value ? new Date(F('free_until').value).toISOString() : '' });
     const save = () => A('admin/product', { method: 'POST', body: bodyOf() });
     form.onsubmit = async ev => { ev.preventDefault(); const body = bodyOf();
+      // Slug (= id товара на сервере) проверяем до отправки: серверная ошибка называет его «id», а в форме
+      // он подписан иначе — без подсказки владелец не понимал, что заполнить (жалоба 30.11.2026).
+      if (!/^[a-z0-9][a-z0-9-]{1,40}$/.test(body.id)) { alert('Заполни «Slug» — адрес страницы товара.\nСтрочные латинские буквы, цифры и дефис, от 2 до 41 символа, начало — буква или цифра.\nНапример: nova-futbolka'); return; }
       try { await save(); location.hash = '#product/' + body.id; if (!isNew) product(body.id); } catch (err) { fail(err); } };
     bindLogout();
   }
   function shrink(file) { return new Promise((res, rej) => { const img = new Image(); img.onload = () => { const k = Math.min(1, 1600 / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); c.toBlob(b => b ? res(b) : rej(new Error('canvas')), 'image/jpeg', 0.86); URL.revokeObjectURL(img.src); }; img.onerror = () => rej(new Error('not an image')); img.src = URL.createObjectURL(file); }); }
 
+  // Статьи «нехудожественных текстов» (/nonfiction/): хранятся в YDB, сайт рисует /nonfiction/text/?s=<slug>,
+  // оглавление подтягивает список само. Разметка текста — nonfiction/text/article.js (предпросмотр рисует ею же).
+  const ART_SLUG = /^[a-z0-9][a-z0-9-]{1,60}$/;
+  async function articles() {
+    const { articles: as } = await A('admin/articles');
+    app.innerHTML = tabs('articles') + `<p style="text-align:center"><a class="btn" href="#article/new" style="width:auto;padding:0 24px;white-space:nowrap;line-height:52px;vertical-align:middle">+ Написать статью</a></p>
+      <table><tr><th>Статья</th><th>Адрес</th><th>Показ</th><th>Обновлена</th></tr>
+      ${as.map(a => `<tr class="row" data-id="${esc(a.id)}"><td>${esc(a.title)}${a.subtitle ? `<br><small class="meta">${esc(a.subtitle)}</small>` : ''}</td><td><small class="meta">/nonfiction/text/?s=${esc(a.id)}</small></td><td>${a.active ? 'да' : '<span class="meta">черновик</span>'}</td><td>${a.updated_at ? d(a.updated_at) : ''}</td></tr>`).join('') || '<tr><td colspan="4" class="meta">статей пока нет</td></tr>'}</table>`;
+    app.querySelectorAll('tr.row').forEach(r => r.onclick = () => location.hash = '#article/' + r.dataset.id);
+    bindLogout();
+  }
+
+  async function article(id) {
+    const isNew = id === 'new';
+    const a = isNew ? { id: '', title: '', subtitle: '', body_md: '', active: false, sort: 0 }
+      : (await A('admin/article', { q: { id } })).article;
+    app.innerHTML = tabs('articles') + `<p class="meta"><a href="#articles" style="color:inherit;text-decoration:none">← статьи</a></p><form id="af">
+      <label class="field"><span>Slug — адрес статьи (строчная латиница, цифры и дефис; например, firma-maslou)</span><input name="id" value="${esc(a.id)}" ${isNew ? '' : 'readonly'}></label>
+      <label class="field"><span>Заголовок</span><input name="title" value="${esc(a.title)}" maxlength="200"></label>
+      <label class="field"><span>Подпись в оглавлении (коротко; например, «эссе · как я выбираю темы»)</span><input name="subtitle" value="${esc(a.subtitle)}" maxlength="300"></label>
+      <label class="field"><span>Текст. Абзацы — пустой строкой. Служебные строки: «## » раздел, «### » подраздел, «&gt; » отступление сбоку, «- » пункт списка, *звёздочки* курсив</span><textarea name="body_md" style="min-height:420px;font-size:15px;line-height:1.65">${esc(a.body_md)}</textarea></label>
+      <div class="meta" style="margin:0 0 6px">Иллюстрация (строка вставится в конец текста — перенеси её, куда нужно)</div>
+      <input type="file" id="aimg" accept="image/*" ${isNew ? 'disabled title="сначала сохраните статью"' : ''}><p class="meta" id="aimgst"></p>
+      <label class="field"><span>Порядок в оглавлении (меньше — выше)</span><input name="sort" type="number" value="${a.sort || 0}"></label>
+      <label class="check"><input type="checkbox" name="active" ${a.active ? 'checked' : ''}> <span>Опубликовать — показывать в «Нехудожественных текстах» (без галочки статья хранится черновиком, на сайте не видна)</span></label>
+      <div class="row-actions"><button class="btn" style="width:auto;padding:0 28px">Сохранить</button><button type="button" class="btn ghost" id="aprev" style="width:auto;padding:0 28px">Предпросмотр</button>${isNew ? '' : '<button type="button" class="btn ghost" id="adel" style="width:auto;padding:0 28px;border-color:#7a1c1c;color:#7a1c1c">Удалить</button>'}</div>
+      <p class="meta" id="ast"></p></form>
+      <div id="aprevBox" style="display:none;max-width:640px;margin:8px auto 0"></div>`;
+    const form = app.querySelector('#af'); const F = n => form.elements.namedItem(n);
+    form.onsubmit = async ev => { ev.preventDefault();
+      const b = { id: F('id').value.trim(), title: F('title').value.trim(), subtitle: F('subtitle').value.trim(), body_md: F('body_md').value, active: F('active').checked, sort: +F('sort').value || 0 };
+      if (!ART_SLUG.test(b.id)) { alert('Заполни «Slug» — адрес статьи: строчные латинские буквы, цифры и дефис, 2–61 символа.\nНапример: firma-maslou'); return; }
+      if (!b.title) { alert('Нужен заголовок'); return; }
+      if (!b.body_md.trim()) { alert('Пустой текст статьи'); return; }
+      try { await A('admin/article', { method: 'POST', body: b });
+        if (isNew) location.hash = '#article/' + b.id; else app.querySelector('#ast').textContent = 'сохранено ' + new Date().toLocaleTimeString('ru-RU');
+      } catch (err) { fail(err); } };
+    const del = app.querySelector('#adel');
+    if (del) del.onclick = async () => { if (!confirm(`Удалить статью «${a.title}» безвозвратно?`)) return;
+      try { await A('admin/article', { method: 'DELETE', body: { id: a.id } }); location.hash = '#articles'; } catch (e) { fail(e); } };
+    app.querySelector('#aprev').onclick = () => { const box = app.querySelector('#aprevBox');
+      const show = box.style.display === 'none'; box.style.display = show ? '' : 'none';
+      if (show) box.innerHTML = `<h2 style="font-family:var(--serif);font-style:italic;font-weight:400;font-size:30px;text-transform:none;letter-spacing:0;color:var(--ink);margin:0 0 16px">${esc(F('title').value) || '(без заголовка)'}</h2>`
+        + (window.renderArticle ? renderArticle(F('body_md').value) : '<p class="meta">предпросмотр недоступен</p>'); };
+    // Иллюстрация: та же загрузка фото, что в товаре (admin/photo → presigned PUT); ключ — p/articles/<hex>.jpg,
+    // префикс p/* в бакете публичный.
+    app.querySelector('#aimg').onchange = async e => {
+      const file = e.target.files[0]; if (!file) return; const st = app.querySelector('#aimgst');
+      st.textContent = 'загружаю ' + file.name + '…';
+      try {
+        const blob = await shrink(file);
+        const { key, put_url, content_type } = await A('admin/photo', { method: 'POST', body: { product_id: 'articles', content_type: 'image/jpeg' } });
+        const r = await fetch(put_url, { method: 'PUT', headers: { 'Content-Type': content_type }, body: blob }); if (!r.ok) throw new Error('upload ' + r.status);
+        const ta = F('body_md'); ta.value += (ta.value.trim() && !/\n\n$/.test(ta.value) ? '\n\n' : '') + `![${file.name.replace(/[[\]()]/g, '')}](https://storage.yandexcloud.net/antiosov-merch/${key})\n\n`;
+        st.textContent = 'строка с иллюстрацией добавлена в конец текста — не забудь «Сохранить»';
+      } catch (err) { st.textContent = ''; if (err.code === 401) fail(err); else alert('Не загрузилось: ' + (err.message || err)); }
+      e.target.value = '';
+    };
+    bindLogout();
+  }
+
   async function route() {
     if (!token) return login();
     const h = location.hash.replace(/^#/, '') || 'orders'; const [page, arg] = h.split('/');
-    try { if (page === 'orders') await orders(arg); else if (page === 'order') await order(arg); else if (page === 'products') await products(); else if (page === 'product') await product(arg); else if (page === 'book') await book(); else if (page === 'mail') await mail(); else if (page === 'clients') await clients(); else if (page === 'inbox') await inbox(); else if (page === 'letter') await letter(arg); else location.hash = '#orders'; }
+    try { if (page === 'orders') await orders(arg); else if (page === 'order') await order(arg); else if (page === 'products') await products(); else if (page === 'product') await product(arg); else if (page === 'articles') await articles(); else if (page === 'article') await article(arg); else if (page === 'book') await book(); else if (page === 'mail') await mail(); else if (page === 'clients') await clients(); else if (page === 'inbox') await inbox(); else if (page === 'letter') await letter(arg); else location.hash = '#orders'; }
     catch (e) { fail(e); }
   }
   window.addEventListener('hashchange', route); route();

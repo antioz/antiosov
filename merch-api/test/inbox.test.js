@@ -1,7 +1,7 @@
 // Письма от клиентов (спека 2026-10-06-newsletter-design.md, «Письма от клиентов»): IMAP подменён, YDB — тестовая.
 require('./_env');
 const test = require('node:test'); const assert = require('node:assert');
-const ext = require('../lib/ext'); const db = require('../lib/ydb');
+const ext = require('../lib/ext'); const db = require('../lib/ydb'); const inbox = require('../lib/inbox');
 process.env.IMAP_USER = 'box@yandex.ru'; process.env.IMAP_PASS = 'x';
 const sent = [], appended = [], seen = []; let down = false;
 const BOX = [
@@ -55,7 +55,7 @@ test('admin/reply: письмо клиенту с Re:, In-Reply-To и цитат
 });
 
 test('IMAP недоступен → 503 imap_unavailable', async () => {
-  const H = await login(); down = true;
+  const H = await login(); inbox.resetCache(); down = true; // свежий кэш скрыл бы аварию: 503 бывает только при пустом/протухшем
   const r = await handler(ev('admin/inbox', { headers: H })); down = false;
   assert.equal(r.statusCode, 503); assert.equal(body(r).error, 'imap_unavailable');
 });

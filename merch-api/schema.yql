@@ -55,3 +55,8 @@ ALTER TABLE orders ADD COLUMN closing_error Utf8;
 -- 2026-11-19 пул кодов «Честного знака» на товар: при отправке маркированного заказа коды подставляются
 -- автоматически (qty штук из пула), ручной ввод в заказ остаётся. Взятые коды удаляются из пула.
 CREATE TABLE IF NOT EXISTS mark_pool (product_id Utf8, code Utf8, added_at Timestamp, PRIMARY KEY (product_id, code));
+-- 2026-11-30 редактор статей «нехудожественных текстов» (админка → «Статьи»): id = slug адреса
+-- /nonfiction/text/?s=<id>, body_md — простой текст (правила разметки — nonfiction/text/article.js).
+CREATE TABLE IF NOT EXISTS articles (
+  id Utf8, title Utf8, subtitle Utf8, body_md Utf8, active Bool, sort Int32,
+  created_at Timestamp, updated_at Timestamp, PRIMARY KEY (id));

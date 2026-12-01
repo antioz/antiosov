@@ -1,6 +1,6 @@
 // Админ-маршруты. Доступ по JWT (пароль в ADMIN_PASSWORD, 30 дней).
 const crypto = require('crypto');
-const db = require('./ydb'); const orders = require('./orders'); const jwt = require('./jwt'); const s3 = require('./s3'); const ext = require('./ext'); const subscribers = require('./subscribers'); const clients = require('./clients'); const inbox = require('./inbox'); const waitlist = require('./waitlist'); const markpool = require('./markpool');
+const db = require('./ydb'); const orders = require('./orders'); const jwt = require('./jwt'); const s3 = require('./s3'); const ext = require('./ext'); const subscribers = require('./subscribers'); const clients = require('./clients'); const inbox = require('./inbox'); const waitlist = require('./waitlist'); const markpool = require('./markpool'); const articles = require('./articles');
 const { json, HttpError } = require('./util');
 const ENV = process.env;
 const fails = { n: 0, at: 0 }; // rate-limit логина на инстанс: 5 неудач / 10 мин
@@ -76,16 +76,17 @@ async function upsertProduct(b) {
   return orders.getProduct(id, { admin: true });
 }
 
-// Сводка главной: всё независимое — параллельно (раньше ждали maintenance → Яндекс-синк → заказы → статистику
-// по очереди, и первая сводка после паузы открывалась ~15 с).
+// Сводка главной: только запросы к БД, всё независимое — параллельно. Тяжёлое обслуживание (обезличивание,
+// бэкапы книги, чистка waitlist) и синк статусов Яндекс Доставки перенесены в keep-warm пинг (index.js,
+// 30.11.2026): здесь они вешали первое открытие админки на ~15 с каждый раз, когда инстанс холодный
+// или старше 6 ч (а без триггера — каждый раз).
 async function summaryData() {
-  const [, ydSync, paid, packed, stats] = await Promise.all([
-    orders.maintenance(), orders.syncYdStatuses(4),
+  const [paid, packed, stats] = await Promise.all([
     orders.listOrders({ status: 'paid' }), orders.listOrders({ status: 'packed' }), orders.productStats(),
   ]);
   const open = [...paid, ...packed].filter(o => o.kind === 'physical'); const mode = ext.yd.mode(); // цифровые, билеты и практикумы не ждут отправки
   return { to_ship: open.length, preorders: open.filter(o => o.is_preorder).length, yd_mode: mode,
-    yd_env_mismatch: open.filter(o => o.delivery_mode === 'yandex' && o.yd_env !== mode).length, stats, yd_synced: ydSync.checked };
+    yd_env_mismatch: open.filter(o => o.delivery_mode === 'yandex' && o.yd_env !== mode).length, stats };
 }
 async function productsList() {
   const [ps, vs] = await db.query(`SELECT * FROM products ORDER BY sort, id; SELECT * FROM variants;`);
@@ -174,6 +175,13 @@ async function route(a, method, body, q, auth) {
     case 'admin/inbox': return json(200, await inbox.list());
     case 'admin/letter': return json(200, await inbox.get(parseInt(q.uid, 10) || 0));
     case 'admin/reply': { if (method !== 'POST') throw new HttpError(405, 'method'); return json(200, await inbox.reply(parseInt(body.uid, 10) || 0, body.text)); }
+    // Статьи «нехудожественных текстов»: GET ?id — одна (включая черновики), POST — сохранить, DELETE {id} — удалить
+    case 'admin/articles': return json(200, { articles: await articles.list({ admin: true }) });
+    case 'admin/article': {
+      if (method === 'GET') { const a = await articles.get(String(q.id || ''), { admin: true }); return a ? json(200, { article: a }) : json(404, { error: 'no_article' }); }
+      if (method === 'DELETE') { await articles.remove(body.id); return json(200, { ok: true }); }
+      return json(200, { article: await articles.upsert(body) });
+    }
     default: return json(404, { error: 'not_found' });
   }
 }
