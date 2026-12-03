@@ -1,5 +1,6 @@
 // Блок покупки цифрового товара для вставки в любую страницу (эссе и т.п.).
 // Разметка: <section class="buyblk" data-slug="na-pero" data-lead="..." data-more="/products/na-pero/" hidden></section>
+// Мерч-вариант (без формы, ссылка на карточку): <section class="buyblk" data-slug="bashnya-kremlya" data-merch hidden></section>
 // Показывается только когда товар активен, архив загружен и бесплатный период закончился.
 // ?preview_buy=1 — показать принудительно (для проверки вида; заказ всё равно создаёт сервер по своим правилам).
 // Если API недоступен — блок остаётся скрытым, страница не ломается.
@@ -27,20 +28,44 @@
     '.buyblk .bb-btn{display:block;width:100%;height:52px;margin-top:8px;background:var(--ink,#0a0a0a);color:#fff;border:0;border-radius:0;font:inherit;font-size:13px;letter-spacing:.25em;text-transform:uppercase;cursor:pointer}' +
     '.buyblk .bb-btn[disabled]{background:#bbb;cursor:not-allowed}' +
     '.buyblk .bb-fine{margin:12px 0 0;font-size:12px;line-height:1.5;color:var(--dim,#888)}.buyblk .bb-fine a{color:inherit}' +
-    '@media(max-width:600px){.buyblk{padding:0 20px}.buyblk .bb-lead{font-size:23px}.buyblk .bb-card img{width:88px;height:88px}}';
+    '@media(max-width:600px){.buyblk{padding:0 20px}.buyblk .bb-lead{font-size:23px}.buyblk .bb-card img{width:88px;height:88px}}' +
+    '.buyblk .bb-card.merch img{width:120px;height:160px}' +
+    '@media(max-width:600px){.buyblk .bb-card.merch img{width:88px;height:117px}}' +
+    '.buyblk a.bb-btn{display:block;text-align:center;line-height:52px;text-decoration:none}';
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var rub = function (n) { return Number(n).toLocaleString('ru-RU') + ' ₽'; };
   var preview = /[?&]preview_buy=1\b/.test(location.search);
 
+  function ensureCss() { if (!document.getElementById('buyblk-css')) { var st = document.createElement('style'); st.id = 'buyblk-css'; st.textContent = CSS; document.head.appendChild(st); } }
+
   function mount(root) {
     var slug = root.getAttribute('data-slug'); if (!slug) return;
+    var merch = root.hasAttribute('data-merch');
     var u = new URL(API); u.searchParams.set('a', 'product'); u.searchParams.set('s', slug);
     fetch(u).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
       var P = j && j.product;
-      if (!P || P.kind !== 'digital') return;
+      if (!P) return;
+      if (merch) { if (P.active) renderMerch(root, P, j.now); return; }
+      if (P.kind !== 'digital') return;
       if (!preview && (P.free_active !== false || !P.active || !P.has_file)) return;
       render(root, P);
     }).catch(function () {});
+  }
+
+  // Мерч-вариант (data-merch): без формы — превью, цена и ссылка на карточку товара.
+  function renderMerch(root, P, nowIso) {
+    ensureCss();
+    var lead = root.getAttribute('data-lead') || '';
+    var more = root.getAttribute('data-more') || ('/merch/' + encodeURIComponent(P.id) + '/');
+    var img = (P.image_urls || [])[0];
+    var now = Date.parse(nowIso || new Date().toISOString());
+    var pre = P.preorder_allowed && P.preorder_until && Date.parse(P.preorder_until) > now;
+    root.innerHTML = '<div class="bb-in">' +
+      (lead ? '<p class="bb-lead">' + esc(lead) + '</p>' : '') +
+      '<div class="bb-card merch">' + (img ? '<a href="' + esc(more) + '"><img src="' + esc(img) + '" alt="' + esc(P.title) + '" loading="lazy"></a>' : '') +
+      '<div><p class="bb-t">' + esc(P.title) + '</p><div class="bb-meta">' + rub(P.price) + (pre ? ' · предзаказ' : '') + '</div></div></div>' +
+      '<a class="bb-btn" href="' + esc(more) + '">Купить за ' + rub(P.price) + '</a></div>';
+    root.hidden = false;
   }
 
   function render(root, P) {
