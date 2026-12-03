@@ -29,9 +29,14 @@
     '.buyblk .bb-btn[disabled]{background:#bbb;cursor:not-allowed}' +
     '.buyblk .bb-fine{margin:12px 0 0;font-size:12px;line-height:1.5;color:var(--dim,#888)}.buyblk .bb-fine a{color:inherit}' +
     '@media(max-width:600px){.buyblk{padding:0 20px}.buyblk .bb-lead{font-size:23px}.buyblk .bb-card img{width:88px;height:88px}}' +
-    '.buyblk .bb-card.merch img{width:120px;height:160px}' +
-    '@media(max-width:600px){.buyblk .bb-card.merch img{width:88px;height:117px}}' +
-    '.buyblk a.bb-btn{display:block;text-align:center;line-height:52px;text-decoration:none}';
+    '.buyblk a.bb-btn{display:block;text-align:center;line-height:52px;text-decoration:none}' +
+    '.buyblk.merchblk{display:inline-block;vertical-align:top;max-width:none;width:120px;padding:0;margin:40px 28px 0 0}' +
+    '.buyblk.merchblk .bb-in::before{display:none}' +
+    '.buyblk.merchblk .bb-t{font-size:15px;margin:0 0 10px;line-height:1.3}' +
+    '.buyblk.merchblk .bb-card{display:block;margin:0}' +
+    '.buyblk.merchblk .bb-card img{width:120px;height:160px;display:block;margin:0 0 8px}' +
+    '.buyblk.merchblk .bb-meta{margin:0 0 10px}' +
+    '.buyblk.merchblk a.bb-btn{width:120px;height:36px;line-height:36px;font-size:11px;letter-spacing:.15em}';
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var rub = function (n) { return Number(n).toLocaleString('ru-RU') + ' ₽'; };
   var preview = /[?&]preview_buy=1\b/.test(location.search);
@@ -52,19 +57,19 @@
     }).catch(function () {});
   }
 
-  // Мерч-вариант (data-merch): без формы — превью, цена и ссылка на карточку товара.
+  // Мерч-вариант (data-merch): компактная карточка в ряд — заголовок, фото, цена, кнопка.
   function renderMerch(root, P, nowIso) {
     ensureCss();
-    var lead = root.getAttribute('data-lead') || '';
+    root.classList.add('merchblk');
     var more = root.getAttribute('data-more') || ('/merch/' + encodeURIComponent(P.id) + '/');
     var img = (P.image_urls || [])[0];
     var now = Date.parse(nowIso || new Date().toISOString());
     var pre = P.preorder_allowed && P.preorder_until && Date.parse(P.preorder_until) > now;
     root.innerHTML = '<div class="bb-in">' +
-      (lead ? '<p class="bb-lead">' + esc(lead) + '</p>' : '') +
-      '<div class="bb-card merch">' + (img ? '<a href="' + esc(more) + '"><img src="' + esc(img) + '" alt="' + esc(P.title) + '" loading="lazy"></a>' : '') +
-      '<div><p class="bb-t">' + esc(P.title) + '</p><div class="bb-meta">' + rub(P.price) + (pre ? ' · предзаказ' : '') + '</div></div></div>' +
-      '<a class="bb-btn" href="' + esc(more) + '">Купить за ' + rub(P.price) + '</a></div>';
+      '<p class="bb-t">' + esc(P.title) + '</p>' +
+      '<div class="bb-card merch">' + (img ? '<a href="' + esc(more) + '"><img src="' + esc(img) + '" alt="' + esc(P.title) + '" loading="lazy"></a>' : '') + '</div>' +
+      '<div class="bb-meta">' + rub(P.price) + (pre ? ' · предзаказ' : '') + '</div>' +
+      '<a class="bb-btn" href="' + esc(more) + '">Купить</a></div>';
     root.hidden = false;
   }
 
