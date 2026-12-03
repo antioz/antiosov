@@ -30,7 +30,8 @@
     '.buyblk .bb-fine{margin:12px 0 0;font-size:12px;line-height:1.5;color:var(--dim,#888)}.buyblk .bb-fine a{color:inherit}' +
     '@media(max-width:600px){.buyblk{padding:0 20px}.buyblk .bb-lead{font-size:23px}.buyblk .bb-card img{width:88px;height:88px}}' +
     '.buyblk a.bb-btn{display:block;text-align:center;line-height:52px;text-decoration:none}' +
-    '.buyblk.merchblk{display:inline-block;vertical-align:top;max-width:none;width:120px;padding:0;margin:40px 28px 0 0}' +
+    '.merchrow{display:flex;gap:28px;align-items:flex-start;margin:40px 0 0}' +
+    '.buyblk.merchblk{display:block;max-width:none;width:120px;padding:0;margin:0}' +
     '.buyblk.merchblk .bb-in::before{display:none}' +
     '.buyblk.merchblk .bb-t{font-size:15px;margin:0 0 10px;line-height:1.3}' +
     '.buyblk.merchblk .bb-card{display:block;margin:0}' +
