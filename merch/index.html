@@ -54,7 +54,7 @@
             return `<a class="card r ${avail || pre ? '' : 'out'}" style="--i:${i + 2}" href="/merch/${encodeURIComponent(p.id)}/">
             <div class="ph">${p.image_urls[0] ? `<img src="${esc(p.image_urls[0])}" alt="${esc(p.title)}" loading="lazy">` : ''}</div>
             <div class="t">${esc(p.title)}</div>
-            <div class="p">${rub(p.price)}${pre ? ' · <span class="meta">предзаказ</span>' : (avail ? '' : ' · <span class="meta">нет в наличии</span>')}</div></a>`;
+            <div class="p">${rub(p.price)}${pre ? ' · <span class="meta">предзаказ</span>' : (avail ? ' · <span class="meta">в наличии</span>' : ' · <span class="meta">нет в наличии</span>')}</div></a>`;
           }).join('');
         } catch (e) {
           if (attempt === 0) return load(1);
