@@ -46,9 +46,10 @@
   const QTY_MAX = 5;
   const S = { size: null, color: null, sz: null, qty: 1, pvz: null, geo: null, quote: null, busy: false };
   // Абзац, начинающийся с «> », — цитата (как в блоге: линия слева, приглушённый цвет, шрифт мельче).
+  const inl = t => esc(t).replace(/~~([^~\n]+)~~/g, '<s>$1</s>').replace(/\n/g, '<br>');
   const md = s => String(s || '').split(/\n{2,}/).map(p => /^>\s?/.test(p)
-    ? '<blockquote>' + esc(p.replace(/^>\s?/gm, '')).replace(/\n/g, '<br>') + '</blockquote>'
-    : '<p>' + esc(p).replace(/\n/g, '<br>') + '</p>').join('');
+    ? '<blockquote>' + inl(p.replace(/^>\s?/gm, '')) + '</blockquote>'
+    : '<p>' + inl(p) + '</p>').join('');
   // Галерея карточки: лента со свайпом (scroll-snap), стрелки и счётчик, миниатюры под ней, по клику — фото на весь экран.
   // Один в один карточка книги (products/products.js) — одно поведение на весь сайт.
   const galleryHtml = (urls, title) => !urls.length ? '<div class="gallery"><img alt=""></div>' : `<div class="gal">
