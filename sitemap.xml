@@ -61,6 +61,11 @@
     <changefreq>monthly</changefreq>
   </url>
   <url>
+    <loc>https://antiosov.ru/nonfiction/jeblosnos/</loc>
+    <priority>0.8</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
     <loc>https://antiosov.ru/about/</loc>
     <priority>0.8</priority>
     <changefreq>monthly</changefreq>
