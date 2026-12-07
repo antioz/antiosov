@@ -132,9 +132,14 @@
               <div class="kpi-note">Уникальных генераций: ${d.totals.generations}</div>
             </div>
             <div class="kpi">
-              <div class="kpi-label">Подписок (анлоков)</div>
+              <div class="kpi-label">Новых подписчиков</div>
+              <div class="kpi-val">${d.totals.newSubscribers ?? 0}</div>
+              <div class="kpi-note">${d.totals.costPerNewSubRub !== null && d.totals.costPerNewSubRub !== undefined ? `Цена нового: ${d.totals.costPerNewSubRub.toFixed(2)} ₽` : 'Пока нет новых'}</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Всего анлоков</div>
               <div class="kpi-val">${d.totals.unlocked}</div>
-              <div class="kpi-note">${d.totals.costPerUnlockRub !== null ? `Цена подписчика: ${d.totals.costPerUnlockRub.toFixed(2)} ₽` : 'Пока нет анлоков'}</div>
+              <div class="kpi-note">Включая уже подписанных</div>
             </div>
           </div>
 
