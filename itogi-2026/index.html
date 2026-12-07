@@ -463,7 +463,7 @@
         </div>
         <div class="loader-bar-track"><div class="loader-bar-fill" id="loaderBar"></div></div>
         <div class="loader-meta">
-          <span id="loaderStep">01 / 06</span>
+          <span id="loaderStep">01</span>
           <span>обычно ~10–15 сек</span>
         </div>
       </div>
@@ -762,35 +762,61 @@
       showScreen('loading');
       document.getElementById('loaderChannel').textContent = `@${channel} · 2026`;
 
-      const steps = [
-        `Открываем ленту @${channel} за 2026 год…`,
-        'Считаем буквы, длинные тире и ночные порывы…',
-        'Ищем самую длинную паузу тишины…',
-        'Отбираем самые показательные посты года…',
-        'Будим Раневскую, зовём Кафку и просим Чехова не льстить…',
-        'Собираем карточки и выравниваем линейки…'
+      const loaderPool = [
+        'Считаем длинные тире',
+        'Ищем самую длинную паузу…',
+        'Отбираем самые показательные посты…',
+        'Будим Раневскую…',
+        'Собираем карточки…',
+        'Замеряем давление…',
+        'Проверяем, сколько раз вы обещали «писать чаще»…',
+        'Читаем всё, что было написано после 0:00…',
+        'Уговариваем Бродского дать фидбек…',
+        'Ждём, пока Семён допьёт…',
+        'Вычисляем самый длинный монолог в пустоту…',
+        'Канал смотрит Фрейд',
+        'Хм, а как бы вёл канал сын маминой подруги?',
+        'Убираем лишний пафос, оставляем чистую правду…',
+        'Проверяем, кто тут главный графоман 2026-го…',
+        'Сдуваем пыль с февральских постов',
+        'Проверяем, не обидитесь ли вы на вторую карточку…',
+        ['Звоним в милицию', 'Шутка'],
+        'Уставились в даль',
+        'Чёрт возьми, я сижу и читаю чей-то канал…',
+        'Ищем пост, после которого отписались трое…',
+        'Пьём корвалол…',
+        'Проверяем, это блог или крик о помощи…',
+        'Пересчитываем многоточия…',
+        'Кто-то же это всё читал…',
+        'Пытаемся понять, о чём вообще канал…',
+        'Ищем, где у вас тут была монетизация…',
+        ['Нашли компромат…', 'Ладно, не будем']
       ];
+      for (let i = loaderPool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [loaderPool[i], loaderPool[j]] = [loaderPool[j], loaderPool[i]];
+      }
+      const steps = [`Открываем ленту @${channel} за 2026 год…`, ...loaderPool.flat()];
 
       const statusEl = document.getElementById('loaderStatus');
       const barEl = document.getElementById('loaderBar');
       const stepEl = document.getElementById('loaderStep');
       let step = 0;
       statusEl.textContent = steps[0];
-      barEl.style.width = '12%';
-      stepEl.textContent = '01 / 06';
+      barEl.style.width = '10%';
+      stepEl.textContent = '01';
 
       if (loadTimer) clearInterval(loadTimer);
       loadTimer = setInterval(() => {
-        if (step < steps.length - 1) {
-          step++;
-          statusEl.classList.add('is-fading');
-          setTimeout(() => {
-            statusEl.textContent = steps[step];
-            statusEl.classList.remove('is-fading');
-          }, 260);
-          barEl.style.width = `${Math.round(((step + 1) / steps.length) * 88)}%`;
-          stepEl.textContent = `0${step + 1} / 06`;
-        }
+        step = (step + 1) % steps.length;
+        statusEl.classList.add('is-fading');
+        setTimeout(() => {
+          statusEl.textContent = steps[step];
+          statusEl.classList.remove('is-fading');
+        }, 260);
+        const pct = Math.min(92, Math.round(10 + (1 - Math.exp(-step / 5)) * 82));
+        barEl.style.width = `${pct}%`;
+        stepEl.textContent = String(step + 1).padStart(2, '0');
       }, 1700);
 
       try {
