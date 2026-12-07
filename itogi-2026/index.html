@@ -608,6 +608,14 @@
             <div class="summary-cell-val" id="summaryLetters">0</div>
             <div class="summary-cell-lbl">букв за весь 2026 год</div>
           </div>
+          <div>
+            <div class="summary-cell-val" id="summarySlop">0%</div>
+            <div class="summary-cell-lbl">процент слопа в ленте</div>
+          </div>
+          <div>
+            <div class="summary-cell-val" id="summaryAiSlop">0%</div>
+            <div class="summary-cell-lbl">из него нейронного</div>
+          </div>
         </div>
 
         <div class="summary-typos">
@@ -905,6 +913,8 @@
         ? `написано ночью (${s.nightPosts} шт.)`
         : 'написано ночью (00:00–05:00)';
       document.getElementById('summaryLetters').textContent = fmtInt(s.letters || 0);
+      document.getElementById('summarySlop').textContent = `${s.slopPct ?? 0}%`;
+      document.getElementById('summaryAiSlop').textContent = `${s.aiSlopPct ?? 0}%`;
 
       const typosWrap = document.getElementById('summaryTypos');
       const typos = Array.isArray(currentPack.typos) ? currentPack.typos : [];
