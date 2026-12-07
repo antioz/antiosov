@@ -206,12 +206,12 @@
     .ink-orbit circle.core { fill: #0a0a0a; animation: corePulse 1.8s ease-in-out infinite; transform-origin: center; }
     @keyframes orbitSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
     @keyframes corePulse { 0%,100% { opacity: 0.9; transform: scale(1); } 50% { opacity: 0.3; transform: scale(1.45); } }
-    .loader-status-box { min-height: 76px; display: flex; align-items: center; justify-content: center; margin-bottom: 28px; }
+    .loader-status-box { height: 96px; display: flex; align-items: center; justify-content: center; margin-bottom: 28px; }
     .loader-status {
       font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 400;
-      font-size: 29px; line-height: 1.22; color: var(--ink); transition: opacity 0.4s ease, transform 0.4s ease;
+      font-size: 29px; line-height: 1.22; color: var(--ink); transition: opacity 0.35s ease;
     }
-    .loader-status.is-fading { opacity: 0; transform: translateY(-8px); }
+    .loader-status.is-fading { opacity: 0; }
     .loader-bar-track { width: 100%; height: 1px; background: var(--line); position: relative; overflow: hidden; margin-bottom: 14px; }
     .loader-bar-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0%; background: var(--ink); transition: width 1.1s cubic-bezier(0.22, 1, 0.36, 1); }
     .loader-meta {
@@ -567,20 +567,9 @@
         .replace(/"/g, '&quot;');
     }
 
-    function initialsOf(name) {
-      return String(name || '??').split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
-    }
-
-    function avatarHtml(hero, mini = false) {
-      if (hero.avatar) {
-        const fallback = mini
-          ? `<div class="mini-thumb-mono">${initialsOf(hero.name)}</div>`
-          : `<div class="c4-art-monogram">${initialsOf(hero.name)}</div>`;
-        return `<img src="assets/${encodeURIComponent(hero.avatar)}" alt="${escapeHtml(hero.name)}" onerror="this.outerHTML='${fallback.replace(/'/g, "\\'")}'">`;
-      }
-      return mini
-        ? `<div class="mini-thumb-mono">${initialsOf(hero.name)}</div>`
-        : `<div class="c4-art-monogram">${initialsOf(hero.name)}</div>`;
+    function avatarHtml(hero) {
+      if (!hero.avatar) return '';
+      return `<img src="assets/${encodeURIComponent(hero.avatar)}" alt="${escapeHtml(hero.name)}" onerror="this.closest('.c4-middle')?.classList.add('is-text-only');this.closest('.c4-art,.mini-thumb')?.remove();">`;
     }
 
     function buildCardEl(card, pack) {
@@ -746,7 +735,7 @@
         btn.className = 'mini-card';
         btn.innerHTML = `
           <span class="mini-val">${escapeHtml(c.metric.shortVal)}</span>
-          <div class="mini-thumb">${avatarHtml(c.hero, true)}</div>
+          ${c.hero.avatar ? `<div class="mini-thumb">${avatarHtml(c.hero)}</div>` : ''}
           <span class="mini-hero">${escapeHtml(c.hero.shortName)}</span>
         `;
         btn.addEventListener('click', () => {
@@ -819,7 +808,7 @@
         const pct = Math.min(92, Math.round(10 + (1 - Math.exp(-step / 5)) * 82));
         barEl.style.width = `${pct}%`;
         stepEl.textContent = String(step + 1).padStart(2, '0');
-      }, 1700);
+      }, 2900);
 
       try {
         const res = await fetch(`${API_BASE}?a=generate`, {
