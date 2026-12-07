@@ -509,11 +509,66 @@
     .single-share-btn:hover:not(:disabled) { color: var(--ink); border-bottom-color: var(--ink); }
     .single-share-btn:disabled { opacity: 0.25; cursor: default; }
 
-    /* ЭКРАН 4: ФИНАЛ */
-    .final-wrap { text-align: center; max-width: 480px; margin: 0 auto; }
-    .final-kicker { font-family: 'Inter', system-ui, sans-serif; font-size: 10.5px; letter-spacing: 0.28em; text-transform: uppercase; color: var(--dim); margin-bottom: 12px; }
-    .final-wrap h2 { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 300; font-size: 52px; line-height: 1; margin-bottom: 14px; }
-    .final-sub { font-size: 15px; line-height: 1.55; color: #555; margin-bottom: 24px; }
+    /* ЭКРАН 4: ФИНАЛ (ОТКРЫТКА 2027 + КНОПКИ) */
+    .final-wrap { text-align: center; max-width: 460px; margin: 0 auto; }
+    .wish-card {
+      background: #ffffff;
+      border: 4px solid #ec1d82;
+      padding: 20px 22px 18px;
+      margin-bottom: 20px;
+      text-align: left;
+      box-shadow: 0 22px 54px rgba(236, 29, 130, 0.10);
+    }
+    .wish-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--ink);
+      margin-bottom: 14px;
+    }
+    .wish-card-title {
+      font-family: 'PT Serif', Georgia, serif;
+      font-size: 14px;
+      color: var(--ink);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .wish-card-year {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      color: #ec1d82;
+      flex-shrink: 0;
+    }
+    .wish-card-art {
+      width: 100%;
+      max-height: 210px;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto 14px;
+    }
+    .wish-card h2 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-weight: 500;
+      font-size: 32px;
+      line-height: 1.05;
+      text-align: center;
+      margin-bottom: 12px;
+      color: var(--ink);
+    }
+    .wish-card-text {
+      font-family: 'PT Serif', Georgia, serif;
+      font-size: 14.5px;
+      line-height: 1.5;
+      color: #141414;
+      border-left: 2px solid #ec1d82;
+      padding-left: 14px;
+    }
     .mini-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 340px; margin: 0 auto 26px; }
     .mini-card {
       aspect-ratio: 4 / 5; border: 1px solid var(--line); background: #fff; padding: 7px 6px 6px;
@@ -680,14 +735,18 @@
       </div>
     </section>
 
-    <!-- ЭКРАН 4: ФИНАЛ -->
+    <!-- ЭКРАН 4: ФИНАЛ (ОТКРЫТКА 2027 + КНОПКИ) -->
     <section class="screen" id="screen-final">
       <div class="final-wrap">
-        <div class="final-kicker" id="finalHandle">@channel · итоги 2026</div>
-        <h2>Готово. Забирайте.</h2>
-        <p class="final-sub">
-          Бот пришлёт альбом из 4 квадратных карточек (3 эксперта + открытка на 2027) — в Telegram он ляжет ровной сеткой 2×2.
-        </p>
+        <article class="wish-card">
+          <div class="wish-card-head">
+            <span class="wish-card-title" id="finalHandle">Название канала</span>
+            <span class="wish-card-year">2026 — 2027</span>
+          </div>
+          <img class="wish-card-art" src="assets/goat-kicks-horse.jpg" alt="С наступающим 2027!">
+          <h2>С наступающим 2027!</h2>
+          <p class="wish-card-text" id="finalWish"></p>
+        </article>
 
         <div class="mini-strip" id="miniStrip"></div>
 
@@ -849,7 +908,7 @@
       document.getElementById('nextBtn').disabled = Boolean(card.locked);
       document.getElementById('singleShareBtn').disabled = Boolean(card.locked);
       document.getElementById('nextBtn').textContent =
-        currentIdx === currentPack.cards.length - 1 ? 'Забрать карточки →' : 'Дальше →';
+        currentIdx === currentPack.cards.length - 1 ? 'Спасибо за внимание →' : 'Дальше →';
 
       if (card.locked) startUnlockPolling();
       else stopUnlockPolling();
@@ -976,7 +1035,10 @@
     });
 
     function openFinal() {
-      document.getElementById('finalHandle').textContent = `@${currentPack.channel} · итоги ${currentPack.year}`;
+      const chName = String(currentPack.title || `@${currentPack.channel}`).replace(/^@/, '').trim();
+      document.getElementById('finalHandle').textContent = chName;
+      document.getElementById('finalWish').textContent =
+        currentPack.wish || 'Пусть в 2027-м метрики растут, буквы складываются сами, а подписчиков станет в 10 раз больше.';
       document.getElementById('tgShareBtn').href = `https://t.me/${currentPack.botUsername}?start=pack_${currentPack.id}`;
 
       const strip = document.getElementById('miniStrip');
