@@ -326,6 +326,91 @@
       margin-top: 3px;
       line-height: 1.35;
     }
+    .summary-gauges {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 14px;
+      align-items: center;
+      padding: 14px 0;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--line);
+    }
+    .mood-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .mood-head {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 2px;
+    }
+    .mood-label {
+      font-family: 'PT Serif', Georgia, serif;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+    .mood-score {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: 20px;
+      font-weight: 600;
+    }
+    .mood-svg {
+      width: 170px;
+      height: 92px;
+      display: block;
+    }
+    .mood-extremes {
+      display: flex;
+      justify-content: space-between;
+      width: 152px;
+      margin-top: -6px;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 10px;
+      color: #666;
+    }
+    .lonely-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      border-left: 1px solid var(--line);
+      padding-left: 12px;
+    }
+    .lonely-bar {
+      width: 24px;
+      height: 92px;
+      border-radius: 12px;
+      background: #f1f2f6;
+      border: 1px solid #d5d7e0;
+      padding: 2px;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .lonely-fill {
+      width: 100%;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #6366f1 0%, #4338ca 100%);
+      transition: height 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .lonely-val {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-weight: 500;
+      font-size: 32px;
+      line-height: 0.95;
+      color: #4f46e5;
+    }
+    .lonely-lbl {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 10.5px;
+      color: #666;
+      margin-top: 4px;
+    }
     .summary-typos {
       margin-bottom: 20px;
     }
@@ -341,15 +426,17 @@
     .summary-typos-list {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 8px;
     }
     .typo-chip {
-      font-family: 'PT Serif', Georgia, serif;
-      font-size: 12.5px;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-weight: 500;
+      font-size: 20px;
       color: #1f1f1f;
       background: #fff5f9;
       border: 1px solid #f5c2da;
-      padding: 4px 10px;
+      padding: 3px 12px;
     }
     .summary-cta {
       width: 100%;
@@ -714,19 +801,42 @@
             <div class="summary-cell-val" id="summaryLetters">0</div>
             <div class="summary-cell-lbl">букв за весь 2026 год</div>
           </div>
-          <div>
-            <div class="summary-cell-val summary-cell-val--amber" id="summarySlop">0%</div>
-            <div class="summary-cell-lbl">процент слопа в ленте</div>
+        </div>
+
+        <div class="summary-gauges">
+          <div class="mood-box">
+            <div class="mood-head">
+              <span class="mood-label" id="moodLabel">Равновесие</span>
+              <span class="mood-score" id="moodScore">50 / 100</span>
+            </div>
+            <svg class="mood-svg" viewBox="0 0 300 166" aria-label="Индекс настроения">
+              <defs>
+                <linearGradient id="moodGrad" x1="0%" y1="50%" x2="100%" y2="50%">
+                  <stop offset="0%" stop-color="#dc2626"/>
+                  <stop offset="28%" stop-color="#f97316"/>
+                  <stop offset="52%" stop-color="#eab308"/>
+                  <stop offset="76%" stop-color="#84cc16"/>
+                  <stop offset="100%" stop-color="#16a34a"/>
+                </linearGradient>
+              </defs>
+              <path d="M 58 136 A 92 92 0 0 1 242 136" fill="none" stroke="url(#moodGrad)" stroke-width="24" stroke-linecap="round"/>
+              <line id="moodNeedle" x1="150" y1="136" x2="150" y2="56" stroke="#1f2937" stroke-width="6" stroke-linecap="round"/>
+              <circle id="moodHub" cx="150" cy="136" r="14" fill="#ca8a04" stroke="#ffffff" stroke-width="3"/>
+            </svg>
+            <div class="mood-extremes"><span>Грусть</span><span>Радость</span></div>
           </div>
-          <div>
-            <div class="summary-cell-val summary-cell-val--pink" id="summaryAiSlop">0%</div>
-            <div class="summary-cell-lbl">из него нейронного</div>
+          <div class="lonely-box">
+            <div class="lonely-bar"><div class="lonely-fill" id="lonelyFill" style="height: 50%"></div></div>
+            <div>
+              <div class="lonely-val" id="lonelyVal">50%</div>
+              <div class="lonely-lbl">Одиночество</div>
+            </div>
           </div>
         </div>
 
         <div class="summary-typos">
-          <div class="summary-typos-head">Топ-5 орфографических находок</div>
-          <div class="summary-typos-list" id="summaryTypos"></div>
+          <div class="summary-typos-head">Три главных слова</div>
+          <div class="summary-typos-list" id="summaryWords"></div>
         </div>
 
         <button class="btn-primary summary-cta" id="toExpertsBtn">Мнение экспертов →</button>
@@ -1032,14 +1142,26 @@
         ? `написано ночью (${s.nightPosts} шт.)`
         : 'написано ночью (00:00–05:00)';
       document.getElementById('summaryLetters').textContent = fmtInt(s.letters || 0);
-      document.getElementById('summarySlop').textContent = `${s.slopPct ?? 0}%`;
-      document.getElementById('summaryAiSlop').textContent = `${s.aiSlopPct ?? 0}%`;
 
-      const typosWrap = document.getElementById('summaryTypos');
-      const typos = Array.isArray(currentPack.typos) ? currentPack.typos : [];
-      typosWrap.innerHTML = typos.length
-        ? typos.map((t) => `<span class="typo-chip">${escapeHtml(t)}</span>`).join('')
-        : '<span class="typo-chip">За орфографию 5</span>';
+      const moodScore = Math.max(0, Math.min(100, Math.round(Number(s.moodScore ?? 50))));
+      const moodLabel = s.moodLabel || (moodScore < 35 ? 'Грусть' : moodScore > 65 ? 'Радость' : 'Равновесие');
+      const moodColor = moodScore < 30 ? '#dc2626' : moodScore < 48 ? '#ea580c' : moodScore < 62 ? '#ca8a04' : moodScore < 80 ? '#65a30d' : '#16a34a';
+      document.getElementById('moodLabel').textContent = moodLabel;
+      document.getElementById('moodLabel').style.color = moodColor;
+      document.getElementById('moodScore').textContent = `${moodScore} / 100`;
+      document.getElementById('moodScore').style.color = moodColor;
+      const rad = ((180 - moodScore * 1.8) * Math.PI) / 180;
+      document.getElementById('moodNeedle').setAttribute('x2', (150 + Math.cos(rad) * 80).toFixed(1));
+      document.getElementById('moodNeedle').setAttribute('y2', (136 - Math.sin(rad) * 80).toFixed(1));
+      document.getElementById('moodHub').setAttribute('fill', moodColor);
+
+      const lonely = Math.max(0, Math.min(100, Math.round(Number(s.lonelinessScore ?? 50))));
+      document.getElementById('lonelyVal').textContent = `${lonely}%`;
+      document.getElementById('lonelyFill').style.height = `${Math.max(8, lonely)}%`;
+
+      const wordsWrap = document.getElementById('summaryWords');
+      const words = Array.isArray(s.topWords) && s.topWords.length ? s.topWords.slice(0, 3) : ['жизнь', 'время', 'люди'];
+      wordsWrap.innerHTML = words.map((w) => `<span class="typo-chip">${escapeHtml(w)}</span>`).join('');
 
       showScreen('summary');
     }
