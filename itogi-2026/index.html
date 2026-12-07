@@ -953,7 +953,7 @@
       const typos = Array.isArray(currentPack.typos) ? currentPack.typos : [];
       typosWrap.innerHTML = typos.length
         ? typos.map((t) => `<span class="typo-chip">${escapeHtml(t)}</span>`).join('')
-        : '<span class="typo-chip">Ни одной — подозрительно грамотно</span>';
+        : '<span class="typo-chip">За орфографию 5</span>';
 
       showScreen('summary');
     }
