@@ -208,7 +208,7 @@
 
     /* ЭКРАН 3: ДВУХСЛОЙНАЯ КОЛОДА КАРТОЧЕК (ИДЕАЛЬНЫЙ ПЕРЕЛИСТ БЕЗ ИСЧЕЗНОВЕНИЯ) */
     .deck-wrap { max-width: 440px; margin: 0 auto; }
-    .story-bars { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 14px; }
+    .story-bars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 14px; }
     .story-bar { height: 2px; background: var(--line); cursor: pointer; position: relative; overflow: hidden; padding: 6px 0; background-clip: content-box; }
     .story-bar-inner { position: absolute; left: 0; top: 6px; height: 2px; width: 0%; background: var(--ink); transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
     .story-bar.is-done .story-bar-inner, .story-bar.is-active .story-bar-inner { width: 100%; }
@@ -361,7 +361,7 @@
     .final-kicker { font-family: 'Inter', system-ui, sans-serif; font-size: 10.5px; letter-spacing: 0.28em; text-transform: uppercase; color: var(--dim); margin-bottom: 12px; }
     .final-wrap h2 { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 300; font-size: 52px; line-height: 1; margin-bottom: 14px; }
     .final-sub { font-size: 15px; line-height: 1.55; color: #555; margin-bottom: 24px; }
-    .mini-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 26px; }
+    .mini-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 340px; margin: 0 auto 26px; }
     .mini-card {
       aspect-ratio: 4 / 5; border: 1px solid var(--line); background: #fff; padding: 7px 6px 6px;
       display: flex; flex-direction: column; align-items: center; justify-content: space-between;
@@ -418,7 +418,7 @@
         <div class="intro-kicker">Спецпроект · antiosov.ru</div>
         <h1>Итоги 2026</h1>
         <p class="intro-lead">
-          Вставьте имя любого открытого телеграм-канала — посчитаем главные цифры за год и позовём пятерых героев высказаться о контенте без лести.
+          Вставьте имя любого открытого телеграм-канала — посчитаем главные цифры за год и позовём троих героев высказаться о контенте без лести.
         </p>
 
         <form class="input-form" id="channelForm">
@@ -466,7 +466,7 @@
 
         <div class="deck-nav">
           <button class="nav-btn" id="prevBtn">← Назад</button>
-          <span class="nav-counter" id="navCounter">1 / 5</span>
+          <span class="nav-counter" id="navCounter">1 / 3</span>
           <button class="nav-btn nav-btn--accent" id="nextBtn">Дальше →</button>
         </div>
 
@@ -482,7 +482,7 @@
         <div class="final-kicker" id="finalHandle">@channel · итоги 2026</div>
         <h2>Готово. Забирайте.</h2>
         <p class="final-sub">
-          Бот сразу пришлёт все 5 карточек альбомом в личку — останется нажать «Переслать» в свой канал.
+          Бот сразу пришлёт все 3 карточки альбомом в личку — останется нажать «Переслать» в свой канал.
         </p>
 
         <div class="mini-strip" id="miniStrip"></div>
@@ -594,8 +594,8 @@
           </div>
         </div>
         <div class="gate-overlay">
-          <div class="gate-title">Ещё три героя уже высказались</div>
-          <p class="gate-text">Подпишитесь на <b>@${escapeHtml(pack.requiredChannel)}</b> и подтвердите через бота — откроются карточки 3–5 и прилетит альбом в личку.</p>
+          <div class="gate-title">Ещё два героя уже высказались</div>
+          <p class="gate-text">Подпишитесь на <b>@${escapeHtml(pack.requiredChannel)}</b> и подтвердите через бота — откроются карточки 2–3 и прилетит альбом в личку.</p>
           <div class="gate-actions">
             <a class="btn-primary" href="${chLink}" target="_blank" rel="noopener">1. Подписаться на @${escapeHtml(pack.requiredChannel)}</a>
             <a class="btn-secondary" href="${botLink}" target="_blank" rel="noopener">2. Проверить через бота и открыть</a>
@@ -659,7 +659,7 @@
     /* Двухслойный плавный кросс-слайд (старая карточка плавно уходит, новая одновременно входит) */
     function mountCard(idx, dir = null) {
       if (!currentPack || isSwitching) return;
-      if (!currentPack.unlocked && idx > 2) idx = 2;
+      if (!currentPack.unlocked && idx > 1) idx = 1;
 
       const viewport = document.getElementById('cardViewport');
       const prevEl = viewport.querySelector('.card-4x5.is-idle');
@@ -709,7 +709,7 @@
             stopUnlockPolling();
             currentPack = fresh;
             mountCard(currentIdx, null);
-            showToast('Подписка подтверждена — карточки 3–5 открыты ✓');
+            showToast('Подписка подтверждена — карточки 2–3 открыты ✓');
           }
         } catch {}
       }, 2200);
