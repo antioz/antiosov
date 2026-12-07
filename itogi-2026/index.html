@@ -223,8 +223,9 @@
     .summary-card {
       background: #ffffff;
       border: 1px solid #e6e6e6;
-      padding: 26px 26px 24px;
-      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.06);
+      border-top: 4px solid #ec1d82;
+      padding: 24px 26px 24px;
+      box-shadow: 0 22px 54px rgba(236, 29, 130, 0.08);
     }
     .summary-head {
       display: flex;
@@ -246,10 +247,23 @@
     .summary-tag {
       font-family: 'Inter', system-ui, sans-serif;
       font-size: 10px;
+      font-weight: 600;
       letter-spacing: 0.24em;
       text-transform: uppercase;
-      color: var(--dim);
+      color: #ec1d82;
       flex-shrink: 0;
+    }
+    .summary-hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .summary-hero-art {
+      width: 78px;
+      height: 78px;
+      flex-shrink: 0;
+      object-fit: contain;
     }
     .summary-hero-num {
       font-family: 'Cormorant Garamond', Georgia, serif;
@@ -263,9 +277,12 @@
       font-family: 'PT Serif', Georgia, serif;
       font-style: italic;
       font-size: 14px;
-      color: #444;
-      margin-top: 6px;
+      color: #222;
+      margin-top: 8px;
       line-height: 1.4;
+      background: linear-gradient(transparent 62%, rgba(236, 29, 130, 0.16) 62%);
+      display: inline;
+      padding: 0 3px;
     }
     .summary-grid {
       display: grid;
@@ -284,6 +301,9 @@
       line-height: 1.05;
       color: var(--ink);
     }
+    .summary-cell-val--pink { color: #d81b76; }
+    .summary-cell-val--blue { color: #1d4ed8; }
+    .summary-cell-val--amber { color: #c2410c; }
     .summary-cell-lbl {
       font-family: 'Inter', system-ui, sans-serif;
       font-size: 11px;
@@ -297,9 +317,10 @@
     .summary-typos-head {
       font-family: 'Inter', system-ui, sans-serif;
       font-size: 10px;
+      font-weight: 600;
       letter-spacing: 0.2em;
       text-transform: uppercase;
-      color: var(--dim);
+      color: #c2185b;
       margin-bottom: 8px;
     }
     .summary-typos-list {
@@ -310,13 +331,19 @@
     .typo-chip {
       font-family: 'PT Serif', Georgia, serif;
       font-size: 12.5px;
-      color: #222;
-      background: #f6f6f6;
-      border: 1px solid #e6e6e6;
-      padding: 4px 9px;
+      color: #1f1f1f;
+      background: #fff5f9;
+      border: 1px solid #f5c2da;
+      padding: 4px 10px;
     }
     .summary-cta {
       width: 100%;
+      background: #ec1d82;
+      border-color: #ec1d82;
+    }
+    .summary-cta:hover {
+      background: #cc166f;
+      border-color: #cc166f;
     }
 
     /* ЭКРАН 3: ДВУХСЛОЙНАЯ КОЛОДА КАРТОЧЕК (ФИЗИЧЕСКИЙ ВЫЛЕТ) */
@@ -588,12 +615,17 @@
           <div class="summary-title" id="summaryTitle">Название канала</div>
           <div class="summary-tag">сводка 2026</div>
         </div>
-        <div class="summary-hero-num" id="summaryPosts">0 постов</div>
-        <div class="summary-hero-sub" id="summaryVolume"></div>
+        <div class="summary-hero">
+          <div>
+            <div class="summary-hero-num" id="summaryPosts">0 постов</div>
+            <div class="summary-hero-sub" id="summaryVolume"></div>
+          </div>
+          <img class="summary-hero-art" src="favicon.png" alt="Итоги 2026">
+        </div>
 
         <div class="summary-grid">
           <div>
-            <div class="summary-cell-val" id="summaryReacts">0</div>
+            <div class="summary-cell-val summary-cell-val--pink" id="summaryReacts">0</div>
             <div class="summary-cell-lbl">всего лайков и реакций</div>
           </div>
           <div>
@@ -601,7 +633,7 @@
             <div class="summary-cell-lbl" id="summaryWeekdaySub">любимый день недели</div>
           </div>
           <div>
-            <div class="summary-cell-val" id="summaryNight">0%</div>
+            <div class="summary-cell-val summary-cell-val--blue" id="summaryNight">0%</div>
             <div class="summary-cell-lbl" id="summaryNightSub">написано ночью (00:00–05:00)</div>
           </div>
           <div>
@@ -609,11 +641,11 @@
             <div class="summary-cell-lbl">букв за весь 2026 год</div>
           </div>
           <div>
-            <div class="summary-cell-val" id="summarySlop">0%</div>
+            <div class="summary-cell-val summary-cell-val--amber" id="summarySlop">0%</div>
             <div class="summary-cell-lbl">процент слопа в ленте</div>
           </div>
           <div>
-            <div class="summary-cell-val" id="summaryAiSlop">0%</div>
+            <div class="summary-cell-val summary-cell-val--pink" id="summaryAiSlop">0%</div>
             <div class="summary-cell-lbl">из него нейронного</div>
           </div>
         </div>
@@ -699,6 +731,7 @@
       Object.entries(screens).forEach(([k, el]) => el.classList.toggle('is-active', k === name));
       if (name !== 'deck') stopUnlockPolling();
       if (name === 'input' || name === 'loading') setAmbient('rgba(10, 10, 10, 0.045)');
+      if (name === 'summary') setAmbient('rgba(236, 29, 130, 0.09)');
       if (name === 'final') setAmbient('rgba(200, 30, 43, 0.07)');
     }
 
