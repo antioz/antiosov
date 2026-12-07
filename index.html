@@ -98,6 +98,33 @@
       line-height: 1;
       letter-spacing: -0.01em;
     }
+    .itogi-cta {
+      margin-top: 34px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 22px;
+      border: 1px solid #ec1d82;
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      transition: background .2s ease, color .2s ease;
+    }
+    .itogi-cta:hover {
+      background: #ec1d82;
+      color: #ffffff;
+    }
+    .itogi-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #ec1d82;
+      flex-shrink: 0;
+      transition: background .2s ease;
+    }
+    .itogi-cta:hover .itogi-dot { background: #ffffff; }
     nav {
       display: flex;
       flex-wrap: wrap;
@@ -136,6 +163,7 @@
     <div class="hero">
       <p class="name r" style="--i:1">Дмитрий Антиосов</p>
       <h1 class="r" style="--i:2">Нахожу слова</h1>
+      <a class="itogi-cta r" style="--i:3" href="/itogi-2026/"><span class="itogi-dot" aria-hidden="true"></span>Итоги 2026 для вашего канала →</a>
     </div>
 
     <footer>
