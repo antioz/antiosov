@@ -42,7 +42,7 @@
 
     async function load() {
       const token = document.getElementById('token').value.trim();
-      const res = await fetch(`${API_BASE}/admin/stats`, {
+      const res = await fetch(`${API_BASE}?a=admin_stats`, {
         headers: token ? { 'X-Admin-Token': token } : {}
       });
       const out = document.getElementById('content');

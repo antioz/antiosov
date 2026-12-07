@@ -4,7 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Итоги 2026 — antiosov.ru</title>
-  <meta name="description" content="Пять честных рецензий на ваш телеграм-канал за 2026 год от великих, вымышленных и просто вредных героев.">
+  <meta name="description" content="Итоги года для вашего канала — устами великих. Бесплатно">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://antiosov.ru/itogi-2026/">
+  <meta property="og:title" content="Итоги 2026 — antiosov.ru">
+  <meta property="og:description" content="Итоги года для вашего канала — устами великих. Бесплатно">
+  <meta property="og:image" content="https://antiosov.ru/itogi-2026/og-itogi-2026.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Итоги 2026 — antiosov.ru">
+  <meta name="twitter:description" content="Итоги года для вашего канала — устами великих. Бесплатно">
+  <meta name="twitter:image" content="https://antiosov.ru/itogi-2026/og-itogi-2026.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,300;1,400;1,500;1,600&family=Inter:wght@400;500;600&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
@@ -702,7 +713,7 @@
       if (pollTimer || !currentPack || currentPack.unlocked) return;
       pollTimer = setInterval(async () => {
         try {
-          const res = await fetch(`${API_BASE}/pack?id=${encodeURIComponent(currentPack.id)}`);
+          const res = await fetch(`${API_BASE}?a=pack&id=${encodeURIComponent(currentPack.id)}`);
           if (!res.ok) return;
           const fresh = await res.json();
           if (fresh.unlocked) {
@@ -783,7 +794,7 @@
       }, 1700);
 
       try {
-        const res = await fetch(`${API_BASE}/generate`, {
+        const res = await fetch(`${API_BASE}?a=generate`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ channel, force })
@@ -831,7 +842,7 @@
 
     document.getElementById('singleShareBtn').addEventListener('click', async () => {
       if (!currentPack) return;
-      const cardUrl = `${API_BASE}/card?id=${encodeURIComponent(currentPack.id)}&n=${currentIdx}`;
+      const cardUrl = `${API_BASE}?a=card&id=${encodeURIComponent(currentPack.id)}&n=${currentIdx}`;
       if (currentPack.hasPng) {
         window.open(cardUrl, '_blank', 'noopener');
       } else {
@@ -879,7 +890,7 @@
       const id = new URLSearchParams(location.search).get('pack');
       if (!id) return;
       try {
-        const res = await fetch(`${API_BASE}/pack?id=${encodeURIComponent(id)}`);
+        const res = await fetch(`${API_BASE}?a=pack&id=${encodeURIComponent(id)}`);
         if (!res.ok) return;
         currentPack = await res.json();
         buildStoryBars();
