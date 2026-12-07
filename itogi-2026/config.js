@@ -1,2 +1,2 @@
-// Автоматически прописано setup-yc.sh
-window.ITOGI_API_BASE = 'https://functions.yandexcloud.net/d4ejajuv9ffi6dl2pt9h';
+// Боевой URL бэкенда itogi-api на Vercel
+window.ITOGI_API_BASE = 'https://itogi-2026.vercel.app/api/vercel';
