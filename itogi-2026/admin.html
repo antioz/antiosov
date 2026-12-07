@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Админка — Итоги 2026 (траты и модели)</title>
+  <title>Админка — Итоги 2026</title>
   <link rel="icon" type="image/png" href="favicon.png">
   <style>
     :root { --bg: #fff; --ink: #0a0a0a; --dim: #777; --line: #e5e5e5; }
@@ -11,9 +11,17 @@
     body { font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif; color: var(--ink); background: var(--bg); padding: 32px 20px 64px; max-width: 960px; margin: 0 auto; }
     h1 { font-size: 24px; margin-bottom: 6px; }
     .sub { color: var(--dim); font-size: 13px; margin-bottom: 24px; }
-    .auth { display: flex; gap: 10px; margin-bottom: 24px; }
-    input { border: 1px solid var(--line); padding: 10px 12px; font-size: 14px; width: 240px; }
-    button { background: var(--ink); color: #fff; border: none; padding: 10px 18px; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; }
+    .auth { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; align-items: center; }
+    input { border: 1px solid var(--line); padding: 11px 14px; font-size: 14px; width: 240px; outline: none; }
+    input:focus { border-color: var(--ink); }
+    button { background: var(--ink); color: #fff; border: 1px solid var(--ink); padding: 11px 20px; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; }
+    button:hover { background: #222; }
+    button.btn-ghost { background: #fff; color: var(--ink); border-color: var(--line); }
+    button.btn-ghost:hover { border-color: var(--ink); }
+    .err { color: #b91c1c; font-size: 13px; margin-bottom: 18px; display: none; }
+    .err.is-visible { display: block; }
+    .toolbar { display: none; gap: 10px; margin-bottom: 24px; align-items: center; }
+    .toolbar.is-visible { display: flex; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 28px; }
     .kpi { border: 1px solid var(--line); padding: 16px; }
     .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--dim); margin-bottom: 6px; }
@@ -27,93 +35,150 @@
   </style>
 </head>
 <body>
-  <h1>Итоги 2026 — траты и модели</h1>
-  <p class="sub">Реальный учёт вызовов LLM, стоимости в рублях (из ответа ProxyAPI) и конверсии в подписку.</p>
+  <h1>Итоги 2026 — админка</h1>
+  <p class="sub">Реальный учёт генераций, трат в рублях (ProxyAPI) и подписок через бота.</p>
 
-  <div class="auth">
-    <input type="password" id="token" placeholder="Пароль админки (если задан)">
-    <button id="loadBtn">Обновить</button>
+  <form class="auth" id="authForm">
+    <input type="password" id="token" placeholder="Пароль" autocomplete="current-password" required>
+    <button type="submit" id="loginBtn">Войти</button>
+  </form>
+
+  <div class="toolbar" id="toolbar">
+    <button type="button" id="refreshBtn">Обновить данные</button>
+    <button type="button" class="btn-ghost" id="logoutBtn">Выйти</button>
   </div>
 
+  <div class="err" id="errBox"></div>
   <div id="content"></div>
 
-  <script src="config.js"></script>
+  <script src="config.js?v=2"></script>
   <script>
     const API_BASE = window.ITOGI_API_BASE || '';
+    const STORAGE_KEY = 'itogi_admin_token';
 
-    async function load() {
-      const token = document.getElementById('token').value.trim();
-      const res = await fetch(`${API_BASE}?a=admin_stats`, {
-        headers: token ? { 'X-Admin-Token': token } : {}
-      });
-      const out = document.getElementById('content');
-      if (!res.ok) {
-        out.innerHTML = `<p style="color:#b91c1c">Ошибка доступа (${res.status}). Введите верный ADMIN_PASSWORD.</p>`;
-        return;
-      }
-      const d = await res.json();
-      const modelRows = Object.entries(d.byModel).map(([m, s]) => `
-        <tr>
-          <td><b>${m}</b></td>
-          <td class="num">${s.calls}</td>
-          <td class="num">${s.promptTokens.toLocaleString('ru-RU')}</td>
-          <td class="num">${s.completionTokens.toLocaleString('ru-RU')}</td>
-          <td class="num"><b>${s.costRub.toFixed(3)} ₽</b></td>
-          <td class="num">${(s.costRub / Math.max(1, s.calls)).toFixed(3)} ₽</td>
-        </tr>
-      `).join('');
+    const authForm = document.getElementById('authForm');
+    const tokenInput = document.getElementById('token');
+    const loginBtn = document.getElementById('loginBtn');
+    const toolbar = document.getElementById('toolbar');
+    const errBox = document.getElementById('errBox');
+    const content = document.getElementById('content');
 
-      const logRows = d.recentLogs.map((l) => `
-        <tr>
-          <td>${l.ts.slice(0, 19).replace('T', ' ')}</td>
-          <td>@${l.channel}</td>
-          <td>${l.model}</td>
-          <td class="num">${l.promptTokens} / ${l.completionTokens}</td>
-          <td class="num">${(l.durationMs / 1000).toFixed(1)} с</td>
-          <td class="num"><b>${l.costRub.toFixed(4)} ₽</b></td>
-        </tr>
-      `).join('');
-
-      out.innerHTML = `
-        <div class="grid">
-          <div class="kpi">
-            <div class="kpi-label">Потрачено сегодня</div>
-            <div class="kpi-val">${d.todayStats.costRub.toFixed(2)} ₽</div>
-            <div class="kpi-note">Лимит: ${d.limits.dailyBudgetRub} ₽/день (${d.todayStats.count} ген.)</div>
-          </div>
-          <div class="kpi">
-            <div class="kpi-label">Всего потрачено</div>
-            <div class="kpi-val">${d.totals.totalCostRub.toFixed(2)} ₽</div>
-            <div class="kpi-note">Средняя цена: ${d.totals.avgCostRub.toFixed(3)} ₽ / канал</div>
-          </div>
-          <div class="kpi">
-            <div class="kpi-label">Кэш-хиты (0 ₽)</div>
-            <div class="kpi-val">${d.totals.cacheHits}</div>
-            <div class="kpi-note">Уникальных генераций: ${d.totals.generations}</div>
-          </div>
-          <div class="kpi">
-            <div class="kpi-label">Подписок (анлоков)</div>
-            <div class="kpi-val">${d.totals.unlocked}</div>
-            <div class="kpi-note">${d.totals.costPerUnlockRub !== null ? `Цена подписчика: ${d.totals.costPerUnlockRub.toFixed(2)} ₽` : 'Пока нет анлоков'}</div>
-          </div>
-        </div>
-
-        <h2>По моделям</h2>
-        <table>
-          <thead><tr><th>Модель</th><th class="num">Вызовов</th><th class="num">In tokens</th><th class="num">Out tokens</th><th class="num">Всего ₽</th><th class="num">Ср. ₽</th></tr></thead>
-          <tbody>${modelRows || '<tr><td colspan="6">Пока нет вызовов</td></tr>'}</tbody>
-        </table>
-
-        <h2>Последние 50 генераций</h2>
-        <table>
-          <thead><tr><th>Время (UTC)</th><th>Канал</th><th>Модель</th><th class="num">In / Out</th><th class="num">Время</th><th class="num">Цена</th></tr></thead>
-          <tbody>${logRows || '<tr><td colspan="6">Пока пусто</td></tr>'}</tbody>
-        </table>
-      `;
+    function showErr(msg) {
+      errBox.textContent = msg || '';
+      errBox.classList.toggle('is-visible', Boolean(msg));
     }
 
-    document.getElementById('loadBtn').addEventListener('click', load);
-    load();
+    async function load(token) {
+      showErr('');
+      loginBtn.disabled = true;
+      try {
+        const res = await fetch(`${API_BASE}?a=admin_stats`, {
+          headers: { 'X-Admin-Token': token }
+        });
+        if (res.status === 403) {
+          sessionStorage.removeItem(STORAGE_KEY);
+          authForm.style.display = 'flex';
+          toolbar.classList.remove('is-visible');
+          content.innerHTML = '';
+          showErr('Неверный пароль.');
+          return;
+        }
+        if (!res.ok) {
+          showErr(`Ошибка сервера (${res.status}). Попробуйте ещё раз.`);
+          return;
+        }
+        const d = await res.json();
+        sessionStorage.setItem(STORAGE_KEY, token);
+        authForm.style.display = 'none';
+        toolbar.classList.add('is-visible');
+
+        const modelRows = Object.entries(d.byModel || {}).map(([m, s]) => `
+          <tr>
+            <td><b>${m}</b></td>
+            <td class="num">${s.calls}</td>
+            <td class="num">${s.promptTokens.toLocaleString('ru-RU')}</td>
+            <td class="num">${s.completionTokens.toLocaleString('ru-RU')}</td>
+            <td class="num"><b>${s.costRub.toFixed(3)} ₽</b></td>
+            <td class="num">${(s.costRub / Math.max(1, s.calls)).toFixed(3)} ₽</td>
+          </tr>
+        `).join('');
+
+        const logRows = (d.recentLogs || []).map((l) => `
+          <tr>
+            <td>${l.ts.slice(0, 19).replace('T', ' ')}</td>
+            <td>@${l.channel}</td>
+            <td>${l.model}</td>
+            <td class="num">${l.promptTokens} / ${l.completionTokens}</td>
+            <td class="num">${(l.durationMs / 1000).toFixed(1)} с</td>
+            <td class="num"><b>${l.costRub.toFixed(4)} ₽</b></td>
+          </tr>
+        `).join('');
+
+        content.innerHTML = `
+          <div class="grid">
+            <div class="kpi">
+              <div class="kpi-label">Потрачено сегодня</div>
+              <div class="kpi-val">${d.todayStats.costRub.toFixed(2)} ₽</div>
+              <div class="kpi-note">Лимит: ${d.limits.dailyBudgetRub} ₽/день (${d.todayStats.count} ген.)</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Всего потрачено</div>
+              <div class="kpi-val">${d.totals.totalCostRub.toFixed(2)} ₽</div>
+              <div class="kpi-note">Средняя цена: ${d.totals.avgCostRub.toFixed(3)} ₽ / канал</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Кэш-хиты (0 ₽)</div>
+              <div class="kpi-val">${d.totals.cacheHits}</div>
+              <div class="kpi-note">Уникальных генераций: ${d.totals.generations}</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Подписок (анлоков)</div>
+              <div class="kpi-val">${d.totals.unlocked}</div>
+              <div class="kpi-note">${d.totals.costPerUnlockRub !== null ? `Цена подписчика: ${d.totals.costPerUnlockRub.toFixed(2)} ₽` : 'Пока нет анлоков'}</div>
+            </div>
+          </div>
+
+          <h2>По моделям</h2>
+          <table>
+            <thead><tr><th>Модель</th><th class="num">Вызовов</th><th class="num">In tokens</th><th class="num">Out tokens</th><th class="num">Всего ₽</th><th class="num">Ср. ₽</th></tr></thead>
+            <tbody>${modelRows || '<tr><td colspan="6">Пока нет вызовов</td></tr>'}</tbody>
+          </table>
+
+          <h2>Последние 50 генераций</h2>
+          <table>
+            <thead><tr><th>Время (UTC)</th><th>Канал</th><th>Модель</th><th class="num">In / Out</th><th class="num">Время</th><th class="num">Цена</th></tr></thead>
+            <tbody>${logRows || '<tr><td colspan="6">Пока пусто</td></tr>'}</tbody>
+          </table>
+        `;
+      } catch {
+        showErr('Не удалось подключиться к серверу. Проверьте сеть.');
+      } finally {
+        loginBtn.disabled = false;
+      }
+    }
+
+    authForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = tokenInput.value.trim();
+      if (val) load(val);
+    });
+
+    document.getElementById('refreshBtn').addEventListener('click', () => {
+      const saved = sessionStorage.getItem(STORAGE_KEY);
+      if (saved) load(saved);
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      sessionStorage.removeItem(STORAGE_KEY);
+      tokenInput.value = '';
+      content.innerHTML = '';
+      toolbar.classList.remove('is-visible');
+      authForm.style.display = 'flex';
+      showErr('');
+    });
+
+    const saved = sessionStorage.getItem(STORAGE_KEY);
+    if (saved) load(saved);
   </script>
 </body>
 </html>
