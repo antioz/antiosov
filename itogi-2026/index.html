@@ -848,6 +848,14 @@
     }
 
     /* Обработчики */
+    const channelInputEl = document.getElementById('channelInput');
+    channelInputEl.addEventListener('input', () => {
+      const cleaned = channelInputEl.value
+        .replace(/^\s*(https?:\/\/)?(t\.me|telegram\.me)\/(s\/)?/i, '')
+        .replace(/^@+/, '');
+      if (cleaned !== channelInputEl.value) channelInputEl.value = cleaned;
+    });
+
     document.getElementById('channelForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const raw = document.getElementById('channelInput').value.trim().replace(/^@+/, '').replace(/^https?:\/\/t\.me\//i, '');
