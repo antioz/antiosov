@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Итоги 2026 — antiosov.ru</title>
+  <meta name="description" content="Пять честных рецензий на ваш телеграм-канал за 2026 год от великих, вымышленных и просто вредных героев.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,300;1,400;1,500;1,600&family=Inter:wght@400;500;600&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --ink: #0a0a0a;
+      --dim: #888888;
+      --line: #e6e6e6;
+      --soft: #fafafa;
+      --ambient: rgba(10, 10, 10, 0.045);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'PT Serif', Georgia, serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    /* Дышащий фоновый отсвет под цвет акцента героя */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .ambient-blob {
+      position: absolute;
+      width: 62vmax;
+      height: 62vmax;
+      border-radius: 50%;
+      top: 50%;
+      left: 50%;
+      background: radial-gradient(circle, var(--ambient) 0%, rgba(255,255,255,0) 68%);
+      filter: blur(42px);
+      transition: background 1.2s ease;
+      animation: ambientDrift 15s ease-in-out infinite alternate;
+    }
+
+    .ambient-blob--2 {
+      width: 44vmax;
+      height: 44vmax;
+      top: 20%;
+      left: 72%;
+      opacity: 0.65;
+      animation: ambientDrift2 19s ease-in-out infinite alternate;
+    }
+
+    @keyframes ambientDrift {
+      0%   { transform: translate(-54%, -48%) scale(0.96); }
+      50%  { transform: translate(-46%, -53%) scale(1.06); }
+      100% { transform: translate(-51%, -46%) scale(1.0); }
+    }
+
+    @keyframes ambientDrift2 {
+      0%   { transform: translate(-45%, -55%) scale(1.04); }
+      100% { transform: translate(-58%, -42%) scale(0.94); }
+    }
+
+    .topbar {
+      position: relative;
+      z-index: 2;
+      padding: 28px 24px 0;
+      text-align: center;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 11px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--dim);
+    }
+    .topbar a { color: var(--dim); text-decoration: none; cursor: pointer; transition: color 0.2s ease; }
+    .topbar a:hover { color: var(--ink); }
+    .topbar .sep { margin: 0 10px; }
+
+    .stage {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 20px 56px;
+    }
+
+    .screen {
+      display: none;
+      width: 100%;
+      max-width: 520px;
+      animation: screenIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .screen.is-active { display: block; }
+
+    @keyframes screenIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ЭКРАН 1: ВВОД */
+    .intro { text-align: center; max-width: 480px; margin: 0 auto; }
+    .intro-kicker {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 10.5px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--dim);
+      margin-bottom: 18px;
+    }
+    .intro h1 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-weight: 300;
+      font-size: clamp(56px, 11vw, 86px);
+      line-height: 0.96;
+      letter-spacing: -0.015em;
+      margin-bottom: 20px;
+    }
+    .intro-lead { font-size: 16.5px; line-height: 1.62; color: #333; margin-bottom: 36px; }
+    .input-form { display: flex; flex-direction: column; gap: 14px; max-width: 380px; margin: 0 auto 20px; }
+    .channel-field { display: flex; align-items: center; border-bottom: 1px solid var(--ink); padding: 10px 4px; }
+    .channel-field .at {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: 26px;
+      color: var(--dim);
+      margin-right: 6px;
+      user-select: none;
+    }
+    .channel-field input {
+      flex: 1; border: none; outline: none; background: transparent;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic; font-size: 28px; color: var(--ink);
+    }
+    .channel-field input::placeholder { color: #c2c2c2; }
+    .error-msg {
+      display: none;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 12px;
+      color: #b91c1c;
+      margin-top: -4px;
+    }
+    .error-msg.is-visible { display: block; }
+
+    .btn-primary {
+      appearance: none; border: 1px solid var(--ink); background: var(--ink); color: #fff;
+      font-family: 'Inter', system-ui, sans-serif; font-size: 11px; font-weight: 500;
+      letter-spacing: 0.22em; text-transform: uppercase; padding: 15px 22px; cursor: pointer;
+      text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+    .btn-primary:hover { background: #242424; }
+    .btn-primary:active { transform: scale(0.99); }
+
+    .btn-secondary {
+      appearance: none; border: 1px solid var(--line); background: #fff; color: var(--ink);
+      font-family: 'Inter', system-ui, sans-serif; font-size: 11px; font-weight: 500;
+      letter-spacing: 0.18em; text-transform: uppercase; padding: 14px 20px; cursor: pointer;
+      text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .btn-secondary:hover { border-color: var(--ink); background: var(--soft); }
+    .intro-note { font-family: 'Inter', system-ui, sans-serif; font-size: 11.5px; color: var(--dim); line-height: 1.5; }
+
+    /* ЭКРАН 2: ЗАГРУЗКА */
+    .loader-wrap { text-align: center; max-width: 440px; margin: 0 auto; padding: 20px 0; }
+    .loader-channel {
+      font-family: 'Inter', system-ui, sans-serif; font-size: 11px; letter-spacing: 0.28em;
+      text-transform: uppercase; color: var(--dim); margin-bottom: 24px;
+    }
+    .ink-orbit { width: 56px; height: 56px; margin: 0 auto 26px; }
+    .ink-orbit svg { width: 100%; height: 100%; animation: orbitSpin 6s linear infinite; }
+    .ink-orbit circle.ring { fill: none; stroke: #0a0a0a; stroke-width: 1; stroke-dasharray: 110 42; stroke-linecap: round; }
+    .ink-orbit circle.core { fill: #0a0a0a; animation: corePulse 1.8s ease-in-out infinite; transform-origin: center; }
+    @keyframes orbitSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes corePulse { 0%,100% { opacity: 0.9; transform: scale(1); } 50% { opacity: 0.3; transform: scale(1.45); } }
+    .loader-status-box { min-height: 76px; display: flex; align-items: center; justify-content: center; margin-bottom: 28px; }
+    .loader-status {
+      font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 400;
+      font-size: 29px; line-height: 1.22; color: var(--ink); transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+    .loader-status.is-fading { opacity: 0; transform: translateY(-8px); }
+    .loader-bar-track { width: 100%; height: 1px; background: var(--line); position: relative; overflow: hidden; margin-bottom: 14px; }
+    .loader-bar-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0%; background: var(--ink); transition: width 1.1s cubic-bezier(0.22, 1, 0.36, 1); }
+    .loader-meta {
+      display: flex; justify-content: space-between; font-family: 'Inter', system-ui, sans-serif;
+      font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--dim);
+    }
+
+    /* ЭКРАН 3: ДВУХСЛОЙНАЯ КОЛОДА КАРТОЧЕК (ИДЕАЛЬНЫЙ ПЕРЕЛИСТ БЕЗ ИСЧЕЗНОВЕНИЯ) */
+    .deck-wrap { max-width: 440px; margin: 0 auto; }
+    .story-bars { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 14px; }
+    .story-bar { height: 2px; background: var(--line); cursor: pointer; position: relative; overflow: hidden; padding: 6px 0; background-clip: content-box; }
+    .story-bar-inner { position: absolute; left: 0; top: 6px; height: 2px; width: 0%; background: var(--ink); transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+    .story-bar.is-done .story-bar-inner, .story-bar.is-active .story-bar-inner { width: 100%; }
+    .story-bar.is-done .story-bar-inner { background: #999; }
+
+    .card-viewport {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      perspective: 1200px;
+    }
+
+    .card-4x5 {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background: #ffffff;
+      color: #0a0a0a;
+      border: 1px solid #e6e6e6;
+      padding: 24px 26px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.065);
+      overflow: hidden;
+      user-select: none;
+      will-change: transform, opacity;
+      transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.42s ease;
+    }
+
+    .card-4x5.is-idle { opacity: 1; transform: translateX(0) rotate(0deg) scale(1); z-index: 2; }
+    .card-4x5.is-exit-left  { opacity: 0; transform: translateX(-18%) rotate(-2.4deg) scale(0.95); z-index: 1; pointer-events: none; }
+    .card-4x5.is-exit-right { opacity: 0; transform: translateX(18%) rotate(2.4deg) scale(0.95); z-index: 1; pointer-events: none; }
+    .card-4x5.is-pre-right  { opacity: 0; transform: translateX(18%) rotate(1.8deg) scale(0.97); z-index: 3; transition: none; }
+    .card-4x5.is-pre-left   { opacity: 0; transform: translateX(-18%) rotate(-1.8deg) scale(0.97); z-index: 3; transition: none; }
+
+    .c4-top {
+      text-align: center; font-family: 'Inter', system-ui, sans-serif; font-size: 10px;
+      font-weight: 500; letter-spacing: 0.28em; text-transform: uppercase; color: var(--dim);
+      padding-bottom: 12px; position: relative;
+    }
+    .c4-top::after, .c4-middle::after {
+      content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--line);
+      transform-origin: left; transform: scaleX(0); transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.1s;
+    }
+    .card-4x5.is-revealed .c4-top::after, .card-4x5.is-revealed .c4-middle::after { transform: scaleX(1); }
+    .c4-top .sep { margin: 0 8px; }
+
+    .c4-middle {
+      display: grid; grid-template-columns: 1fr 136px; gap: 14px;
+      align-items: center; padding: 14px 0 12px; position: relative;
+    }
+    .c4-middle.is-text-only {
+      grid-template-columns: 1fr;
+      padding: 20px 0 18px;
+    }
+    .c4-metric-val {
+      font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 300;
+      font-size: clamp(38px, 8.5vw, 50px); line-height: 0.94; letter-spacing: -0.015em;
+      color: var(--ink); font-variant-numeric: tabular-nums;
+    }
+    .c4-metric-sub {
+      font-family: 'PT Serif', Georgia, serif; font-style: italic; font-size: 12.5px; color: #666;
+      margin-top: 8px; line-height: 1.35; opacity: 0; transform: translateY(6px);
+      transition: opacity 0.45s ease 0.18s, transform 0.45s ease 0.18s;
+    }
+    .card-4x5.is-revealed .c4-metric-sub { opacity: 1; transform: translateY(0); }
+
+    .c4-art {
+      width: 136px; height: 136px; display: flex; align-items: center; justify-content: center; overflow: hidden;
+      opacity: 0; transform: scale(0.95); transition: opacity 0.55s ease 0.16s, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.16s;
+    }
+    .card-4x5.is-revealed .c4-art { opacity: 1; transform: scale(1); }
+    .c4-art img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
+    .c4-art-monogram {
+      width: 108px; height: 108px; border-radius: 50%; border: 1px solid #0a0a0a;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: 40px; font-weight: 300;
+    }
+
+    .c4-lower { position: relative; transition: filter 0.45s ease, opacity 0.45s ease; }
+    .card-4x5.is-locked .c4-lower { filter: blur(7px); opacity: 0.45; pointer-events: none; }
+
+    .c4-author-name {
+      font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 500;
+      font-size: 26px; line-height: 1.05; color: var(--ink); margin: 12px 0 10px;
+      opacity: 0; transform: translateY(8px); transition: opacity 0.45s ease 0.24s, transform 0.45s ease 0.24s;
+    }
+    .card-4x5.is-revealed .c4-author-name { opacity: 1; transform: translateY(0); }
+
+    .c4-quote-wrap { position: relative; padding: 2px 0 2px 16px; margin-bottom: 12px; }
+    .c4-quote-wrap::before {
+      content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 1px; background: var(--ink);
+      transform-origin: top; transform: scaleY(0); transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.3s;
+    }
+    .card-4x5.is-revealed .c4-quote-wrap::before { transform: scaleY(1); }
+
+    .c4-quote {
+      font-family: 'PT Serif', Georgia, serif; font-size: 13.8px; line-height: 1.54; color: #141414;
+      opacity: 0; transform: translateY(8px); transition: opacity 0.5s ease 0.36s, transform 0.5s ease 0.36s;
+    }
+    .card-4x5.is-revealed .c4-quote { opacity: 1; transform: translateY(0); }
+
+    .c4-footer {
+      border-top: 1px solid var(--ink); padding-top: 10px; text-align: center;
+      font-family: 'Inter', system-ui, sans-serif; font-size: 9.5px; font-weight: 500;
+      letter-spacing: 0.22em; text-transform: uppercase; color: var(--ink);
+    }
+
+    /* Оверлей жёсткого гейта подписки */
+    .gate-overlay {
+      position: absolute; left: 18px; right: 18px; bottom: 44px;
+      background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      border: 1px solid var(--ink); padding: 20px 18px 18px; text-align: center;
+      opacity: 0; transform: translateY(12px); pointer-events: none;
+      transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1); z-index: 5;
+    }
+    .card-4x5.is-locked .gate-overlay { opacity: 1; transform: translateY(0); pointer-events: auto; }
+    .gate-title { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 500; font-size: 24px; line-height: 1.1; margin-bottom: 6px; }
+    .gate-text { font-family: 'Inter', system-ui, sans-serif; font-size: 12px; line-height: 1.48; color: #555; margin-bottom: 14px; }
+    .gate-actions { display: flex; flex-direction: column; gap: 8px; }
+    .gate-actions .btn-primary, .gate-actions .btn-secondary { padding: 11px 14px; font-size: 10px; letter-spacing: 0.16em; width: 100%; }
+
+    .deck-nav { display: flex; align-items: center; justify-content: space-between; margin-top: 16px; gap: 10px; }
+    .nav-btn {
+      appearance: none; border: 1px solid var(--line); background: #fff; color: var(--ink);
+      font-family: 'Inter', system-ui, sans-serif; font-size: 10.5px; font-weight: 500;
+      letter-spacing: 0.18em; text-transform: uppercase; padding: 12px 16px; cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .nav-btn:hover:not(:disabled) { border-color: var(--ink); }
+    .nav-btn:disabled { opacity: 0.3; cursor: default; }
+    .nav-btn--accent { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .nav-btn--accent:hover:not(:disabled) { background: #242424; }
+    .nav-counter { font-family: 'Inter', system-ui, sans-serif; font-size: 11px; letter-spacing: 0.2em; color: var(--dim); }
+
+    .single-share-row { margin-top: 12px; text-align: center; }
+    .single-share-btn {
+      appearance: none; background: transparent; border: none; border-bottom: 1px solid var(--line);
+      padding: 6px 2px; font-family: 'Inter', system-ui, sans-serif; font-size: 10.5px; font-weight: 500;
+      letter-spacing: 0.18em; text-transform: uppercase; color: #555; cursor: pointer;
+      transition: color 0.2s ease, border-color 0.2s ease;
+    }
+    .single-share-btn:hover:not(:disabled) { color: var(--ink); border-bottom-color: var(--ink); }
+    .single-share-btn:disabled { opacity: 0.25; cursor: default; }
+
+    /* ЭКРАН 4: ФИНАЛ */
+    .final-wrap { text-align: center; max-width: 480px; margin: 0 auto; }
+    .final-kicker { font-family: 'Inter', system-ui, sans-serif; font-size: 10.5px; letter-spacing: 0.28em; text-transform: uppercase; color: var(--dim); margin-bottom: 12px; }
+    .final-wrap h2 { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 300; font-size: 52px; line-height: 1; margin-bottom: 14px; }
+    .final-sub { font-size: 15px; line-height: 1.55; color: #555; margin-bottom: 24px; }
+    .mini-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 26px; }
+    .mini-card {
+      aspect-ratio: 4 / 5; border: 1px solid var(--line); background: #fff; padding: 7px 6px 6px;
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+      text-align: center; cursor: pointer; transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .mini-card:hover { border-color: var(--ink); transform: translateY(-4px); }
+    .mini-val { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: 14px; line-height: 1; }
+    .mini-thumb { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .mini-thumb img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
+    .mini-thumb-mono {
+      width: 38px; height: 38px; border-radius: 50%; border: 1px solid #0a0a0a;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: 15px;
+    }
+    .mini-hero { font-family: 'Inter', system-ui, sans-serif; font-size: 8px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); }
+    .share-actions { display: flex; flex-direction: column; gap: 10px; margin-bottom: 22px; }
+    .text-links { display: flex; justify-content: center; gap: 20px; font-family: 'Inter', system-ui, sans-serif; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; }
+    .text-links button { background: none; border: none; color: var(--dim); cursor: pointer; font: inherit; letter-spacing: inherit; text-transform: inherit; padding: 4px 0; border-bottom: 1px solid transparent; }
+    .text-links button:hover { color: var(--ink); border-bottom-color: var(--ink); }
+
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(16px);
+      background: var(--ink); color: #fff; font-family: 'Inter', system-ui, sans-serif; font-size: 12.5px;
+      padding: 12px 18px; opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease;
+      max-width: 90vw; text-align: center; z-index: 100;
+    }
+    .toast.is-visible { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 480px) {
+      .card-4x5 { padding: 18px 18px 16px; }
+      .c4-middle { grid-template-columns: 1fr 110px; }
+      .c4-art { width: 110px; height: 110px; }
+      .c4-quote { font-size: 13px; }
+      .mini-thumb { width: 32px; height: 32px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="ambient-bg">
+    <div class="ambient-blob"></div>
+    <div class="ambient-blob ambient-blob--2"></div>
+  </div>
+
+  <nav class="topbar">
+    <a href="/" id="resetTop">← главная</a><span class="sep">·</span><span>antiosov.ru</span>
+  </nav>
+
+  <main class="stage">
+
+    <!-- ЭКРАН 1: ВВОД -->
+    <section class="screen is-active" id="screen-input">
+      <div class="intro">
+        <div class="intro-kicker">Спецпроект · antiosov.ru</div>
+        <h1>Итоги 2026</h1>
+        <p class="intro-lead">
+          Вставьте имя любого открытого телеграм-канала — посчитаем главные цифры за год и позовём пятерых героев высказаться о контенте без лести.
+        </p>
+
+        <form class="input-form" id="channelForm">
+          <div class="channel-field">
+            <span class="at">@</span>
+            <input type="text" id="channelInput" placeholder="ваш_канал" autocomplete="off" spellcheck="false" required>
+          </div>
+          <div class="error-msg" id="errorMsg"></div>
+          <button type="submit" class="btn-primary">Подвести итоги →</button>
+        </form>
+
+        <p class="intro-note">
+          Логин и права администратора не нужны.<br>
+          Парсим только открытую ленту 2026 года.
+        </p>
+      </div>
+    </section>
+
+    <!-- ЭКРАН 2: ЗАГРУЗКА -->
+    <section class="screen" id="screen-loading">
+      <div class="loader-wrap">
+        <div class="loader-channel" id="loaderChannel">@channel · 2026</div>
+        <div class="ink-orbit">
+          <svg viewBox="0 0 60 60">
+            <circle class="ring" cx="30" cy="30" r="24" />
+            <circle class="core" cx="30" cy="30" r="3.5" />
+          </svg>
+        </div>
+        <div class="loader-status-box">
+          <div class="loader-status" id="loaderStatus">Открываем ленту за 2026 год…</div>
+        </div>
+        <div class="loader-bar-track"><div class="loader-bar-fill" id="loaderBar"></div></div>
+        <div class="loader-meta">
+          <span id="loaderStep">01 / 06</span>
+          <span>обычно ~10–15 сек</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ЭКРАН 3: КАРТОЧКИ -->
+    <section class="screen" id="screen-deck">
+      <div class="deck-wrap">
+        <div class="story-bars" id="storyBars"></div>
+        <div class="card-viewport" id="cardViewport"></div>
+
+        <div class="deck-nav">
+          <button class="nav-btn" id="prevBtn">← Назад</button>
+          <span class="nav-counter" id="navCounter">1 / 5</span>
+          <button class="nav-btn nav-btn--accent" id="nextBtn">Дальше →</button>
+        </div>
+
+        <div class="single-share-row">
+          <button class="single-share-btn" id="singleShareBtn">Поделиться этой карточкой ↗</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ЭКРАН 4: ФИНАЛ -->
+    <section class="screen" id="screen-final">
+      <div class="final-wrap">
+        <div class="final-kicker" id="finalHandle">@channel · итоги 2026</div>
+        <h2>Готово. Забирайте.</h2>
+        <p class="final-sub">
+          Бот сразу пришлёт все 5 карточек альбомом в личку — останется нажать «Переслать» в свой канал.
+        </p>
+
+        <div class="mini-strip" id="miniStrip"></div>
+
+        <div class="share-actions">
+          <a class="btn-primary" id="tgShareBtn" href="#" target="_blank" rel="noopener">Прислать альбомом в Telegram</a>
+          <button class="btn-secondary" id="copyLinkBtn">Скопировать ссылку на разбор</button>
+        </div>
+
+        <div class="text-links">
+          <button id="rerollBtn">Позвать других героев</button>
+          <button id="againBtn">Другой канал</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="config.js"></script>
+  <script>
+    // В проде URL задаётся в config.js (локально '' работает с local-server.js)
+    const API_BASE = window.ITOGI_API_BASE || '';
+
+    let currentPack = null;
+    let currentIdx = 0;
+    let pollTimer = null;
+    let loadTimer = null;
+    let isSwitching = false;
+
+    const screens = {
+      input: document.getElementById('screen-input'),
+      loading: document.getElementById('screen-loading'),
+      deck: document.getElementById('screen-deck'),
+      final: document.getElementById('screen-final')
+    };
+
+    function setAmbient(color) {
+      document.documentElement.style.setProperty('--ambient', color);
+    }
+
+    function showScreen(name) {
+      Object.entries(screens).forEach(([k, el]) => el.classList.toggle('is-active', k === name));
+      if (name !== 'deck') stopUnlockPolling();
+      if (name === 'input' || name === 'loading') setAmbient('rgba(10, 10, 10, 0.045)');
+      if (name === 'final') setAmbient('rgba(200, 30, 43, 0.07)');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('is-visible');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove('is-visible'), 3200);
+    }
+
+    function showError(msg) {
+      const el = document.getElementById('errorMsg');
+      el.textContent = msg || '';
+      el.classList.toggle('is-visible', Boolean(msg));
+    }
+
+    function escapeHtml(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function initialsOf(name) {
+      return String(name || '??').split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+    }
+
+    function avatarHtml(hero, mini = false) {
+      if (hero.avatar) {
+        const fallback = mini
+          ? `<div class="mini-thumb-mono">${initialsOf(hero.name)}</div>`
+          : `<div class="c4-art-monogram">${initialsOf(hero.name)}</div>`;
+        return `<img src="assets/${encodeURIComponent(hero.avatar)}" alt="${escapeHtml(hero.name)}" onerror="this.outerHTML='${fallback.replace(/'/g, "\\'")}'">`;
+      }
+      return mini
+        ? `<div class="mini-thumb-mono">${initialsOf(hero.name)}</div>`
+        : `<div class="c4-art-monogram">${initialsOf(hero.name)}</div>`;
+    }
+
+    function buildCardEl(card, pack) {
+      const el = document.createElement('article');
+      el.className = `card-4x5${card.locked ? ' is-locked' : ''}`;
+      const botLink = `https://t.me/${pack.botUsername}?start=unlock_${pack.id}`;
+      const chLink = `https://t.me/${pack.requiredChannel}`;
+      const placeholderQuote = 'Этот герой уже прочитал ваш канал и сформулировал весьма едкий вывод — подпишитесь, чтобы прочитать целиком.';
+      const hasArt = Boolean(card.hero.avatar);
+
+      el.innerHTML = `
+        <div class="c4-top">итоги ${pack.year}<span class="sep">·</span>@${escapeHtml(pack.channel)}</div>
+        <div class="c4-middle${hasArt ? '' : ' is-text-only'}">
+          <div>
+            <div class="c4-metric-val">${escapeHtml(card.metric.display)}</div>
+            <div class="c4-metric-sub">${escapeHtml(card.metric.sub)}</div>
+          </div>
+          ${hasArt ? `<div class="c4-art">${avatarHtml(card.hero, false)}</div>` : ''}
+        </div>
+        <div class="c4-lower">
+          <div class="c4-author-name">${escapeHtml(card.hero.name)}</div>
+          <div class="c4-quote-wrap">
+            <p class="c4-quote">${escapeHtml(card.locked ? placeholderQuote : card.quote)}</p>
+          </div>
+        </div>
+        <div class="gate-overlay">
+          <div class="gate-title">Ещё три героя уже высказались</div>
+          <p class="gate-text">Подпишитесь на <b>@${escapeHtml(pack.requiredChannel)}</b> и подтвердите через бота — откроются карточки 3–5 и прилетит альбом в личку.</p>
+          <div class="gate-actions">
+            <a class="btn-primary" href="${chLink}" target="_blank" rel="noopener">1. Подписаться на @${escapeHtml(pack.requiredChannel)}</a>
+            <a class="btn-secondary" href="${botLink}" target="_blank" rel="noopener">2. Проверить через бота и открыть</a>
+          </div>
+        </div>
+        <div class="c4-footer">antiosov.ru/itogi-2026</div>
+      `;
+      return el;
+    }
+
+    function animateNumberIn(el, targetDisplay, numVal, suffix) {
+      if (!numVal || Number.isNaN(numVal)) {
+        el.textContent = targetDisplay;
+        return;
+      }
+      const duration = 700;
+      const start = performance.now();
+      function frame(now) {
+        const p = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - p, 4);
+        if (p < 1) {
+          const cur = Math.round(numVal * eased).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+          el.textContent = cur + (suffix || '');
+          requestAnimationFrame(frame);
+        } else {
+          el.textContent = targetDisplay;
+        }
+      }
+      requestAnimationFrame(frame);
+    }
+
+    function buildStoryBars() {
+      const wrap = document.getElementById('storyBars');
+      wrap.innerHTML = '';
+      currentPack.cards.forEach((_, idx) => {
+        const bar = document.createElement('div');
+        bar.className = 'story-bar';
+        bar.innerHTML = '<div class="story-bar-inner"></div>';
+        bar.addEventListener('click', () => mountCard(idx, idx > currentIdx ? 'next' : 'prev'));
+        wrap.appendChild(bar);
+      });
+    }
+
+    function updateNavState() {
+      const card = currentPack.cards[currentIdx];
+      document.querySelectorAll('#storyBars .story-bar').forEach((bar, i) => {
+        bar.classList.toggle('is-done', i < currentIdx);
+        bar.classList.toggle('is-active', i === currentIdx);
+      });
+      document.getElementById('navCounter').textContent = `${currentIdx + 1} / ${currentPack.cards.length}`;
+      document.getElementById('prevBtn').disabled = currentIdx === 0;
+      document.getElementById('nextBtn').disabled = Boolean(card.locked);
+      document.getElementById('singleShareBtn').disabled = Boolean(card.locked);
+      document.getElementById('nextBtn').textContent =
+        currentIdx === currentPack.cards.length - 1 ? 'Забрать карточки →' : 'Дальше →';
+
+      if (card.locked) startUnlockPolling();
+      else stopUnlockPolling();
+    }
+
+    /* Двухслойный плавный кросс-слайд (старая карточка плавно уходит, новая одновременно входит) */
+    function mountCard(idx, dir = null) {
+      if (!currentPack || isSwitching) return;
+      if (!currentPack.unlocked && idx > 2) idx = 2;
+
+      const viewport = document.getElementById('cardViewport');
+      const prevEl = viewport.querySelector('.card-4x5.is-idle');
+      const card = currentPack.cards[idx];
+      const nextEl = buildCardEl(card, currentPack);
+
+      currentIdx = idx;
+      setAmbient(card.hero.ambient || 'rgba(10, 10, 10, 0.06)');
+
+      if (prevEl && dir) {
+        isSwitching = true;
+        nextEl.classList.add(dir === 'next' ? 'is-pre-right' : 'is-pre-left');
+        viewport.appendChild(nextEl);
+        void nextEl.offsetWidth;
+
+        prevEl.classList.remove('is-idle');
+        prevEl.classList.add(dir === 'next' ? 'is-exit-left' : 'is-exit-right');
+        nextEl.classList.remove('is-pre-right', 'is-pre-left');
+        nextEl.classList.add('is-idle', 'is-revealed');
+
+        animateNumberIn(nextEl.querySelector('.c4-metric-val'), card.metric.display, card.metric.num, card.metric.suffix);
+        updateNavState();
+
+        setTimeout(() => {
+          prevEl.remove();
+          isSwitching = false;
+        }, 480);
+      } else {
+        viewport.innerHTML = '';
+        nextEl.classList.add('is-idle');
+        viewport.appendChild(nextEl);
+        void nextEl.offsetWidth;
+        nextEl.classList.add('is-revealed');
+        animateNumberIn(nextEl.querySelector('.c4-metric-val'), card.metric.display, card.metric.num, card.metric.suffix);
+        updateNavState();
+      }
+    }
+
+    function startUnlockPolling() {
+      if (pollTimer || !currentPack || currentPack.unlocked) return;
+      pollTimer = setInterval(async () => {
+        try {
+          const res = await fetch(`${API_BASE}/pack?id=${encodeURIComponent(currentPack.id)}`);
+          if (!res.ok) return;
+          const fresh = await res.json();
+          if (fresh.unlocked) {
+            stopUnlockPolling();
+            currentPack = fresh;
+            mountCard(currentIdx, null);
+            showToast('Подписка подтверждена — карточки 3–5 открыты ✓');
+          }
+        } catch {}
+      }, 2200);
+    }
+
+    function stopUnlockPolling() {
+      if (pollTimer) {
+        clearInterval(pollTimer);
+        pollTimer = null;
+      }
+    }
+
+    function openFinal() {
+      document.getElementById('finalHandle').textContent = `@${currentPack.channel} · итоги ${currentPack.year}`;
+      document.getElementById('tgShareBtn').href = `https://t.me/${currentPack.botUsername}?start=pack_${currentPack.id}`;
+
+      const strip = document.getElementById('miniStrip');
+      strip.innerHTML = '';
+      currentPack.cards.forEach((c, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'mini-card';
+        btn.innerHTML = `
+          <span class="mini-val">${escapeHtml(c.metric.shortVal)}</span>
+          <div class="mini-thumb">${avatarHtml(c.hero, true)}</div>
+          <span class="mini-hero">${escapeHtml(c.hero.shortName)}</span>
+        `;
+        btn.addEventListener('click', () => {
+          showScreen('deck');
+          mountCard(idx, null);
+        });
+        strip.appendChild(btn);
+      });
+      showScreen('final');
+    }
+
+    /* Загрузка и вызов API */
+    async function requestPack(channel, force = false) {
+      showError('');
+      showScreen('loading');
+      document.getElementById('loaderChannel').textContent = `@${channel} · 2026`;
+
+      const steps = [
+        `Открываем ленту @${channel} за 2026 год…`,
+        'Считаем буквы, длинные тире и ночные порывы…',
+        'Ищем самую длинную паузу тишины…',
+        'Отбираем самые показательные посты года…',
+        'Будим Раневскую, зовём Кафку и просим Чехова не льстить…',
+        'Собираем карточки и выравниваем линейки…'
+      ];
+
+      const statusEl = document.getElementById('loaderStatus');
+      const barEl = document.getElementById('loaderBar');
+      const stepEl = document.getElementById('loaderStep');
+      let step = 0;
+      statusEl.textContent = steps[0];
+      barEl.style.width = '12%';
+      stepEl.textContent = '01 / 06';
+
+      if (loadTimer) clearInterval(loadTimer);
+      loadTimer = setInterval(() => {
+        if (step < steps.length - 1) {
+          step++;
+          statusEl.classList.add('is-fading');
+          setTimeout(() => {
+            statusEl.textContent = steps[step];
+            statusEl.classList.remove('is-fading');
+          }, 260);
+          barEl.style.width = `${Math.round(((step + 1) / steps.length) * 88)}%`;
+          stepEl.textContent = `0${step + 1} / 06`;
+        }
+      }, 1700);
+
+      try {
+        const res = await fetch(`${API_BASE}/generate`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ channel, force })
+        });
+        const data = await res.json();
+        clearInterval(loadTimer);
+        if (!res.ok) {
+          showScreen('input');
+          showError(data.message || 'Не удалось прочитать канал.');
+          return;
+        }
+        barEl.style.width = '100%';
+        currentPack = data;
+        history.replaceState(null, '', `?pack=${encodeURIComponent(data.id)}`);
+        setTimeout(() => {
+          buildStoryBars();
+          showScreen('deck');
+          mountCard(0, null);
+        }, 350);
+      } catch {
+        clearInterval(loadTimer);
+        showScreen('input');
+        showError('Сервер сейчас недоступен. Попробуйте ещё раз чуть позже.');
+      }
+    }
+
+    /* Обработчики */
+    document.getElementById('channelForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const raw = document.getElementById('channelInput').value.trim().replace(/^@+/, '').replace(/^https?:\/\/t\.me\//i, '');
+      if (!raw) return;
+      requestPack(raw, false);
+    });
+
+    document.getElementById('prevBtn').addEventListener('click', () => {
+      if (currentIdx > 0) mountCard(currentIdx - 1, 'prev');
+    });
+
+    document.getElementById('nextBtn').addEventListener('click', () => {
+      if (!currentPack) return;
+      if (currentPack.cards[currentIdx].locked) return;
+      if (currentIdx < currentPack.cards.length - 1) mountCard(currentIdx + 1, 'next');
+      else openFinal();
+    });
+
+    document.getElementById('singleShareBtn').addEventListener('click', async () => {
+      if (!currentPack) return;
+      const cardUrl = `${API_BASE}/card?id=${encodeURIComponent(currentPack.id)}&n=${currentIdx}`;
+      if (currentPack.hasPng) {
+        window.open(cardUrl, '_blank', 'noopener');
+      } else {
+        const shareUrl = `${location.origin}${location.pathname}?pack=${currentPack.id}`;
+        if (navigator.clipboard) navigator.clipboard.writeText(shareUrl).catch(() => {});
+        showToast('Ссылка на разбор скопирована (PNG появятся после включения Satori на сервере)');
+      }
+    });
+
+    document.getElementById('copyLinkBtn').addEventListener('click', () => {
+      const url = `${location.origin}${location.pathname}?pack=${currentPack.id}`;
+      if (navigator.clipboard) navigator.clipboard.writeText(url).catch(() => {});
+      showToast('Ссылка скопирована ✓');
+    });
+
+    document.getElementById('rerollBtn').addEventListener('click', () => {
+      if (currentPack) requestPack(currentPack.channel, true);
+    });
+
+    document.getElementById('againBtn').addEventListener('click', () => showScreen('input'));
+    document.getElementById('resetTop').addEventListener('click', (e) => {
+      e.preventDefault();
+      if (loadTimer) clearInterval(loadTimer);
+      showScreen('input');
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (!screens.deck.classList.contains('is-active')) return;
+      if (e.key === 'ArrowRight' && !document.getElementById('nextBtn').disabled) document.getElementById('nextBtn').click();
+      if (e.key === 'ArrowLeft' && currentIdx > 0) mountCard(currentIdx - 1, 'prev');
+    });
+
+    let touchStartX = 0;
+    const vp = document.getElementById('cardViewport');
+    vp.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches[0].clientX; }, { passive: true });
+    vp.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      if (Math.abs(dx) < 40) return;
+      if (dx < 0 && !document.getElementById('nextBtn').disabled) document.getElementById('nextBtn').click();
+      else if (dx > 0 && currentIdx > 0) mountCard(currentIdx - 1, 'prev');
+    }, { passive: true });
+
+    /* Открытие по прямой ссылке ?pack=<id> */
+    (async function bootFromQuery() {
+      const id = new URLSearchParams(location.search).get('pack');
+      if (!id) return;
+      try {
+        const res = await fetch(`${API_BASE}/pack?id=${encodeURIComponent(id)}`);
+        if (!res.ok) return;
+        currentPack = await res.json();
+        buildStoryBars();
+        showScreen('deck');
+        mountCard(0, null);
+      } catch {}
+    })();
+  </script>
+</body>
+</html>

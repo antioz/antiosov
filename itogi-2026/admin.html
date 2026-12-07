@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Админка — Итоги 2026 (траты и модели)</title>
+  <style>
+    :root { --bg: #fff; --ink: #0a0a0a; --dim: #777; --line: #e5e5e5; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif; color: var(--ink); background: var(--bg); padding: 32px 20px 64px; max-width: 960px; margin: 0 auto; }
+    h1 { font-size: 24px; margin-bottom: 6px; }
+    .sub { color: var(--dim); font-size: 13px; margin-bottom: 24px; }
+    .auth { display: flex; gap: 10px; margin-bottom: 24px; }
+    input { border: 1px solid var(--line); padding: 10px 12px; font-size: 14px; width: 240px; }
+    button { background: var(--ink); color: #fff; border: none; padding: 10px 18px; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 28px; }
+    .kpi { border: 1px solid var(--line); padding: 16px; }
+    .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--dim); margin-bottom: 6px; }
+    .kpi-val { font-size: 26px; font-weight: 700; }
+    .kpi-note { font-size: 12px; color: var(--dim); margin-top: 4px; }
+    h2 { font-size: 14px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--dim); margin: 26px 0 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--dim); }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body>
+  <h1>Итоги 2026 — траты и модели</h1>
+  <p class="sub">Реальный учёт вызовов LLM, стоимости в рублях (из ответа ProxyAPI) и конверсии в подписку.</p>
+
+  <div class="auth">
+    <input type="password" id="token" placeholder="Пароль админки (если задан)">
+    <button id="loadBtn">Обновить</button>
+  </div>
+
+  <div id="content"></div>
+
+  <script src="config.js"></script>
+  <script>
+    const API_BASE = window.ITOGI_API_BASE || '';
+
+    async function load() {
+      const token = document.getElementById('token').value.trim();
+      const res = await fetch(`${API_BASE}/admin/stats`, {
+        headers: token ? { 'X-Admin-Token': token } : {}
+      });
+      const out = document.getElementById('content');
+      if (!res.ok) {
+        out.innerHTML = `<p style="color:#b91c1c">Ошибка доступа (${res.status}). Введите верный ADMIN_PASSWORD.</p>`;
+        return;
+      }
+      const d = await res.json();
+      const modelRows = Object.entries(d.byModel).map(([m, s]) => `
+        <tr>
+          <td><b>${m}</b></td>
+          <td class="num">${s.calls}</td>
+          <td class="num">${s.promptTokens.toLocaleString('ru-RU')}</td>
+          <td class="num">${s.completionTokens.toLocaleString('ru-RU')}</td>
+          <td class="num"><b>${s.costRub.toFixed(3)} ₽</b></td>
+          <td class="num">${(s.costRub / Math.max(1, s.calls)).toFixed(3)} ₽</td>
+        </tr>
+      `).join('');
+
+      const logRows = d.recentLogs.map((l) => `
+        <tr>
+          <td>${l.ts.slice(0, 19).replace('T', ' ')}</td>
+          <td>@${l.channel}</td>
+          <td>${l.model}</td>
+          <td class="num">${l.promptTokens} / ${l.completionTokens}</td>
+          <td class="num">${(l.durationMs / 1000).toFixed(1)} с</td>
+          <td class="num"><b>${l.costRub.toFixed(4)} ₽</b></td>
+        </tr>
+      `).join('');
+
+      out.innerHTML = `
+        <div class="grid">
+          <div class="kpi">
+            <div class="kpi-label">Потрачено сегодня</div>
+            <div class="kpi-val">${d.todayStats.costRub.toFixed(2)} ₽</div>
+            <div class="kpi-note">Лимит: ${d.limits.dailyBudgetRub} ₽/день (${d.todayStats.count} ген.)</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Всего потрачено</div>
+            <div class="kpi-val">${d.totals.totalCostRub.toFixed(2)} ₽</div>
+            <div class="kpi-note">Средняя цена: ${d.totals.avgCostRub.toFixed(3)} ₽ / канал</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Кэш-хиты (0 ₽)</div>
+            <div class="kpi-val">${d.totals.cacheHits}</div>
+            <div class="kpi-note">Уникальных генераций: ${d.totals.generations}</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Подписок (анлоков)</div>
+            <div class="kpi-val">${d.totals.unlocked}</div>
+            <div class="kpi-note">${d.totals.costPerUnlockRub !== null ? `Цена подписчика: ${d.totals.costPerUnlockRub.toFixed(2)} ₽` : 'Пока нет анлоков'}</div>
+          </div>
+        </div>
+
+        <h2>По моделям</h2>
+        <table>
+          <thead><tr><th>Модель</th><th class="num">Вызовов</th><th class="num">In tokens</th><th class="num">Out tokens</th><th class="num">Всего ₽</th><th class="num">Ср. ₽</th></tr></thead>
+          <tbody>${modelRows || '<tr><td colspan="6">Пока нет вызовов</td></tr>'}</tbody>
+        </table>
+
+        <h2>Последние 50 генераций</h2>
+        <table>
+          <thead><tr><th>Время (UTC)</th><th>Канал</th><th>Модель</th><th class="num">In / Out</th><th class="num">Время</th><th class="num">Цена</th></tr></thead>
+          <tbody>${logRows || '<tr><td colspan="6">Пока пусто</td></tr>'}</tbody>
+        </table>
+      `;
+    }
+
+    document.getElementById('loadBtn').addEventListener('click', load);
+    load();
+  </script>
+</body>
+</html>
