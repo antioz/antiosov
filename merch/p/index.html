@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400&family=Cormorant+Garamond:ital,wght@1,300;1,400&display=swap">
 
-  <link rel="stylesheet" href="../merch.css?v=8" />
+  <link rel="stylesheet" href="../merch.css?v=9" />
   <link rel="stylesheet" href="../../assets/reveal.css" />
 <script src="/assets/consent.js" defer></script>
 </head>
@@ -83,7 +83,7 @@
   // coutegier-femme (Ticle, женская); у остальных товаров — дефолтная мужская/унисекс.
   const SIZE_CHARTS = {
     'coutegier-femme': { XS: { RU: '38–42', chest: '74–86', waist: '54–66', hips: '82–94' }, S: { RU: '40–44', chest: '78–90', waist: '58–70', hips: '86–102' }, M: { RU: '46–50', chest: '90–102', waist: '70–82', hips: '98–110' } },
-    default: { S: { RU: '46', chest: '90–94', waist: '70–74', hips: '98–102' }, M: { RU: '48', chest: '94–98', waist: '74–78', hips: '102–106' }, L: { RU: '50', chest: '98–102', waist: '78–82', hips: '106–110' } }
+    default: { XS: { RU: '44', chest: '86–90', waist: '66–70', hips: '94–98' }, S: { RU: '46', chest: '90–94', waist: '70–74', hips: '98–102' }, M: { RU: '48', chest: '94–98', waist: '74–78', hips: '102–106' }, L: { RU: '50', chest: '98–102', waist: '78–82', hips: '106–110' }, XL: { RU: '52', chest: '102–106', waist: '82–86', hips: '110–114' }, XXL: { RU: '54', chest: '106–110', waist: '86–90', hips: '114–118' } }
   };
   const hasChart = () => P.sizes.length > 0 && P.sizes.every(s => /^(XXS|XS|S|M|L|XL|XXL|XXXL)$/.test(twoAxes() ? s.split(SEP)[1] : s));
   const variant = () => P.variants.find(v => v.size === (P.sizes.length ? S.size : '-'));
@@ -97,9 +97,9 @@
       <div class="desc">${md(P.description_md)}</div>
       ${hasChart() ? `<button type="button" class="chart-link" id="chartOpen">Размерная сетка</button>
       <dialog class="chart" id="chart"><div class="chart-h"><h3>Размерная сетка</h3><button type="button" id="chartClose" aria-label="закрыть">×</button></div>
-        <table>${(() => { const ch = SIZE_CHARTS[P.id] || SIZE_CHARTS.default; const cols = P.sizes.map(s => twoAxes() ? s.split(SEP)[1] : s).filter(s => ch[s]);
-         const row = (k, f) => `<tr><th>${k}</th>${cols.map(s => `<td>${f(ch[s])}</td>`).join('')}</tr>`;
-         return row('Размер', s => `<b>${s}</b>`) + row('RU', s => s.RU) + row('Обхват груди, см', s => s.chest) + row('Обхват бёдер, см', s => s.hips) + row('Обхват талии, см', s => s.waist); })()}</table><p class="chart-note">Плотность изделия 200 г/м².</p></dialog>` : ''}
+        <table>${(() => { const ch = SIZE_CHARTS[P.id] || SIZE_CHARTS.default; const cols = [...new Set(P.sizes.map(s => twoAxes() ? s.split(SEP)[1] : s))].filter(s => ch[s]);
+         const row = (k, f) => `<tr><th>${k}</th>${cols.map(s => `<td>${f(ch[s], s)}</td>`).join('')}</tr>`;
+         return row('Размер', (_, s) => `<b>${s}</b>`) + row('RU', d => d.RU) + row('Обхват груди, см', d => d.chest) + row('Обхват бёдер, см', d => d.hips) + row('Обхват талии, см', d => d.waist); })()}</table><p class="chart-note">Плотность изделия 200 г/м².</p></dialog>` : ''}
       <div id="buy">
       ${twoAxes() ? `<div class="meta">Цвет</div><div class="sizes" id="colors"></div>` : ''}
       ${P.sizes.length ? `<div class="meta">Размер</div><div class="sizes" id="sizes"></div>` : ''}
