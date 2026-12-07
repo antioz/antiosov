@@ -260,10 +260,13 @@
       gap: 14px;
     }
     .summary-hero-art {
-      width: 78px;
-      height: 78px;
+      width: 76px;
+      height: 76px;
       flex-shrink: 0;
-      object-fit: contain;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 2px solid #ec1d82;
+      display: none;
     }
     .summary-hero-num {
       font-family: 'Cormorant Garamond', Georgia, serif;
@@ -620,7 +623,7 @@
             <div class="summary-hero-num" id="summaryPosts">0 постов</div>
             <div class="summary-hero-sub" id="summaryVolume"></div>
           </div>
-          <img class="summary-hero-art" src="favicon.png" alt="Итоги 2026">
+          <img class="summary-hero-art" id="summaryAvatar" src="" alt="" referrerpolicy="no-referrer" onerror="this.style.display='none'">
         </div>
 
         <div class="summary-grid">
@@ -932,6 +935,14 @@
       const s = currentPack.summary;
       const chName = String(currentPack.title || `@${currentPack.channel}`).replace(/^@/, '').trim();
       document.getElementById('summaryTitle').textContent = chName;
+      const avEl = document.getElementById('summaryAvatar');
+      if (currentPack.avatarUrl) {
+        avEl.src = currentPack.avatarUrl;
+        avEl.alt = chName;
+        avEl.style.display = 'block';
+      } else {
+        avEl.style.display = 'none';
+      }
       document.getElementById('summaryPosts').textContent = `${fmtInt(s.posts)} постов`;
       document.getElementById('summaryVolume').textContent = s.volumeComparison
         ? `По объёму это ${s.volumeComparison}`
