@@ -557,7 +557,7 @@
   </div>
 
   <nav class="topbar">
-    <a href="/" id="resetTop">← главная</a><span class="sep">·</span><span>antiosov.ru</span>
+    <a href="https://antiosov.ru/">← главная</a><span class="sep">·</span><span>antiosov.ru</span>
   </nav>
 
   <main class="stage">
@@ -1163,11 +1163,6 @@
     });
 
     document.getElementById('againBtn').addEventListener('click', () => showScreen('input'));
-    document.getElementById('resetTop').addEventListener('click', (e) => {
-      e.preventDefault();
-      if (loadTimer) clearInterval(loadTimer);
-      showScreen('input');
-    });
 
     document.addEventListener('keydown', (e) => {
       if (!screens.deck.classList.contains('is-active')) return;
