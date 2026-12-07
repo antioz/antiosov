@@ -83,7 +83,7 @@
   // coutegier-femme (Ticle, женская); у остальных товаров — дефолтная мужская/унисекс.
   const SIZE_CHARTS = {
     'coutegier-femme': { XS: { RU: '38–42', chest: '74–86', waist: '54–66', hips: '82–94' }, S: { RU: '40–44', chest: '78–90', waist: '58–70', hips: '86–102' }, M: { RU: '46–50', chest: '90–102', waist: '70–82', hips: '98–110' } },
-    default: { XS: { RU: '44', chest: '86–90', waist: '66–70', hips: '94–98' }, S: { RU: '46', chest: '90–94', waist: '70–74', hips: '98–102' }, M: { RU: '48', chest: '94–98', waist: '74–78', hips: '102–106' }, L: { RU: '50', chest: '98–102', waist: '78–82', hips: '106–110' }, XL: { RU: '52', chest: '102–106', waist: '82–86', hips: '110–114' }, XXL: { RU: '54', chest: '106–110', waist: '86–90', hips: '114–118' } }
+    default: { XS: { RU: '44', chest: '86–90', waist: '66–70', hips: '94–98' }, S: { RU: '46', chest: '90–94', waist: '70–74', hips: '98–102' }, M: { RU: '48', chest: '94–98', waist: '74–78', hips: '102–106' }, L: { RU: '50', chest: '98–102', waist: '78–82', hips: '106–110' }, XL: { RU: '52', chest: '102–106', waist: '82–86', hips: '110–114' } }
   };
   const hasChart = () => P.sizes.length > 0 && P.sizes.every(s => /^(XXS|XS|S|M|L|XL|XXL|XXXL)$/.test(twoAxes() ? s.split(SEP)[1] : s));
   const variant = () => P.variants.find(v => v.size === (P.sizes.length ? S.size : '-'));
