@@ -625,48 +625,75 @@
       padding: 48px 24px 80px;
     }
 
-    /* Переключатель форматов: обычный / системный / психологический */
+    /* Три тумблера форматов: обычный / системный / психологический */
     .mode-switch {
-      display: inline-flex;
+      display: flex;
       align-items: center;
       flex-wrap: wrap;
-      gap: 4px;
-      margin: 0 0 40px;
-      padding: 4px;
-      border: 1px solid #e6e6e6;
-      border-radius: 999px;
-      background: #fafafa;
+      gap: 18px 26px;
+      margin: 0 0 42px;
       font-family: 'Inter', system-ui, sans-serif;
     }
-    .mode-btn {
+    .mode-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
       border: 0;
       background: transparent;
+      padding: 2px 0;
+      cursor: pointer;
       color: #888888;
       font-family: inherit;
       font-size: 11px;
       font-weight: 500;
       letter-spacing: 0.16em;
       text-transform: uppercase;
-      padding: 8px 14px;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: background-color 0.18s ease, color 0.18s ease;
+      transition: color 0.2s ease;
       touch-action: manipulation;
     }
-    .mode-btn:hover {
+    .mode-toggle:hover,
+    .mode-toggle.is-active {
       color: #0a0a0a;
     }
-    .mode-btn.is-active {
+    .mode-toggle:focus-visible .toggle-track {
+      outline: 2px solid #0a0a0a;
+      outline-offset: 2px;
+    }
+    .toggle-track {
+      position: relative;
+      width: 40px;
+      height: 22px;
+      border-radius: 999px;
+      background: #fafafa;
+      border: 1px solid #c6c6c6;
+      flex-shrink: 0;
+      transition: background-color 0.22s ease, border-color 0.22s ease;
+    }
+    .toggle-thumb {
+      position: absolute;
+      top: 1px;
+      left: 1px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22), 0 0 1px rgba(0, 0, 0, 0.12);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .mode-toggle.is-active .toggle-thumb {
+      transform: translateX(18px);
+    }
+    .mode-toggle[data-mode="plain"].is-active .toggle-track {
       background: #0a0a0a;
-      color: #ffffff;
+      border-color: #0a0a0a;
     }
-    .mode-btn[data-mode="sys"].is-active {
-      background: #FFF199;
-      color: #0a0a0a;
+    .mode-toggle[data-mode="sys"].is-active .toggle-track {
+      background: #FFE566;
+      border-color: #E2C434;
     }
-    .mode-btn[data-mode="psy"].is-active {
-      background: #E4F0FF;
-      color: #0a0a0a;
+    .mode-toggle[data-mode="psy"].is-active .toggle-track {
+      background: #B9D8FF;
+      border-color: #8AB8F5;
     }
 
     /* Письмо — типографика nonfiction */
@@ -1112,10 +1139,19 @@
        =================================================================== -->
   <article id="screen-landing" class="screen screen-landing" aria-label="Обратная вакансия">
     <div class="landing-wrap">
-      <div class="mode-switch" role="tablist" aria-label="Режим чтения письма">
-        <button type="button" class="mode-btn is-active" data-mode="plain" role="tab" aria-selected="true">Обычный</button>
-        <button type="button" class="mode-btn" data-mode="sys" role="tab" aria-selected="false">Системный</button>
-        <button type="button" class="mode-btn" data-mode="psy" role="tab" aria-selected="false">Психологический</button>
+      <div class="mode-switch" role="radiogroup" aria-label="Режим чтения письма">
+        <button type="button" class="mode-toggle is-active" data-mode="plain" role="switch" aria-checked="true">
+          <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+          <span>Обычный</span>
+        </button>
+        <button type="button" class="mode-toggle" data-mode="sys" role="switch" aria-checked="false">
+          <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+          <span>Системный</span>
+        </button>
+        <button type="button" class="mode-toggle" data-mode="psy" role="switch" aria-checked="false">
+          <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+          <span>Психологический</span>
+        </button>
       </div>
 
       <div class="letter" id="letter-body">
@@ -1469,9 +1505,9 @@
         track('jobcenter_telegram');
       });
 
-      // Переключатель режимов письма: обычный / системный / психологический
+      // Переключатели режимов письма: обычный / системный / психологический (взаимоисключающие тумблеры)
       var letterBody = document.getElementById('letter-body');
-      var modeBtns = document.querySelectorAll('.mode-btn');
+      var modeBtns = document.querySelectorAll('.mode-toggle');
       var currentMode = 'plain';
       function setMode(mode) {
         currentMode = mode;
@@ -1481,14 +1517,15 @@
         modeBtns.forEach(function (b) {
           var active = b.getAttribute('data-mode') === mode;
           b.classList.toggle('is-active', active);
-          b.setAttribute('aria-selected', active ? 'true' : 'false');
+          b.setAttribute('aria-checked', active ? 'true' : 'false');
         });
       }
       modeBtns.forEach(function (btn) {
         btn.addEventListener('click', function () {
           var m = btn.getAttribute('data-mode');
-          setMode(m);
-          track('jobcenter_mode_' + m);
+          var next = (m === currentMode && m !== 'plain') ? 'plain' : m;
+          setMode(next);
+          track('jobcenter_mode_' + next);
         });
       });
 
