@@ -962,18 +962,10 @@
   </section>
 
   <!-- ===================================================================
-       ЭКРАН 3: ОСНОВНОЙ ЛЕНДИНГ («ОБРАТНАЯ ВАКАНСИЯ»)
+       ЭКРАН 3: ОСНОВНОЙ ЛЕНДИНГ («ОБРАТНАЯ ВАКАНСИЯ» — ПИСЬМО)
        =================================================================== -->
   <article id="screen-landing" class="screen screen-landing" aria-label="Обратная вакансия">
     <div class="landing-wrap">
-      <div class="status-bar">
-        <span class="status-badge">
-          <span class="status-dot" aria-hidden="true"></span>
-          Проверка пройдена. Добро пожаловать в зону без автоответов
-        </span>
-        <button type="button" class="replay-btn" id="replay-captcha">Пройти капчу ещё раз</button>
-      </div>
-
       <div class="letter">
         <h1>Фух. Привет, нормальный человек.</h1>
 
@@ -1019,7 +1011,6 @@
 
       <footer class="landing-foot">
         <a href="/">antiosov.ru</a>
-        <span>hrCAPTCHA &bull; вход без HR-фильтров</span>
       </footer>
     </div>
   </article>
@@ -1079,7 +1070,6 @@
       var infoBtn = document.getElementById('captcha-info');
       var bypassBtn = document.getElementById('err451-bypass');
       var asylumRetryBtn = document.getElementById('asylum-retry');
-      var replayBtn = document.getElementById('replay-captcha');
       var ctaTelegram = document.getElementById('cta-telegram');
 
       var selectedIds = new Set();
@@ -1286,11 +1276,6 @@
       });
 
       asylumRetryBtn.addEventListener('click', function () {
-        resetCaptchaWidget();
-        showScreen('captcha');
-      });
-
-      replayBtn.addEventListener('click', function () {
         resetCaptchaWidget();
         showScreen('captcha');
       });
