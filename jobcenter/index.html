@@ -634,6 +634,9 @@
       margin: 0 0 42px;
       font-family: 'Inter', system-ui, sans-serif;
     }
+    .mode-switch--bottom {
+      margin: 34px 0 0;
+    }
     .mode-toggle {
       display: inline-flex;
       align-items: center;
@@ -1196,6 +1199,21 @@
           <mark class="note note-sys">Ищу пару с&nbsp;комплементарным разделением позиций: ты&nbsp;держишь рамку бизнеса и&nbsp;целеполагание, я&nbsp;— глубину проработки, сборку и&nbsp;ход.</mark>
           <mark class="note note-psy">Мне близка позиция «сильного второго»&nbsp;— не&nbsp;из&nbsp;страха ответственности, а&nbsp;из&nbsp;здоровой потребности в&nbsp;партнёрстве, где два взрослых усиливают друг друга.</mark>
         </p>
+
+        <div class="mode-switch mode-switch--bottom" role="radiogroup" aria-label="Режим чтения письма">
+          <button type="button" class="mode-toggle is-active" data-mode="plain" role="switch" aria-checked="true">
+            <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+            <span>Обычный</span>
+          </button>
+          <button type="button" class="mode-toggle" data-mode="sys" role="switch" aria-checked="false">
+            <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+            <span>Системный</span>
+          </button>
+          <button type="button" class="mode-toggle" data-mode="psy" role="switch" aria-checked="false">
+            <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+            <span>Психологический</span>
+          </button>
+        </div>
 
         <div class="letter-sign">
           <img class="letter-avatar" src="/assets/avatar.jpg" alt="Дмитрий Антиосов" width="46" height="46" />
