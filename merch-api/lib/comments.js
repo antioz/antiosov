@@ -8,11 +8,17 @@ let tableReady = false;
 async function ensureTable() {
   if (tableReady) return;
   const d = await db.getDriver();
-  await d.tableClient.withSessionRetry(s =>
-    s.executeSchemeQuery(
-      'CREATE TABLE IF NOT EXISTS jobcenter_comments (id Utf8, name Utf8, company Utf8, body Utf8, created_at Timestamp, PRIMARY KEY (id));'
-    )
-  );
+  try {
+    await d.queryClient.do({
+      fn: async s => {
+        await s.execute({
+          text: 'CREATE TABLE IF NOT EXISTS jobcenter_comments (id Utf8, name Utf8, company Utf8, body Utf8, created_at Timestamp, PRIMARY KEY (id));',
+        });
+      },
+    });
+  } catch (e) {
+    if (!/already exists/i.test(String(e && e.message))) throw e;
+  }
   tableReady = true;
 }
 
