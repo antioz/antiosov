@@ -1035,21 +1035,32 @@
         } catch (e) {}
       }
 
-      var TILES = [
-        { id: 'family-1', kind: 'family', src: 'img/family-1.jpg?v=2', alt: 'Семья с собакой в парке' },
+      var POOL_FAMILY = [
         { id: 'family-2', kind: 'family', src: 'img/family-2.jpg?v=3', alt: 'Мама, папа и двое детей на лавочке' },
         { id: 'family-3', kind: 'family', src: 'img/family-3.jpg?v=2', alt: 'Четверо детей на крыльце дома' },
-        { id: 'office-1', kind: 'office', src: 'img/office-1.jpg?v=2', alt: 'Офисная команда в костюмах' },
-        { id: 'office-2', kind: 'office', src: 'img/office-2.jpg?v=3', alt: 'Переговоры в офисе в пиджаках' },
-        { id: 'office-3', kind: 'office', src: 'img/office-3.jpg?v=2', alt: 'Поздравление коллеги в офисе' },
-        { id: 'swarm-1',  kind: 'swarm',  src: 'img/swarm-1.jpg',      alt: 'Пчёлы на сотах в улье' },
-        { id: 'swarm-2',  kind: 'swarm',  src: 'img/swarm-2.jpg',      alt: 'Лесной муравейник' },
-        { id: 'swarm-3',  kind: 'swarm',  src: 'img/swarm-3.jpg',      alt: 'Стадо овец на пастбище' }
+        { id: 'family-4', kind: 'family', src: 'img/family-4.jpg',     alt: 'Большая семья на диване' },
+        { id: 'family-5', kind: 'family', src: 'img/family-5.jpg',     alt: 'Мама, папа и четверо детей дома' },
+        { id: 'family-6', kind: 'family', src: 'img/family-6.jpg',     alt: 'Старинное фото большой семьи' }
       ];
 
-      var FAMILY_IDS = TILES.filter(function (t) { return t.kind === 'family'; }).map(function (t) { return t.id; });
+      var POOL_OFFICE = [
+        { id: 'office-2', kind: 'office', src: 'img/office-2.jpg?v=3', alt: 'Переговоры в офисе в пиджаках' },
+        { id: 'office-4', kind: 'office', src: 'img/office-4.jpg',     alt: 'Коллеги вокруг ноутбука в офисе' },
+        { id: 'office-5', kind: 'office', src: 'img/office-5.jpg',     alt: 'Совещание в стеклянной переговорке' },
+        { id: 'office-6', kind: 'office', src: 'img/office-6.jpg',     alt: 'Коллеги обсуждают задачи с блокнотом' },
+        { id: 'office-7', kind: 'office', src: 'img/office-7.jpg',     alt: 'Стендап у флипчарта со стикерами' }
+      ];
+
+      var POOL_SWARM = [
+        { id: 'swarm-1', kind: 'swarm', src: 'img/swarm-1.jpg', alt: 'Пчёлы на сотах в улье' },
+        { id: 'swarm-2', kind: 'swarm', src: 'img/swarm-2.jpg', alt: 'Лесной муравейник' },
+        { id: 'swarm-3', kind: 'swarm', src: 'img/swarm-3.jpg', alt: 'Стадо овец на пастбище' }
+      ];
+
+      var ALL_TILES = POOL_FAMILY.concat(POOL_OFFICE, POOL_SWARM);
       var TILE_MAP = {};
-      TILES.forEach(function (t) { TILE_MAP[t.id] = t; });
+      ALL_TILES.forEach(function (t) { TILE_MAP[t.id] = t; });
+      var FAMILY_PER_ROUND = 3;
 
       var screenCaptcha = document.getElementById('screen-captcha');
       var screen451 = document.getElementById('screen-451');
@@ -1074,8 +1085,8 @@
       var selectedIds = new Set();
       var busy = false;
 
-      // Предзагрузка 9 картинок, чтобы модалка открывалась мгновенно
-      TILES.forEach(function (t) {
+      // Предзагрузка картинок из пула, чтобы модалка открывалась мгновенно
+      ALL_TILES.forEach(function (t) {
         var pre = new Image();
         pre.src = t.src;
       });
@@ -1095,7 +1106,10 @@
         selectedIds.clear();
         msg.classList.remove('is-visible');
         grid.innerHTML = '';
-        var items = shuffle(TILES);
+        var roundTiles = shuffle(POOL_FAMILY).slice(0, FAMILY_PER_ROUND)
+          .concat(shuffle(POOL_OFFICE).slice(0, 3))
+          .concat(shuffle(POOL_SWARM).slice(0, 3));
+        var items = shuffle(roundTiles);
         items.forEach(function (item) {
           var btn = document.createElement('button');
           btn.type = 'button';
@@ -1250,7 +1264,7 @@
         }
 
         // 3. Выбраны все человеческие семьи -> пропускаем на лендинг
-        if (familyCount === FAMILY_IDS.length) {
+        if (familyCount === FAMILY_PER_ROUND) {
           busy = true;
           track('antivacanty_passed');
           backdrop.classList.remove('is-open');
