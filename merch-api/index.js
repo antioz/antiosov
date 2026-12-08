@@ -4,7 +4,7 @@ const crypto = require('crypto');
 // Домены грузим лениво по первому обращению: на холодном старте require-граф (ydb-sdk/grpc ~0,7 с локально,
 // на холодном диске инстанса больше) платят даже те вызовы, которым база не нужна (ping, admin/login).
 const lazy = p => { let m = null; return () => (m || (m = require(p))); };
-const orders = lazy('./lib/orders'), ext = lazy('./lib/ext'), admin = lazy('./lib/admin'), subscribers = lazy('./lib/subscribers'), waitlist = lazy('./lib/waitlist'), articles = lazy('./lib/articles');
+const orders = lazy('./lib/orders'), ext = lazy('./lib/ext'), admin = lazy('./lib/admin'), subscribers = lazy('./lib/subscribers'), waitlist = lazy('./lib/waitlist'), articles = lazy('./lib/articles'), comments = lazy('./lib/comments');
 const { tbToken } = require('./lib/tbank');
 const { json, text, redirect, HttpError, cors, setOrigin } = require('./lib/util');
 const ENV = process.env;
@@ -90,6 +90,12 @@ module.exports.handler = async function (event) {
       // «Нехудожественные тексты»: статьи из админки (YDB) — оглавление /nonfiction/ и страница /nonfiction/text/?s=
       case 'nonfiction': return json(200, { articles: await articles().list(), now: new Date().toISOString() });
       case 'article': { const a = await articles().get(String(q.s || '')); return a ? json(200, { article: a, now: new Date().toISOString() }) : json(404, { error: 'no_article' }); }
+      // «Сошл пруф» (/jobcenter/): публичные комментарии с hrCAPTCHA
+      case 'comments': {
+        if (method === 'GET') return json(200, { comments: await comments().list() });
+        if (method === 'POST') return json(200, { comment: await comments().add(parseBody(event)) });
+        return json(405, { error: 'method' });
+      }
       case 'pvz': return json(200, { points: await ext().yd.pvz(String(q.geo_id || '')) });
       case 'quote': {
         if (method !== 'POST') return json(405, { error: 'method' });

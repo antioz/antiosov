@@ -60,3 +60,6 @@ CREATE TABLE IF NOT EXISTS mark_pool (product_id Utf8, code Utf8, added_at Times
 CREATE TABLE IF NOT EXISTS articles (
   id Utf8, title Utf8, subtitle Utf8, body_md Utf8, active Bool, sort Int32,
   created_at Timestamp, updated_at Timestamp, PRIMARY KEY (id));
+-- 2026-12-08 «Сошл пруф» (/jobcenter/): публичные комментарии после прохождения hrCAPTCHA.
+CREATE TABLE IF NOT EXISTS jobcenter_comments (
+  id Utf8, name Utf8, company Utf8, body Utf8, created_at Timestamp, PRIMARY KEY (id));

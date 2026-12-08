@@ -976,6 +976,177 @@
     }
 
     /* =====================================================================
+       СОШЛ ПРУФ (КОММЕНТАРИИ ВНИЗУ ПИСЬМА)
+       ===================================================================== */
+    .social-proof {
+      margin-top: 56px;
+      padding-top: 30px;
+      border-top: 1px solid #e6e6e6;
+    }
+    .sp-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .sp-title {
+      font-size: 11.5px;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #888888;
+      margin: 0;
+    }
+    .sp-toggle {
+      background: none;
+      border: 0;
+      padding: 0;
+      font-family: inherit;
+      font-size: 13px;
+      color: #0a0a0a;
+      text-decoration: underline;
+      text-decoration-color: #cccccc;
+      text-underline-offset: 4px;
+      cursor: pointer;
+      transition: text-decoration-color 0.18s ease;
+    }
+    .sp-toggle:hover {
+      text-decoration-color: #0a0a0a;
+    }
+
+    .sp-form {
+      display: none;
+      margin: 0 0 28px;
+      padding: 20px;
+      border: 1px solid #e6e6e6;
+      border-radius: 8px;
+      background: #fafafa;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .sp-form.is-open {
+      display: block;
+      animation: note-in 0.2s ease;
+    }
+    .sp-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .sp-input,
+    .sp-textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #dcdcdc;
+      border-radius: 4px;
+      background: #ffffff;
+      color: #0a0a0a;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      transition: border-color 0.15s ease;
+    }
+    .sp-input:focus,
+    .sp-textarea:focus {
+      outline: none;
+      border-color: #0a0a0a;
+    }
+    .sp-textarea {
+      resize: vertical;
+      min-height: 92px;
+      margin-bottom: 14px;
+      display: block;
+    }
+    .sp-hp {
+      position: absolute;
+      left: -9999px;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .sp-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .sp-submit {
+      border: 0;
+      background: #0a0a0a;
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 12px 22px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+      touch-action: manipulation;
+    }
+    .sp-submit:hover {
+      opacity: 0.86;
+    }
+    .sp-submit:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+    .sp-status {
+      margin: 12px 0 0;
+      font-size: 12.5px;
+      color: #666666;
+      min-height: 1em;
+    }
+    .sp-status.is-err {
+      color: #D93025;
+    }
+
+    .sp-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .sp-empty {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 13.5px;
+      color: #999999;
+      margin: 0;
+    }
+    .sp-item {
+      padding: 18px 0;
+      border-top: 1px solid #f0f0f0;
+    }
+    .sp-item:first-child {
+      border-top: 0;
+      padding-top: 4px;
+    }
+    .sp-item-body {
+      font-family: 'PT Serif', Georgia, serif;
+      font-size: 15.5px;
+      line-height: 1.65;
+      color: #0a0a0a;
+      margin: 0 0 8px;
+      white-space: pre-line;
+      word-break: break-word;
+    }
+    .sp-item-meta {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 12px;
+      color: #888888;
+      margin: 0;
+    }
+    .sp-item-name {
+      color: #0a0a0a;
+      font-weight: 500;
+    }
+
+    /* =====================================================================
        АДАПТИВ (МОБИЛЬНЫЕ)
        ===================================================================== */
     @media (max-width: 680px) {
@@ -1020,6 +1191,23 @@
       .cta-btn {
         width: 100%;
         padding: 14px 20px;
+      }
+      .sp-row {
+        grid-template-columns: 1fr;
+      }
+      .sp-form {
+        padding: 16px;
+      }
+      .sp-actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .sp-actions .rehire-widget {
+        width: 100%;
+        max-width: 304px;
+      }
+      .sp-submit {
+        width: 100%;
       }
       #tip {
         max-width: calc(100vw - 24px);
@@ -1093,45 +1281,45 @@
         <a class="rehire-brand-links" href="https://t.me/antiosov" target="_blank" rel="noopener">Privacy - Terms</a>
       </div>
     </div>
+  </main>
 
-    <!-- Модалка с фото-сеткой 3x3 -->
-    <div class="captcha-backdrop" id="captcha-backdrop" role="dialog" aria-modal="true" aria-labelledby="captcha-modal-title">
-      <div class="captcha-modal" id="captcha-modal">
-        <div class="captcha-header">
-          <p class="captcha-header-eyebrow">Выберите все квадраты, где есть</p>
-          <h2 class="captcha-header-title" id="captcha-modal-title">ОДНА БОЛЬШАЯ СЕМЬЯ</h2>
-          <p class="captcha-header-sub">Нажмите «Подтвердить», когда закончите</p>
+  <!-- Модалка с фото-сеткой 3x3 (общая для входа и формы комментариев) -->
+  <div class="captcha-backdrop" id="captcha-backdrop" role="dialog" aria-modal="true" aria-labelledby="captcha-modal-title">
+    <div class="captcha-modal" id="captcha-modal">
+      <div class="captcha-header">
+        <p class="captcha-header-eyebrow">Выберите все квадраты, где есть</p>
+        <h2 class="captcha-header-title" id="captcha-modal-title">ОДНА БОЛЬШАЯ СЕМЬЯ</h2>
+        <p class="captcha-header-sub">Нажмите «Подтвердить», когда закончите</p>
+      </div>
+
+      <div class="captcha-grid" id="captcha-grid" role="group" aria-label="Сетка изображений"></div>
+
+      <div class="captcha-msg" id="captcha-msg">Пожалуйста, выберите все подходящие изображения.</div>
+
+      <div class="captcha-hint" id="captcha-hint">
+        Подсказка: «мы как одна большая семья» в описании вакансии — не считается. Ищите настоящую человеческую семью.
+      </div>
+
+      <div class="captcha-footer">
+        <div class="captcha-tools">
+          <button type="button" class="captcha-tool-btn" id="captcha-shuffle" title="Перемешать изображения" aria-label="Перемешать изображения">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+              <polyline points="21 3 21 9 15 9" />
+            </svg>
+          </button>
+          <button type="button" class="captcha-tool-btn" id="captcha-info" title="Справка" aria-label="Справка">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="16" x2="12" y2="12" />
+              <line x1="12" y1="8" x2="12.01" y2="8" />
+            </svg>
+          </button>
         </div>
-
-        <div class="captcha-grid" id="captcha-grid" role="group" aria-label="Сетка изображений"></div>
-
-        <div class="captcha-msg" id="captcha-msg">Пожалуйста, выберите все подходящие изображения.</div>
-
-        <div class="captcha-hint" id="captcha-hint">
-          Подсказка: «мы как одна большая семья» в описании вакансии — не считается. Ищите настоящую человеческую семью.
-        </div>
-
-        <div class="captcha-footer">
-          <div class="captcha-tools">
-            <button type="button" class="captcha-tool-btn" id="captcha-shuffle" title="Перемешать изображения" aria-label="Перемешать изображения">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 12a9 9 0 1 1-2.64-6.36" />
-                <polyline points="21 3 21 9 15 9" />
-              </svg>
-            </button>
-            <button type="button" class="captcha-tool-btn" id="captcha-info" title="Справка" aria-label="Справка">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10" />
-                <line x1="12" y1="16" x2="12" y2="12" />
-                <line x1="12" y1="8" x2="12.01" y2="8" />
-              </svg>
-            </button>
-          </div>
-          <button type="button" class="captcha-submit" id="captcha-submit">Подтвердить</button>
-        </div>
+        <button type="button" class="captcha-submit" id="captcha-submit">Подтвердить</button>
       </div>
     </div>
-  </main>
+  </div>
 
   <!-- ===================================================================
        ЭКРАН 2А: ERROR 451 (ОФИС = СЕМЬЯ → БЛОКИРОВКА В СТИЛЕ CLOUDFLARE)
@@ -1293,6 +1481,52 @@
             <span>Связь &gt;&gt;</span>
           </a>
         </footer>
+
+        <section class="social-proof" aria-labelledby="sp-heading">
+          <div class="sp-head">
+            <h2 class="sp-title" id="sp-heading">Сошл пруф</h2>
+            <button type="button" class="sp-toggle" id="sp-toggle" aria-expanded="false">Оставить коммент Диме</button>
+          </div>
+
+          <form class="sp-form" id="sp-form" novalidate>
+            <input type="text" name="website" class="sp-hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+            <div class="sp-row">
+              <input type="text" name="name" id="sp-name" class="sp-input" placeholder="Имя" maxlength="80" required />
+              <input type="text" name="company" id="sp-company" class="sp-input" placeholder="Компания" maxlength="100" />
+            </div>
+            <textarea name="body" id="sp-body" class="sp-textarea" placeholder="Пара слов про Диму..." maxlength="1500" required></textarea>
+
+            <div class="sp-actions">
+              <div class="rehire-widget" id="sp-rehire-widget">
+                <button type="button" class="rehire-left" id="sp-rehire-trigger" aria-label="Я не HR">
+                  <span class="rehire-checkbox-wrap" aria-hidden="true">
+                    <span class="rehire-checkbox"></span>
+                    <span class="rehire-spinner"></span>
+                    <svg class="rehire-check" viewBox="0 0 28 28" fill="none">
+                      <path d="M5.5 14.5L11.2 20.2L22.8 8.2" stroke="#0F9D58" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </span>
+                  <span class="rehire-label">Я не HR</span>
+                </button>
+                <div class="rehire-brand">
+                  <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                    <path d="M32 6C20.2 6 10.2 13.8 7 24.5l8.8 2.8C17.9 20.2 24.4 15.2 32 15.2c4.8 0 9.1 2 12.2 5.2l-6.4 6.4H56V8.6l-5.3 5.3C45.9 9 39.3 6 32 6Z" fill="#1C3AA9" />
+                    <path d="M57 39.5l-8.8-2.8C46.1 43.8 39.6 48.8 32 48.8c-4.8 0-9.1-2-12.2-5.2l6.4-6.4H8v18.2l5.3-5.3C18.1 55 24.7 58 32 58c11.8 0 21.8-7.8 25-18.5Z" fill="#4285F4" />
+                    <path d="M15.2 32c0-1.6.2-3.1.6-4.7L7 24.5C6.3 26.9 6 29.4 6 32c0 2.6.4 5.1 1 7.5l8.8-2.8c-.4-1.5-.6-3.1-.6-4.7Z" fill="#ABABAB" />
+                  </svg>
+                  <span class="rehire-brand-name">hrCAPTCHA</span>
+                  <a class="rehire-brand-links" href="https://t.me/antiosov" target="_blank" rel="noopener">Privacy - Terms</a>
+                </div>
+              </div>
+
+              <button type="submit" class="sp-submit" id="sp-submit">Опубликовать</button>
+            </div>
+            <p class="sp-status" id="sp-status" aria-live="polite"></p>
+          </form>
+
+          <ul class="sp-list" id="sp-list"></ul>
+          <p class="sp-empty" id="sp-empty" hidden>Пока тихо — можно быть первым.</p>
+        </section>
       </div>
     </div>
   </article>
@@ -1360,6 +1594,22 @@
 
       var selectedIds = new Set();
       var busy = false;
+      var captchaContext = 'gate';
+      var commentCaptchaPassed = false;
+      var API_BASE = 'https://functions.yandexcloud.net/d4eh4qtc4a7fria6mgmt';
+      var commentsLoaded = false;
+
+      var spToggle = document.getElementById('sp-toggle');
+      var spForm = document.getElementById('sp-form');
+      var spName = document.getElementById('sp-name');
+      var spCompany = document.getElementById('sp-company');
+      var spBody = document.getElementById('sp-body');
+      var spWidget = document.getElementById('sp-rehire-widget');
+      var spTrigger = document.getElementById('sp-rehire-trigger');
+      var spSubmit = document.getElementById('sp-submit');
+      var spStatus = document.getElementById('sp-status');
+      var spList = document.getElementById('sp-list');
+      var spEmpty = document.getElementById('sp-empty');
 
       // Предзагрузка картинок из пула, чтобы модалка открывалась мгновенно
       ALL_TILES.forEach(function (t) {
@@ -1447,6 +1697,7 @@
           screenLanding.classList.add('is-active');
           document.body.classList.add('state-landing');
           document.title = 'Обратная вакансия — Дмитрий Антиосов';
+          loadComments();
         }
         window.scrollTo(0, 0);
       }
@@ -1454,6 +1705,8 @@
       function resetCaptchaWidget() {
         busy = false;
         widget.classList.remove('is-loading', 'is-verified');
+        spWidget.classList.remove('is-loading', 'is-verified');
+        commentCaptchaPassed = false;
         backdrop.classList.remove('is-open');
         modal.classList.remove('is-error');
         msg.classList.remove('is-visible');
@@ -1474,11 +1727,28 @@
       trigger.addEventListener('click', function () {
         if (busy || widget.classList.contains('is-verified')) return;
         busy = true;
+        captchaContext = 'gate';
         track('jobcenter_checkbox');
         widget.classList.add('is-loading');
 
         setTimeout(function () {
           widget.classList.remove('is-loading');
+          renderGrid();
+          backdrop.classList.add('is-open');
+          busy = false;
+        }, 800);
+      });
+
+      spTrigger.addEventListener('click', function () {
+        if (busy || spWidget.classList.contains('is-verified')) return;
+        busy = true;
+        captchaContext = 'comment';
+        spStatus.textContent = '';
+        spStatus.classList.remove('is-err');
+        spWidget.classList.add('is-loading');
+
+        setTimeout(function () {
+          spWidget.classList.remove('is-loading');
           renderGrid();
           backdrop.classList.add('is-open');
           busy = false;
@@ -1539,16 +1809,22 @@
           return;
         }
 
-        // 3. Выбраны все человеческие семьи -> пропускаем на лендинг
+        // 3. Выбраны все человеческие семьи -> пропускаем
         if (familyCount === FAMILY_PER_ROUND) {
           busy = true;
-          track('jobcenter_passed');
           backdrop.classList.remove('is-open');
-          widget.classList.add('is-verified');
-          setTimeout(function () {
-            showScreen('landing');
+          if (captchaContext === 'comment') {
+            spWidget.classList.add('is-verified');
+            commentCaptchaPassed = true;
             busy = false;
-          }, 500);
+          } else {
+            track('jobcenter_passed');
+            widget.classList.add('is-verified');
+            setTimeout(function () {
+              showScreen('landing');
+              busy = false;
+            }, 500);
+          }
           return;
         }
 
@@ -1573,6 +1849,127 @@
 
       ctaTelegram.addEventListener('click', function () {
         track('jobcenter_telegram');
+      });
+
+      // «Сошл пруф» — загрузка и публикация комментариев
+      function formatDate(iso) {
+        if (!iso) return '';
+        try {
+          return new Date(iso).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', year: 'numeric' }).replace(/\s*г\.?$/, '');
+        } catch (e) { return ''; }
+      }
+
+      function createCommentEl(c) {
+        var li = document.createElement('li');
+        li.className = 'sp-item';
+        var pBody = document.createElement('p');
+        pBody.className = 'sp-item-body';
+        pBody.textContent = c.body || '';
+        var pMeta = document.createElement('p');
+        pMeta.className = 'sp-item-meta';
+        var spanName = document.createElement('span');
+        spanName.className = 'sp-item-name';
+        spanName.textContent = c.name || '';
+        pMeta.appendChild(spanName);
+        var parts = [];
+        if (c.company) parts.push(c.company);
+        var dt = formatDate(c.created_at);
+        if (dt) parts.push(dt);
+        if (parts.length) {
+          pMeta.appendChild(document.createTextNode(' · ' + parts.join(' · ')));
+        }
+        li.appendChild(pBody);
+        li.appendChild(pMeta);
+        return li;
+      }
+
+      function renderComments(items) {
+        spList.innerHTML = '';
+        if (!items || !items.length) {
+          spEmpty.hidden = false;
+          return;
+        }
+        spEmpty.hidden = true;
+        items.forEach(function (c) {
+          spList.appendChild(createCommentEl(c));
+        });
+      }
+
+      function loadComments() {
+        if (commentsLoaded) return;
+        commentsLoaded = true;
+        fetch(API_BASE + '?a=comments')
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (d) {
+            if (d && Array.isArray(d.comments)) renderComments(d.comments);
+          })
+          .catch(function () {});
+      }
+
+      spToggle.addEventListener('click', function () {
+        var open = spForm.classList.toggle('is-open');
+        spToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        spToggle.textContent = open ? 'Свернуть' : 'Оставить коммент Диме';
+        if (open) spName.focus();
+      });
+
+      spForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        spStatus.classList.remove('is-err');
+        var name = spName.value.trim();
+        var company = spCompany.value.trim();
+        var body = spBody.value.trim();
+        var website = spForm.querySelector('[name="website"]').value;
+
+        if (!name) {
+          spStatus.textContent = 'Напишите, как вас зовут.';
+          spStatus.classList.add('is-err');
+          spName.focus();
+          return;
+        }
+        if (body.length < 2) {
+          spStatus.textContent = 'Напишите пару слов в комментарии.';
+          spStatus.classList.add('is-err');
+          spBody.focus();
+          return;
+        }
+        if (!commentCaptchaPassed) {
+          spStatus.textContent = 'Сначала пройдите hrCAPTCHA — подтвердите, что вы не HR.';
+          spStatus.classList.add('is-err');
+          return;
+        }
+
+        spSubmit.disabled = true;
+        spStatus.textContent = 'Публикую...';
+
+        fetch(API_BASE + '?a=comments', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: name, company: company, body: body, website: website, hrcaptcha: true })
+        })
+          .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+          .then(function (res) {
+            if (!res.ok || !res.data || !res.data.comment) {
+              throw new Error('fail');
+            }
+            spEmpty.hidden = true;
+            spList.insertBefore(createCommentEl(res.data.comment), spList.firstChild);
+            spForm.reset();
+            spWidget.classList.remove('is-verified');
+            commentCaptchaPassed = false;
+            spStatus.textContent = '';
+            spForm.classList.remove('is-open');
+            spToggle.setAttribute('aria-expanded', 'false');
+            spToggle.textContent = 'Оставить коммент Диме';
+            track('jobcenter_comment');
+          })
+          .catch(function () {
+            spStatus.textContent = 'Не получилось отправить. Попробуйте ещё раз чуть позже.';
+            spStatus.classList.add('is-err');
+          })
+          .finally(function () {
+            spSubmit.disabled = false;
+          });
       });
 
       // Переключатели режимов письма: обычный / системный / психологический (взаимоисключающие тумблеры)
