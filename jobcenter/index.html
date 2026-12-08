@@ -649,14 +649,39 @@
       padding: 48px 24px 80px;
     }
 
-    /* Три тумблера форматов: обычный / системный / психологический */
+    /* Три тумблера форматов: на десктопе сбоку с мягким параллаксом, на мобилке sticky сверху */
     .mode-switch {
       display: flex;
       align-items: center;
       flex-wrap: wrap;
-      gap: 14px 24px;
-      margin: 0 0 40px;
+      gap: 12px 22px;
+      margin: 0 -20px 32px;
+      padding: 12px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-bottom: 1px solid #f0f0f0;
       font-family: 'Inter', system-ui, sans-serif;
+    }
+    @media (min-width: 1060px) {
+      .mode-switch {
+        position: fixed;
+        top: 124px;
+        left: calc(50% + 360px);
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 14px;
+        margin: 0;
+        padding: 0;
+        background: transparent;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        border-bottom: 0;
+        will-change: transform;
+      }
     }
     .mode-toggle {
       display: inline-flex;
@@ -965,11 +990,12 @@
         padding: 36px 20px 24px;
       }
       .landing-wrap {
-        padding: 32px 20px 64px;
+        padding: 20px 20px 64px;
       }
       .mode-switch {
-        gap: 12px 18px;
-        margin-bottom: 32px;
+        gap: 10px 16px;
+        margin: 0 -20px 28px;
+        padding: 12px 20px;
       }
       .mode-toggle {
         font-size: 10.5px;
@@ -1570,6 +1596,39 @@
           setMode(next);
           track('jobcenter_mode_' + next);
         });
+      });
+
+      // Плавный пружинный параллакс боковых тумблеров на десктопе
+      var modeSwitchEl = document.querySelector('.mode-switch');
+      var lastScrollY = window.scrollY || 0;
+      var parallaxY = 0;
+      var targetParallaxY = 0;
+      var parallaxRaf = null;
+      function tickParallax() {
+        parallaxY += (targetParallaxY - parallaxY) * 0.12;
+        targetParallaxY *= 0.88;
+        if (window.innerWidth >= 1060) {
+          modeSwitchEl.style.transform = 'translate3d(0,' + parallaxY.toFixed(2) + 'px,0)';
+        } else {
+          modeSwitchEl.style.transform = '';
+        }
+        if (Math.abs(parallaxY) > 0.1 || Math.abs(targetParallaxY) > 0.1) {
+          parallaxRaf = requestAnimationFrame(tickParallax);
+        } else {
+          if (window.innerWidth >= 1060) modeSwitchEl.style.transform = 'translate3d(0,0,0)';
+          parallaxRaf = null;
+        }
+      }
+      window.addEventListener('scroll', function () {
+        var nowY = window.scrollY || 0;
+        var delta = nowY - lastScrollY;
+        lastScrollY = nowY;
+        if (window.innerWidth < 1060) return;
+        targetParallaxY = Math.max(-28, Math.min(28, targetParallaxY - delta * 0.35));
+        if (!parallaxRaf) parallaxRaf = requestAnimationFrame(tickParallax);
+      }, { passive: true });
+      window.addEventListener('resize', function () {
+        if (window.innerWidth < 1060) modeSwitchEl.style.transform = '';
       });
 
       // Интерактивная сноска (как в разделе «нехудожественные тексты»)
