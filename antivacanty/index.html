@@ -520,6 +520,29 @@
       color: #4A4A4A;
       margin: 0;
     }
+    .cf-bot-link {
+      background: none;
+      border: 0;
+      padding: 0;
+      font: inherit;
+      color: #1A56DB;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      cursor: pointer;
+    }
+    .cf-bot-link:hover {
+      color: #103B9E;
+    }
+    .cf-bot-reply {
+      display: none;
+      margin-top: 10px;
+      font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Courier New', monospace;
+      font-size: 12px;
+      color: #767676;
+    }
+    .cf-bot-reply.is-visible {
+      display: block;
+    }
 
     .asylum-cta {
       display: inline-flex;
@@ -911,11 +934,12 @@
       <div class="cf-band-inner">
         <div class="cf-col">
           <h2>Что произошло?</h2>
-          <p>Вы отметили офис как «одну большую семью». Система определила, что вы ищете сотрудника в корпоративную секту с шестью этапами собеседований.</p>
+          <p>Вы отметили офис как «одну большую семью». Система предположила, что у&nbsp;вас с&nbsp;собой шесть этапов собеседований и&nbsp;молодой дружный коллектив, и&nbsp;закрыла вход в&nbsp;целях безопасности. Если вы не&nbsp;согласны с&nbsp;решением, можете <button type="button" class="cf-bot-link" id="cf-bot-trigger">попробовать написать в&nbsp;наш милый чат-бот</button>.</p>
+          <p class="cf-bot-reply" id="cf-bot-reply">503 Bot Unavailable: мы обязательно вернёмся к вам с обратной связью.</p>
         </div>
         <div class="cf-col">
           <h2>Что делать?</h2>
-          <p>Пожалуйста, переключитесь на лида или фаундера и обновите страницу.</p>
+          <p>Отдайте устройство фаундеру, кофаундеру или хотя бы лиду.</p>
         </div>
       </div>
     </div>
@@ -1069,6 +1093,8 @@
       var shuffleBtn = document.getElementById('captcha-shuffle');
       var infoBtn = document.getElementById('captcha-info');
       var bypassBtn = document.getElementById('err451-bypass');
+      var botTrigger = document.getElementById('cf-bot-trigger');
+      var botReply = document.getElementById('cf-bot-reply');
       var asylumRetryBtn = document.getElementById('asylum-retry');
       var ctaTelegram = document.getElementById('cta-telegram');
 
@@ -1271,8 +1297,13 @@
       });
 
       bypassBtn.addEventListener('click', function () {
+        botReply.classList.remove('is-visible');
         resetCaptchaWidget();
         showScreen('captcha');
+      });
+
+      botTrigger.addEventListener('click', function () {
+        botReply.classList.add('is-visible');
       });
 
       asylumRetryBtn.addEventListener('click', function () {
