@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>reHIRE — Фейсконтроль от HR</title>
+  <title>hrCAPTCHA — Фейсконтроль от HR</title>
   <meta name="description" content="Фейсконтроль от HR: вход только для фаундеров и лидов. Обратная вакансия Дмитрия Антиосова." />
   <meta name="robots" content="noindex, nofollow" />
   <link rel="canonical" href="https://antiosov.ru/antivacanty/" />
@@ -12,7 +12,7 @@
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://antiosov.ru/antivacanty/" />
   <meta property="og:title" content="Фейсконтроль от HR: вход только для фаундеров и лидов" />
-  <meta property="og:description" content="Пройдите reHIRE-капчу «Я не HR», чтобы открыть обратную вакансию без ботов и автоотказов." />
+  <meta property="og:description" content="Пройдите hrCAPTCHA «Я не HR», чтобы открыть обратную вакансию без ботов и автоотказов." />
   <meta property="og:image" content="https://antiosov.ru/antivacanty/og.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -22,7 +22,7 @@
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Фейсконтроль от HR: вход только для фаундеров и лидов" />
-  <meta name="twitter:description" content="Пройдите reHIRE-капчу «Я не HR», чтобы открыть обратную вакансию." />
+  <meta name="twitter:description" content="Пройдите hrCAPTCHA «Я не HR», чтобы открыть обратную вакансию." />
   <meta name="twitter:image" content="https://antiosov.ru/antivacanty/og.png" />
 
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
@@ -30,7 +30,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;1,300;1,400&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;1,300;1,400&display=swap" />
 
   <script src="/assets/consent.js" defer></script>
 
@@ -48,9 +48,10 @@
       -webkit-font-smoothing: antialiased;
       transition: background-color 0.55s ease, color 0.55s ease;
     }
-    body.state-451 {
+    body.state-451,
+    body.state-asylum {
       background: #ffffff;
-      color: #111111;
+      color: #1D1D1D;
     }
     body.state-landing {
       background: #FAF7F2;
@@ -67,7 +68,7 @@
     }
 
     /* =====================================================================
-       ЭКРАН 1: reHIRE CAPTCHA
+       ЭКРАН 1: hrCAPTCHA (в стиле Google reCAPTCHA v2)
        ===================================================================== */
     .screen-captcha {
       align-items: center;
@@ -77,8 +78,8 @@
     }
 
     .rehire-widget {
-      width: 300px;
-      height: 74px;
+      width: 304px;
+      height: 78px;
       background: #F9F9F9;
       border: 1px solid #D3D3D3;
       border-radius: 3px;
@@ -89,6 +90,7 @@
       padding: 0 12px 0 13px;
       user-select: none;
       position: relative;
+      font-family: Roboto, 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     }
 
     .rehire-left {
@@ -186,35 +188,42 @@
       flex-direction: column;
       align-items: center;
       text-align: center;
-      line-height: 1.15;
+      line-height: 1.1;
+      width: 68px;
+      flex-shrink: 0;
     }
     .rehire-brand svg {
-      width: 30px;
-      height: 30px;
-      margin-bottom: 2px;
+      width: 32px;
+      height: 32px;
+      margin-bottom: 4px;
+      display: block;
     }
     .rehire-brand-name {
       font-size: 10px;
-      font-weight: 500;
+      font-weight: 400;
       color: #555555;
       letter-spacing: 0.01em;
     }
-    .rehire-brand-sub {
+    .rehire-brand-links {
       font-size: 8px;
-      color: #777777;
-      margin-top: 2px;
+      color: #555555;
+      margin-top: 3px;
+      text-decoration: none;
       white-space: nowrap;
+    }
+    .rehire-brand-links:hover {
+      text-decoration: underline;
     }
 
     @keyframes rehire-spin {
       to { transform: rotate(360deg); }
     }
 
-    /* Модальное окно сетки 3x3 */
+    /* Модальное окно сетки 3x3 с фотографиями */
     .captcha-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.22);
+      background: rgba(0, 0, 0, 0.24);
       display: none;
       align-items: center;
       justify-content: center;
@@ -228,16 +237,16 @@
 
     .captcha-modal {
       width: 100%;
-      max-width: 404px;
+      max-width: 400px;
       background: #ffffff;
       border: 1px solid #CCCCCC;
-      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.22);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.24);
       overflow: hidden;
       transition: box-shadow 0.15s ease, border-color 0.15s ease;
     }
     .captcha-modal.is-error {
       border-color: #D93025;
-      box-shadow: 0 0 0 3px rgba(217, 48, 37, 0.35), 0 12px 36px rgba(0, 0, 0, 0.22);
+      box-shadow: 0 0 0 3px rgba(217, 48, 37, 0.35), 0 12px 36px rgba(0, 0, 0, 0.24);
       animation: captcha-shake 0.38s ease;
     }
 
@@ -255,21 +264,22 @@
       padding: 18px 20px 16px;
     }
     .captcha-header-eyebrow {
-      font-size: 13px;
+      font-size: 14px;
       line-height: 1.3;
-      opacity: 0.95;
-      margin: 0 0 4px;
+      opacity: 0.96;
+      margin: 0 0 3px;
     }
     .captcha-header-title {
-      font-size: 20px;
-      font-weight: 600;
-      line-height: 1.22;
+      font-size: 23px;
+      font-weight: 700;
+      line-height: 1.15;
       margin: 0 0 6px;
+      letter-spacing: -0.01em;
     }
     .captcha-header-sub {
-      font-size: 12px;
+      font-size: 12.5px;
       line-height: 1.35;
-      opacity: 0.9;
+      opacity: 0.92;
       margin: 0;
     }
 
@@ -284,52 +294,35 @@
     .captcha-tile {
       position: relative;
       aspect-ratio: 1 / 1;
-      border: 1px solid #E3E6EA;
-      background: #F4F6F9;
-      padding: 8px 6px;
+      border: 0;
+      padding: 0;
       margin: 0;
+      background: #EAECEF;
       cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      gap: 6px;
-      font-family: inherit;
-      color: #24292F;
-      transition: transform 0.14s ease, border-color 0.14s ease, background-color 0.14s ease;
-      touch-action: manipulation;
       overflow: hidden;
-    }
-    .captcha-tile:hover {
-      background: #EDF1F6;
-      border-color: #C7D0DC;
+      touch-action: manipulation;
+      display: block;
     }
     .captcha-tile:focus-visible {
       outline: 2px solid #4A90E2;
       outline-offset: -2px;
     }
 
-    .captcha-tile-icon {
-      width: 24px;
-      height: 24px;
-      color: #6B7785;
-      flex-shrink: 0;
-    }
-    .captcha-tile-text {
-      font-size: 11.5px;
-      line-height: 1.25;
-      font-weight: 500;
-      word-break: break-word;
-      hyphens: auto;
+    .captcha-tile img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.14s ease;
+      pointer-events: none;
     }
 
     .captcha-tile-badge {
       position: absolute;
       top: 5px;
       left: 5px;
-      width: 22px;
-      height: 22px;
+      width: 26px;
+      height: 26px;
       border-radius: 50%;
       background: #4A90E2;
       color: #ffffff;
@@ -337,20 +330,35 @@
       align-items: center;
       justify-content: center;
       opacity: 0;
-      transform: scale(0.5);
+      transform: scale(0.45);
       transition: opacity 0.14s ease, transform 0.14s ease;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
       pointer-events: none;
+      z-index: 2;
     }
 
     .captcha-tile.is-selected {
-      transform: scale(0.9);
-      border-color: #4A90E2;
-      background: #EBF3FD;
+      background: #ffffff;
+    }
+    .captcha-tile.is-selected img {
+      transform: scale(0.84);
     }
     .captcha-tile.is-selected .captcha-tile-badge {
       opacity: 1;
       transform: scale(1);
+    }
+
+    .captcha-msg {
+      display: none;
+      padding: 6px 14px 8px;
+      font-size: 12.5px;
+      line-height: 1.35;
+      color: #D93025;
+      text-align: center;
+      background: #ffffff;
+    }
+    .captcha-msg.is-visible {
+      display: block;
     }
 
     .captcha-hint {
@@ -421,65 +429,131 @@
     }
 
     /* =====================================================================
-       ЭКРАН 2: ERROR 451 (ACCESS DENIED)
+       ЭКРАН 2: ERROR 451 (в стиле Cloudflare Access Denied)
        ===================================================================== */
-    .screen-451 {
+    .screen-451,
+    .screen-asylum {
       flex-direction: column;
       justify-content: space-between;
       background: #ffffff;
-      color: #1D1D1D;
-      font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Courier New', monospace;
-      padding: 40px 24px 32px;
-    }
-
-    .err451-main {
-      max-width: 720px;
-      width: 100%;
-      margin: auto;
-      padding: 24px 0 48px;
-    }
-
-    .err451-code {
-      font-size: 13px;
-      color: #767676;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      margin: 0 0 18px;
-    }
-
-    .err451-title {
-      font-size: clamp(22px, 4vw, 34px);
-      font-weight: 700;
-      line-height: 1.25;
-      margin: 0 0 20px;
-      color: #111111;
-      letter-spacing: -0.01em;
-    }
-
-    .err451-sub {
+      color: #313131;
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif;
-      font-size: 16px;
-      line-height: 1.6;
-      color: #3A3A3A;
-      margin: 0;
-      max-width: 560px;
     }
 
-    .err451-footer {
-      max-width: 720px;
+    .cf-header {
+      max-width: 900px;
       width: 100%;
       margin: 0 auto;
-      padding-top: 20px;
-      border-top: 1px solid #E5E5E5;
+      padding: 56px 24px 32px;
+    }
+
+    .cf-title-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin: 0 0 12px;
+    }
+
+    .cf-title {
+      font-size: clamp(28px, 5vw, 44px);
+      font-weight: 400;
+      line-height: 1.15;
+      margin: 0;
+      color: #222222;
+      letter-spacing: -0.02em;
+    }
+
+    .cf-code-pill {
+      display: inline-block;
+      background: #ECECEC;
+      color: #404040;
+      font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Courier New', monospace;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 4px;
+      letter-spacing: 0.02em;
+    }
+
+    .cf-subtitle {
+      font-size: clamp(16px, 2.3vw, 20px);
+      line-height: 1.45;
+      color: #595959;
+      margin: 0 0 12px;
+      font-weight: 400;
+    }
+
+    .cf-timestamp {
+      font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Courier New', monospace;
+      font-size: 12px;
+      color: #888888;
+      margin: 0;
+    }
+
+    .cf-band {
+      background: #F6F6F6;
+      border-top: 1px solid #E8E8E8;
+      border-bottom: 1px solid #E8E8E8;
+      width: 100%;
+    }
+
+    .cf-band-inner {
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 36px 24px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+    }
+
+    .cf-col h2 {
+      font-size: 18px;
+      font-weight: 600;
+      margin: 0 0 10px;
+      color: #222222;
+    }
+    .cf-col p {
+      font-size: 14.5px;
+      line-height: 1.6;
+      color: #4A4A4A;
+      margin: 0;
+    }
+
+    .asylum-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 18px;
+      padding: 11px 18px;
+      background: #222222;
+      color: #ffffff;
+      text-decoration: none;
+      border-radius: 4px;
+      font-size: 14px;
+      font-weight: 500;
+      transition: background-color 0.15s ease;
+    }
+    .asylum-cta:hover {
+      background: #000000;
+    }
+
+    .cf-footer {
+      max-width: 900px;
+      width: 100%;
+      margin: auto auto 0;
+      padding: 24px 24px 36px;
+      font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Courier New', monospace;
       font-size: 12px;
       line-height: 1.7;
       color: #888888;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
 
-    .err451-meta {
+    .cf-footer-meta {
       margin: 0;
       word-break: break-word;
     }
@@ -522,9 +596,9 @@
 
     .landing-wrap {
       width: 100%;
-      max-width: 780px;
+      max-width: 660px;
       margin: 0 auto;
-      padding: 36px 24px 88px;
+      padding: 40px 24px 96px;
     }
 
     /* Системная плашка сверху */
@@ -534,7 +608,7 @@
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 12px;
-      margin-bottom: 52px;
+      margin-bottom: 56px;
     }
 
     .status-badge {
@@ -574,195 +648,91 @@
       color: #1A1917;
     }
 
-    /* Hero */
-    .hero {
-      margin-bottom: 72px;
-    }
-    .hero h1 {
+    /* Письмо */
+    .letter h1 {
       font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
       font-style: italic;
       font-weight: 400;
-      font-size: clamp(34px, 5.8vw, 58px);
+      font-size: clamp(36px, 6.2vw, 56px);
       line-height: 1.08;
       letter-spacing: -0.015em;
-      margin: 0 0 24px;
+      margin: 0 0 34px;
       color: #161513;
     }
-    .hero-sub {
-      font-size: clamp(16px, 2.2vw, 19px);
-      line-height: 1.62;
-      color: #4D4943;
-      margin: 0;
-      max-width: 640px;
-    }
 
-    /* Секции */
-    .block {
-      padding-top: 44px;
-      margin-top: 44px;
-      border-top: 1px solid #E6DFD5;
-    }
-    .block-eyebrow {
-      font-size: 12px;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: #8A8277;
+    .letter p {
+      font-size: clamp(16.5px, 2.1vw, 18.5px);
+      line-height: 1.72;
+      color: #2B2824;
       margin: 0 0 22px;
-      font-weight: 500;
     }
 
-    /* Кто я */
-    .person-head {
+    .letter p.letter-lead {
+      color: #4D4943;
+    }
+
+    .letter p.letter-honest {
+      color: #161513;
+      font-weight: 500;
+      padding-left: 18px;
+      border-left: 2px solid #C8553D;
+      margin: 28px 0;
+    }
+
+    .letter a:not(.cta-btn) {
+      color: #161513;
+      text-decoration: underline;
+      text-decoration-color: #C4B9A8;
+      text-underline-offset: 4px;
+      transition: text-decoration-color 0.15s ease;
+    }
+    .letter a:not(.cta-btn):hover {
+      text-decoration-color: #161513;
+    }
+
+    .letter-sign {
       display: flex;
       align-items: center;
-      gap: 18px;
-      margin-bottom: 28px;
+      gap: 14px;
+      margin: 40px 0 32px;
+      padding-top: 28px;
+      border-top: 1px solid #E6DFD5;
     }
-    .person-avatar {
-      width: 64px;
-      height: 64px;
+    .letter-avatar {
+      width: 48px;
+      height: 48px;
       border-radius: 50%;
       object-fit: cover;
       border: 1px solid #DED6CA;
       flex-shrink: 0;
     }
-    .person-name {
-      font-size: 20px;
-      font-weight: 600;
-      margin: 0 0 4px;
-      color: #1A1917;
-    }
-    .person-role {
-      font-size: 14px;
-      color: #676158;
-      margin: 0;
-      line-height: 1.4;
-    }
-    .person-intro {
-      margin: 0 0 26px;
-      font-size: 17px;
-      line-height: 1.62;
-      color: #2B2824;
-      max-width: 660px;
-    }
-
-    .facts-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 16px;
-      list-style: none;
-      padding: 0;
-      margin: 0;
-    }
-    .fact-card {
-      background: #FFFFFF;
-      border: 1px solid #EAE3D9;
-      border-radius: 12px;
-      padding: 20px 20px 22px;
-    }
-    .fact-card strong {
-      display: block;
-      font-size: 15px;
-      font-weight: 600;
-      color: #1A1917;
-      margin-bottom: 8px;
-      line-height: 1.35;
-    }
-    .fact-card p {
-      margin: 0;
-      font-size: 14px;
-      line-height: 1.55;
-      color: #544F48;
-    }
-
-    .person-links {
-      margin-top: 20px;
-      display: flex;
-      gap: 20px;
-      flex-wrap: wrap;
-      font-size: 14px;
-    }
-    .person-links a {
-      color: #1A1917;
-      text-decoration: underline;
-      text-decoration-color: #C7BEB0;
-      text-underline-offset: 4px;
-      transition: text-decoration-color 0.15s ease;
-    }
-    .person-links a:hover {
-      text-decoration-color: #1A1917;
-    }
-
-    /* Кого я ищу */
-    .req-list {
-      list-style: none;
-      padding: 0;
-      margin: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-    .req-item {
-      background: #FFFFFF;
-      border: 1px solid #EAE3D9;
-      border-radius: 12px;
-      padding: 20px 22px;
-      display: flex;
-      gap: 16px;
-      align-items: flex-start;
-    }
-    .req-num {
-      font-family: 'Cormorant Garamond', Georgia, serif;
-      font-style: italic;
-      font-size: 26px;
-      line-height: 1;
-      color: #B4533C;
-      flex-shrink: 0;
-      min-width: 26px;
-    }
-    .req-item h3 {
-      margin: 0 0 5px;
+    .letter-sign-name {
       font-size: 16px;
       font-weight: 600;
       color: #1A1917;
+      margin: 0 0 2px;
     }
-    .req-item p {
+    .letter-sign-role {
+      font-size: 13.5px;
+      color: #7A746B;
       margin: 0;
-      font-size: 15px;
-      line-height: 1.55;
-      color: #544F48;
     }
 
-    /* Финальный CTA */
-    .cta-box {
-      margin-top: 56px;
-      background: #1A1917;
-      color: #FAF7F2;
-      border-radius: 16px;
-      padding: 36px 32px;
-    }
-    .cta-box p {
-      margin: 0 0 26px;
-      font-size: clamp(18px, 2.6vw, 22px);
-      line-height: 1.48;
-      font-weight: 400;
-      color: #F4EFE6;
-    }
     .cta-btn {
       display: inline-flex;
       align-items: center;
       gap: 12px;
-      background: #FAF7F2;
-      color: #1A1917;
+      background: #1A1917;
+      color: #FAF7F2;
       text-decoration: none;
-      padding: 15px 24px;
+      padding: 15px 26px;
       border-radius: 999px;
       font-size: 15px;
-      font-weight: 600;
+      font-weight: 500;
       transition: transform 0.15s ease, background-color 0.15s ease;
     }
     .cta-btn:hover {
-      background: #FFFFFF;
+      background: #000000;
       transform: translateY(-1px);
     }
     .cta-btn svg {
@@ -773,7 +743,7 @@
     }
 
     .landing-foot {
-      margin-top: 48px;
+      margin-top: 64px;
       font-size: 13px;
       color: #8A8277;
       display: flex;
@@ -792,7 +762,14 @@
     /* =====================================================================
        АДАПТИВ (МОБИЛЬНЫЕ)
        ===================================================================== */
-    @media (max-width: 640px) {
+    @media (max-width: 680px) {
+      .cf-band-inner {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+      .cf-header {
+        padding: 36px 20px 24px;
+      }
       .facts-grid {
         grid-template-columns: 1fr;
       }
@@ -823,36 +800,23 @@
         padding: 14px 14px 12px;
       }
       .captcha-header-eyebrow {
-        font-size: 12px;
+        font-size: 12.5px;
       }
       .captcha-header-title {
-        font-size: 17px;
+        font-size: 19px;
       }
       .captcha-header-sub {
-        font-size: 11px;
+        font-size: 11.5px;
       }
       .captcha-grid {
         gap: 3px;
         padding: 4px;
       }
-      .captcha-tile {
-        padding: 6px 4px;
-        gap: 4px;
-        aspect-ratio: 1 / 1.08;
-      }
-      .captcha-tile-icon {
-        width: 18px;
-        height: 18px;
-      }
-      .captcha-tile-text {
-        font-size: 10.5px;
-        line-height: 1.2;
-      }
       .captcha-tile-badge {
-        width: 18px;
-        height: 18px;
-        top: 3px;
-        left: 3px;
+        width: 22px;
+        height: 22px;
+        top: 4px;
+        left: 4px;
       }
       .captcha-submit {
         padding: 9px 16px;
@@ -864,9 +828,9 @@
 <body>
 
   <!-- ===================================================================
-       ЭКРАН 1: ВХОДНОЙ ФЕЙСКОНТРОЛЬ (reHIRE CAPTCHA)
+       ЭКРАН 1: ВХОДНОЙ ФЕЙСКОНТРОЛЬ (hrCAPTCHA)
        =================================================================== -->
-  <main id="screen-captcha" class="screen screen-captcha is-active" aria-label="Проверка reHIRE">
+  <main id="screen-captcha" class="screen screen-captcha is-active" aria-label="Проверка hrCAPTCHA">
     <div class="rehire-widget" id="rehire-widget">
       <button type="button" class="rehire-left" id="rehire-trigger" aria-label="Я не HR">
         <span class="rehire-checkbox-wrap" aria-hidden="true">
@@ -879,35 +843,38 @@
         <span class="rehire-label">Я не HR</span>
       </button>
 
-      <div class="rehire-brand" aria-hidden="true">
-        <svg viewBox="0 0 36 36" fill="none">
-          <path d="M18 5.5A12.5 12.5 0 0 1 29.5 13H25l5.5 5.5L35 12h-3.6A14.5 14.5 0 0 0 18 3.5c-4.4 0-8.3 2-10.9 5.1l2.8 2.3A10.9 10.9 0 0 1 18 5.5Z" fill="#4A90E2" />
-          <path d="M29.8 23.1A10.9 10.9 0 0 1 18 30.5a12.5 12.5 0 0 1-11.5-7.5H11L5.5 17.5 1 24h3.6A14.5 14.5 0 0 0 18 32.5c5.5 0 10.3-3.1 12.7-7.6l-2.9-1.8Z" fill="#1C3AA9" />
-          <path d="M6.4 13.3l-2.8-2.3A14.4 14.4 0 0 0 3.5 18c0 1.4.2 2.7.6 4l3.3-1.2a11 11 0 0 1-.4-2.8c0-1.7.4-3.3 1-4.7Z" fill="#ABABAB" />
+      <div class="rehire-brand">
+        <!-- Иконка в точной геометрии Google reCAPTCHA -->
+        <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <path d="M32 6C20.2 6 10.2 13.8 7 24.5l8.8 2.8C17.9 20.2 24.4 15.2 32 15.2c4.8 0 9.1 2 12.2 5.2l-6.4 6.4H56V8.6l-5.3 5.3C45.9 9 39.3 6 32 6Z" fill="#1C3AA9" />
+          <path d="M57 39.5l-8.8-2.8C46.1 43.8 39.6 48.8 32 48.8c-4.8 0-9.1-2-12.2-5.2l6.4-6.4H8v18.2l5.3-5.3C18.1 55 24.7 58 32 58c11.8 0 21.8-7.8 25-18.5Z" fill="#4285F4" />
+          <path d="M15.2 32c0-1.6.2-3.1.6-4.7L7 24.5C6.3 26.9 6 29.4 6 32c0 2.6.4 5.1 1 7.5l8.8-2.8c-.4-1.5-.6-3.1-.6-4.7Z" fill="#ABABAB" />
         </svg>
-        <span class="rehire-brand-name">reHIRE</span>
-        <span class="rehire-brand-sub">Без ботов — Без фидбека</span>
+        <span class="rehire-brand-name">hrCAPTCHA</span>
+        <a class="rehire-brand-links" href="https://t.me/antiosov" target="_blank" rel="noopener">Privacy - Terms</a>
       </div>
     </div>
 
-    <!-- Модалка с сеткой 3x3 -->
+    <!-- Модалка с фото-сеткой 3x3 -->
     <div class="captcha-backdrop" id="captcha-backdrop" role="dialog" aria-modal="true" aria-labelledby="captcha-modal-title">
       <div class="captcha-modal" id="captcha-modal">
         <div class="captcha-header">
           <p class="captcha-header-eyebrow">Выберите все квадраты, где есть</p>
-          <h2 class="captcha-header-title" id="captcha-modal-title">АДЕКВАТНЫЙ НАЙМ</h2>
+          <h2 class="captcha-header-title" id="captcha-modal-title">ОДНА БОЛЬШАЯ СЕМЬЯ</h2>
           <p class="captcha-header-sub">Нажмите «Подтвердить», когда закончите</p>
         </div>
 
-        <div class="captcha-grid" id="captcha-grid" role="group" aria-label="Варианты найма"></div>
+        <div class="captcha-grid" id="captcha-grid" role="group" aria-label="Сетка изображений"></div>
+
+        <div class="captcha-msg" id="captcha-msg">Пожалуйста, выберите все подходящие изображения.</div>
 
         <div class="captcha-hint" id="captcha-hint">
-          Подсказка: если вам близки 6 этапов согласования и «мы как одна семья» — выбирайте смело, система всё поймёт.
+          Подсказка: «мы как одна большая семья» в описании вакансии — не считается. Ищите настоящую человеческую семью.
         </div>
 
         <div class="captcha-footer">
           <div class="captcha-tools">
-            <button type="button" class="captcha-tool-btn" id="captcha-shuffle" title="Перемешать карточки" aria-label="Перемешать карточки">
+            <button type="button" class="captcha-tool-btn" id="captcha-shuffle" title="Перемешать изображения" aria-label="Перемешать изображения">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M21 12a9 9 0 1 1-2.64-6.36" />
                 <polyline points="21 3 21 9 15 9" />
@@ -928,18 +895,69 @@
   </main>
 
   <!-- ===================================================================
-       ЭКРАН 2: ЗАГЛУШКА ERROR 451 (ACCESS DENIED)
+       ЭКРАН 2А: ERROR 451 (ОФИС = СЕМЬЯ → БЛОКИРОВКА В СТИЛЕ CLOUDFLARE)
        =================================================================== -->
-  <section id="screen-451" class="screen screen-451" aria-label="Ошибка 451">
-    <div class="err451-main">
-      <p class="err451-code">Error 451 / Forbidden</p>
-      <h1 class="err451-title">Access Denied: This candidate is not available in your position</h1>
-      <p class="err451-sub">Пожалуйста, переключитесь на лида или фаундера и обновите страницу.</p>
+  <section id="screen-451" class="screen screen-451" aria-label="Error 451 Access Denied">
+    <header class="cf-header">
+      <div class="cf-title-row">
+        <h1 class="cf-title">Error 451: Access Denied</h1>
+        <span class="cf-code-pill">451 Unavailable For HR Reasons</span>
+      </div>
+      <p class="cf-subtitle">This candidate is not available in your position.</p>
+      <p class="cf-timestamp" id="cf-time-451">antiosov.ru/antivacanty</p>
+    </header>
+
+    <div class="cf-band">
+      <div class="cf-band-inner">
+        <div class="cf-col">
+          <h2>Что произошло?</h2>
+          <p>Вы отметили офис как «одну большую семью». Система определила, что вы ищете сотрудника в корпоративную секту с шестью этапами собеседований.</p>
+        </div>
+        <div class="cf-col">
+          <h2>Что делать?</h2>
+          <p>Пожалуйста, переключитесь на лида или фаундера и обновите страницу.</p>
+        </div>
+      </div>
     </div>
 
-    <footer class="err451-footer">
-      <p class="err451-meta">Ray ID: 404-NO-BOTS-ALLOWED &bull; Status: HR_FILTER_DETECTED &bull; Bypass: не предусмотрен</p>
+    <footer class="cf-footer">
+      <p class="cf-footer-meta">hrCAPTCHA Ray ID: 404-NO-BOTS-ALLOWED &bull; Status: HR_FILTER_DETECTED &bull; Bypass: не предусмотрен</p>
       <button type="button" class="err451-bypass" id="err451-bypass">Я позвал лида, пустите</button>
+    </footer>
+  </section>
+
+  <!-- ===================================================================
+       ЭКРАН 2Б: УЛЕЙ / МУРАВЕЙНИК / СТАДО → НАПРАВЛЕНИЕ В ДУРКУ
+       =================================================================== -->
+  <section id="screen-asylum" class="screen screen-asylum" aria-label="Error 418">
+    <header class="cf-header">
+      <div class="cf-title-row">
+        <h1 class="cf-title">Error 418: Collective Hive Detected</h1>
+        <span class="cf-code-pill">Referral Recommended</span>
+      </div>
+      <p class="cf-subtitle">Вы выбрали улей, муравейник или стадо вместо человеческой семьи.</p>
+      <p class="cf-timestamp" id="cf-time-asylum">antiosov.ru/antivacanty</p>
+    </header>
+
+    <div class="cf-band">
+      <div class="cf-band-inner">
+        <div class="cf-col">
+          <h2>Что произошло?</h2>
+          <p>Кажется, корпоративная культура, тимбилдинги и созвоны ради созвонов довели вас до точки, где семья и рой насекомых — одно и то же.</p>
+        </div>
+        <div class="cf-col">
+          <h2>Куда вам сейчас</h2>
+          <p>Сначала — немного отдохнуть под присмотром хороших врачей. Кандидат подождёт.</p>
+          <a class="asylum-cta" href="https://pkb1.ru/" target="_blank" rel="noopener">
+            Записаться в ПКБ №&nbsp;1 им. Алексеева (бывш. Кащенко) ↗
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <footer class="cf-footer">
+      <p class="cf-footer-meta">hrCAPTCHA Ray ID: HIVE-MIND-DETECTED &bull; Status: NEEDS_VACATION &bull; Destination: pkb1.ru</p>
+      <button type="button" class="err451-bypass" id="asylum-retry">Ладно, я просто пошутил — верните капчу</button>
     </footer>
   </section>
 
@@ -956,82 +974,37 @@
         <button type="button" class="replay-btn" id="replay-captcha">Пройти капчу ещё раз</button>
       </div>
 
-      <header class="hero">
-        <h1>Фух. Привет, нормальный человек, который в&nbsp;чём-то заинтересован. Давно хотел поговорить с&nbsp;таким.</h1>
-        <p class="hero-sub">Раз ты прошёл капчу, значит, мы уже на одной волне: без ботов, автоотказов и&nbsp;пяти этапов согласования ради пятнадцатиминутного созвона.</p>
-      </header>
+      <div class="letter">
+        <h1>Фух. Привет, нормальный человек.</h1>
 
-      <section class="block" aria-labelledby="who-heading">
-        <h2 class="block-eyebrow" id="who-heading">Кто я и какую пользу приношу</h2>
+        <p class="letter-lead">
+          Раз ты прошёл капчу и&nbsp;не&nbsp;перепутал настоящую семью с&nbsp;опенспейсом или муравейником — значит, мы уже на&nbsp;одной волне. Без ботов, автоотказов и&nbsp;шести этапов согласования ради пятнадцатиминутного созвона.
+        </p>
 
-        <div class="person-head">
-          <img class="person-avatar" src="/assets/avatar.jpg" alt="Дмитрий Антиосов" width="64" height="64" />
+        <p>
+          Меня зовут Дмитрий Антиосов. Я&nbsp;маркетолог и&nbsp;креативный директор, больше пятнадцати лет в&nbsp;деле. Запускал продукт в&nbsp;США с&nbsp;нуля до&nbsp;миллиона долларов выручки, вместе с&nbsp;партнёрами вырастил агентство до&nbsp;65&nbsp;человек и&nbsp;сам руководил отделом до&nbsp;30, собирал многотысячные сообщества вокруг живых продуктов, последние четыре года вёл свою студию. Умею писать и&nbsp;придумывать, думаю бизнесом и&nbsp;деньгами, умею управлять и&nbsp;спокойно ладить с&nbsp;людьми. Со&nbsp;мной можно говорить просто и&nbsp;нормально — без корпоративного переводчика.
+        </p>
+
+        <p class="letter-honest">
+          Сразу честно: строить контент-заводы для продажи говна и&nbsp;придумывать креативы для продажи говна я, извините, не&nbsp;хочу.
+        </p>
+
+        <p>
+          Я ищу адекватных людей и&nbsp;интересные задачи. Мне по-настоящему интересно исследовать что-то новое, работать с&nbsp;информацией и&nbsp;превращать её во&nbsp;что-то большее — в&nbsp;продукт, в&nbsp;смысл, в&nbsp;систему, в&nbsp;историю, за&nbsp;которую не&nbsp;стыдно. Хочется делать это в&nbsp;здоровой среде, напрямую с&nbsp;тем, кто принимает решения — без микроменеджмента и&nbsp;созвонов ради созвонов.
+        </p>
+
+        <p>
+          Если хочется полистать, что я&nbsp;делал раньше, — вот <a href="/portfolio.html" target="_blank" rel="noopener">кейсы и&nbsp;портфолио</a> и&nbsp;<a href="/about/" target="_blank" rel="noopener">коротко обо мне</a>. А&nbsp;если у&nbsp;вас есть живая задача, которую нужно просто спокойно обсудить и&nbsp;сделать, — давай созвонимся на&nbsp;15&nbsp;минут и&nbsp;посмотрим, подходим ли мы друг другу.
+        </p>
+
+        <div class="letter-sign">
+          <img class="letter-avatar" src="/assets/avatar.jpg" alt="Дмитрий Антиосов" width="48" height="48" />
           <div>
-            <p class="person-name">Дмитрий Антиосов</p>
-            <p class="person-role">CMO &bull; директор по маркетингу &bull; креативный директор &bull; 15+ лет в&nbsp;деле</p>
+            <p class="letter-sign-name">Дмитрий Антиосов</p>
+            <p class="letter-sign-role">маркетинг &bull; креатив &bull; смыслы</p>
           </div>
         </div>
 
-        <p class="person-intro">
-          Со мной можно говорить спокойно и&nbsp;нормально — без корпоративного переводчика. Я&nbsp;умею писать и&nbsp;придумывать, но всегда думаю бизнесом и&nbsp;деньгами. Умею собирать команды, ладить с&nbsp;людьми и&nbsp;спокойно доводить сложные штуки до&nbsp;результата.
-        </p>
-
-        <ul class="facts-grid">
-          <li class="fact-card">
-            <strong>Думаю бизнесом, а не охватами</strong>
-            <p>С нуля запустил продукт на&nbsp;рынке США и&nbsp;Канады (Hoof Doctor): custdev, упаковка, воронка, контент и&nbsp;саппорт → ~$1&nbsp;млн выручки, 10&nbsp;000+ продаж за&nbsp;первый год и&nbsp;retention 25%. Помогал с&nbsp;запусками Skillbox, Нетологии, Тинькофф, Альфе, ВТБ, Forbes и&nbsp;Skyeng.</p>
-          </li>
-          <li class="fact-card">
-            <strong>Умею управлять и ладить с людьми</strong>
-            <p>Вырастил агентство Qmarketing до&nbsp;65&nbsp;человек, лично руководил отделом креатива и&nbsp;стратегии до&nbsp;30&nbsp;человек. Найм, процессы, спокойная рабочая атмосфера без крика и&nbsp;показухи. Последние 4&nbsp;года вёл свою студию и&nbsp;проектные команды.</p>
-          </li>
-          <li class="fact-card">
-            <strong>Пишу, придумываю и собираю людей</strong>
-            <p>Упаковываю бизнес от&nbsp;смыслов и&nbsp;позиционирования до&nbsp;лендингов, видео и&nbsp;мерча. С&nbsp;нуля собрал комьюнити 7&nbsp;500+ в&nbsp;Arenum (при одном MVP) и&nbsp;8&nbsp;500+ клиентов в&nbsp;США без бюджета на&nbsp;продвижение. Онбордил первых криейторов TikTok в&nbsp;СНГ.</p>
-          </li>
-          <li class="fact-card">
-            <strong>Работаю руками и дружу с ИИ</strong>
-            <p>Не прячусь за&nbsp;слайдами: могу сам написать сильный текст, собрать воронку или продюсировать съёмку. Подключаю ИИ-агентов туда, где они реально ускоряют работу — от&nbsp;контент-пайплайнов и&nbsp;AI-роликов (ВТБ, Синергия) до&nbsp;сборки лендингов.</p>
-          </li>
-        </ul>
-
-        <div class="person-links">
-          <a href="/portfolio.html" target="_blank" rel="noopener">Кейсы и портфолио ↗</a>
-          <a href="/creative/" target="_blank" rel="noopener">Креативная страница ↗</a>
-          <a href="/about/" target="_blank" rel="noopener">Коротко обо мне ↗</a>
-        </div>
-      </section>
-
-      <section class="block" aria-labelledby="looking-heading">
-        <h2 class="block-eyebrow" id="looking-heading">Обратная вакансия: кого я ищу</h2>
-
-        <ol class="req-list">
-          <li class="req-item">
-            <span class="req-num" aria-hidden="true">01</span>
-            <div>
-              <h3>Живой продукт</h3>
-              <p>Реальные задачи, в которых есть смысл — не имитация бурной деятельности ради квартального отчёта.</p>
-            </div>
-          </li>
-          <li class="req-item">
-            <span class="req-num" aria-hidden="true">02</span>
-            <div>
-              <h3>Прямой контакт</h3>
-              <p>Общение напрямую с человеком, принимающим решения — лидом или фаундером, без испорченного телефона.</p>
-            </div>
-          </li>
-          <li class="req-item">
-            <span class="req-num" aria-hidden="true">03</span>
-            <div>
-              <h3>Здоровая среда</h3>
-              <p>Ориентация на результат, отсутствие микроменеджмента и созвонов ради созвонов.</p>
-            </div>
-          </li>
-        </ol>
-      </section>
-
-      <section class="cta-box" aria-label="Связаться напрямую">
-        <p>Если у вас есть задача, которую нужно просто взять и сделать — давай созвонимся на 15&nbsp;минут и посмотрим, подходим ли мы друг другу.</p>
         <a
           class="cta-btn"
           id="cta-telegram"
@@ -1040,13 +1013,13 @@
           rel="noopener"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.78 15.17l-.4 5.6c.57 0 .82-.25 1.12-.54l2.68-2.57 5.56 4.07c1.02.56 1.75.27 2.02-.94l3.66-17.15c.33-1.5-.55-2.1-1.54-1.72L1.2 10.2c-1.47.57-1.45 1.39-.25 1.76l5.5 1.72L19.2 5.65c.6-.4 1.15-.18.7.22"/></svg>
-          <span>Забронировать 15 минут без посредников</span>
+          <span>Написать в Telegram — 15 минут без посредников</span>
         </a>
-      </section>
+      </div>
 
       <footer class="landing-foot">
         <a href="/">antiosov.ru</a>
-        <span>reHIRE &bull; вход без HR-фильтров</span>
+        <span>hrCAPTCHA &bull; вход без HR-фильтров</span>
       </footer>
     </div>
   </article>
@@ -1063,64 +1036,24 @@
       }
 
       var TILES = [
-        {
-          id: 'trap-1',
-          correct: false,
-          text: 'Мы вернёмся с обратной связью',
-          icon: '<svg class="captcha-tile-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="6"/><path d="M9 11c1.5-1.5 4.5-1.5 6 0"/><path d="M8 15c2 1.5 6 1.5 8 0"/><path d="M3 19h18"/></svg>'
-        },
-        {
-          id: 'trap-2',
-          correct: false,
-          text: 'Сделайте тестовое на 30 часов бесплатно',
-          icon: '<svg class="captcha-tile-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 16 14"/></svg>'
-        },
-        {
-          id: 'trap-3',
-          correct: false,
-          text: 'У нас 6 этапов собеседований с CEO',
-          icon: '<svg class="captcha-tile-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h4v-4h4v-4h4V7h4"/></svg>'
-        },
-        {
-          id: 'trap-4',
-          correct: false,
-          text: 'Зарплата по результатам интервью',
-          icon: '<svg class="captcha-tile-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10.2 9.8a2 2 0 1 1 2.8 1.8c-.7.3-1 .8-1 1.4"/><circle cx="12" cy="16" r=".6" fill="currentColor"/></svg>'
-        },
-        {
-          id: 'trap-5',
-          correct: false,
-          text: 'Скрининг по ключевым словам',
-          icon: '<svg class="captcha-tile-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/><line x1="8" y1="11" x2="14" y2="11"/></svg>'
-        },
-        {
-          id: 'trap-6',
-          correct: false,
-          text: 'Мы как одна большая семья',
-          icon: '<svg class="captcha-tile-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-5h4v5"/></svg>'
-        },
-        {
-          id: 'trap-7',
-          correct: false,
-          text: 'Созвон ради созвона на 45 минут',
-          icon: '<svg class="captcha-tile-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="2"/><polygon points="22 8 16 12 22 16 22 8"/></svg>'
-        },
-        {
-          id: 'trap-8',
-          correct: false,
-          text: 'Нужен опыт 10 лет на стеке, которому 3 года',
-          icon: '<svg class="captcha-tile-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>'
-        },
-        {
-          id: 'ok',
-          correct: true,
-          text: 'Прямой созвон с лидом на 15 минут и оффер за 2 дня',
-          icon: '<svg class="captcha-tile-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>'
-        }
+        { id: 'family-1', kind: 'family', src: 'img/family-1.jpg', alt: 'Большая семья на траве' },
+        { id: 'family-2', kind: 'family', src: 'img/family-2.jpg', alt: 'Семья прыгает в парке' },
+        { id: 'family-3', kind: 'family', src: 'img/family-3.jpg', alt: 'Семья с ребёнком у озера' },
+        { id: 'office-1', kind: 'office', src: 'img/office-1.jpg', alt: 'Деловая встреча в костюмах' },
+        { id: 'office-2', kind: 'office', src: 'img/office-2.jpg', alt: 'Переговоры в офисе' },
+        { id: 'office-3', kind: 'office', src: 'img/office-3.jpg', alt: 'Современный open-space офис' },
+        { id: 'swarm-1',  kind: 'swarm',  src: 'img/swarm-1.jpg',  alt: 'Пчёлы на сотах в улье' },
+        { id: 'swarm-2',  kind: 'swarm',  src: 'img/swarm-2.jpg',  alt: 'Лесной муравейник' },
+        { id: 'swarm-3',  kind: 'swarm',  src: 'img/swarm-3.jpg',  alt: 'Стадо овец на пастбище' }
       ];
+
+      var FAMILY_IDS = TILES.filter(function (t) { return t.kind === 'family'; }).map(function (t) { return t.id; });
+      var TILE_MAP = {};
+      TILES.forEach(function (t) { TILE_MAP[t.id] = t; });
 
       var screenCaptcha = document.getElementById('screen-captcha');
       var screen451 = document.getElementById('screen-451');
+      var screenAsylum = document.getElementById('screen-asylum');
       var screenLanding = document.getElementById('screen-landing');
 
       var widget = document.getElementById('rehire-widget');
@@ -1128,16 +1061,24 @@
       var backdrop = document.getElementById('captcha-backdrop');
       var modal = document.getElementById('captcha-modal');
       var grid = document.getElementById('captcha-grid');
+      var msg = document.getElementById('captcha-msg');
       var hint = document.getElementById('captcha-hint');
       var submitBtn = document.getElementById('captcha-submit');
       var shuffleBtn = document.getElementById('captcha-shuffle');
       var infoBtn = document.getElementById('captcha-info');
       var bypassBtn = document.getElementById('err451-bypass');
+      var asylumRetryBtn = document.getElementById('asylum-retry');
       var replayBtn = document.getElementById('replay-captcha');
       var ctaTelegram = document.getElementById('cta-telegram');
 
       var selectedIds = new Set();
       var busy = false;
+
+      // Предзагрузка 9 картинок, чтобы модалка открывалась мгновенно
+      TILES.forEach(function (t) {
+        var pre = new Image();
+        pre.src = t.src;
+      });
 
       function shuffle(list) {
         var arr = list.slice();
@@ -1152,6 +1093,7 @@
 
       function renderGrid() {
         selectedIds.clear();
+        msg.classList.remove('is-visible');
         grid.innerHTML = '';
         var items = shuffle(TILES);
         items.forEach(function (item) {
@@ -1160,17 +1102,18 @@
           btn.className = 'captcha-tile';
           btn.setAttribute('data-id', item.id);
           btn.setAttribute('aria-pressed', 'false');
+          btn.setAttribute('aria-label', item.alt);
           btn.innerHTML =
             '<span class="captcha-tile-badge" aria-hidden="true">' +
-              '<svg width="13" height="13" viewBox="0 0 16 16" fill="none">' +
-                '<path d="M3 8.3L6.4 11.7L13 4.8" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' +
+              '<svg width="14" height="14" viewBox="0 0 16 16" fill="none">' +
+                '<path d="M3 8.3L6.4 11.7L13 4.8" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>' +
               '</svg>' +
             '</span>' +
-            item.icon +
-            '<span class="captcha-tile-text">' + item.text + '</span>';
+            '<img src="' + item.src + '" alt="' + item.alt + '" width="320" height="320" />';
 
           btn.addEventListener('click', function () {
             if (busy) return;
+            msg.classList.remove('is-visible');
             if (selectedIds.has(item.id)) {
               selectedIds.delete(item.id);
               btn.classList.remove('is-selected');
@@ -1186,19 +1129,30 @@
         });
       }
 
+      function formatUtcNow() {
+        return new Date().toISOString().replace('T', ' ').slice(0, 19) + ' UTC';
+      }
+
       function showScreen(name) {
         screenCaptcha.classList.remove('is-active');
         screen451.classList.remove('is-active');
+        screenAsylum.classList.remove('is-active');
         screenLanding.classList.remove('is-active');
-        document.body.classList.remove('state-451', 'state-landing');
+        document.body.classList.remove('state-451', 'state-asylum', 'state-landing');
 
         if (name === 'captcha') {
           screenCaptcha.classList.add('is-active');
-          document.title = 'reHIRE — Фейсконтроль от HR';
+          document.title = 'hrCAPTCHA — Фейсконтроль от HR';
         } else if (name === '451') {
+          document.getElementById('cf-time-451').textContent = 'antiosov.ru/antivacanty  •  ' + formatUtcNow();
           screen451.classList.add('is-active');
           document.body.classList.add('state-451');
-          document.title = '451 Access Denied';
+          document.title = 'Error 451: Access Denied';
+        } else if (name === 'asylum') {
+          document.getElementById('cf-time-asylum').textContent = 'antiosov.ru/antivacanty  •  ' + formatUtcNow();
+          screenAsylum.classList.add('is-active');
+          document.body.classList.add('state-asylum');
+          document.title = 'Error 418: Collective Hive Detected';
         } else if (name === 'landing') {
           screenLanding.classList.add('is-active');
           document.body.classList.add('state-landing');
@@ -1212,8 +1166,19 @@
         widget.classList.remove('is-loading', 'is-verified');
         backdrop.classList.remove('is-open');
         modal.classList.remove('is-error');
+        msg.classList.remove('is-visible');
         hint.classList.remove('is-visible');
         selectedIds.clear();
+      }
+
+      function shakeAndRedirect(targetScreen) {
+        modal.classList.remove('is-error');
+        void modal.offsetWidth;
+        modal.classList.add('is-error');
+        setTimeout(function () {
+          resetCaptchaWidget();
+          showScreen(targetScreen);
+        }, 480);
       }
 
       trigger.addEventListener('click', function () {
@@ -1255,11 +1220,38 @@
 
       submitBtn.addEventListener('click', function () {
         if (busy) return;
-        busy = true;
 
-        var passed = selectedIds.size === 1 && selectedIds.has('ok');
+        var hasOffice = false;
+        var hasSwarm = false;
+        var familyCount = 0;
 
-        if (passed) {
+        selectedIds.forEach(function (id) {
+          var t = TILE_MAP[id];
+          if (!t) return;
+          if (t.kind === 'office') hasOffice = true;
+          else if (t.kind === 'swarm') hasSwarm = true;
+          else if (t.kind === 'family') familyCount++;
+        });
+
+        // 1. Выбрана хотя бы одна офисная картинка -> Error 451
+        if (hasOffice) {
+          busy = true;
+          track('antivacanty_451');
+          shakeAndRedirect('451');
+          return;
+        }
+
+        // 2. Офисов нет, но выбран улей / муравейник / стадо -> «дурка»
+        if (hasSwarm) {
+          busy = true;
+          track('antivacanty_asylum');
+          shakeAndRedirect('asylum');
+          return;
+        }
+
+        // 3. Выбраны все человеческие семьи -> пропускаем на лендинг
+        if (familyCount === FAMILY_IDS.length) {
+          busy = true;
           track('antivacanty_passed');
           backdrop.classList.remove('is-open');
           widget.classList.add('is-verified');
@@ -1267,19 +1259,19 @@
             showScreen('landing');
             busy = false;
           }, 500);
-        } else {
-          track('antivacanty_451');
-          modal.classList.remove('is-error');
-          void modal.offsetWidth;
-          modal.classList.add('is-error');
-          setTimeout(function () {
-            resetCaptchaWidget();
-            showScreen('451');
-          }, 480);
+          return;
         }
+
+        // 4. Ничего не выбрано или выбраны не все семьи -> подсказка как в reCAPTCHA
+        msg.classList.add('is-visible');
       });
 
       bypassBtn.addEventListener('click', function () {
+        resetCaptchaWidget();
+        showScreen('captcha');
+      });
+
+      asylumRetryBtn.addEventListener('click', function () {
         resetCaptchaWidget();
         showScreen('captcha');
       });
@@ -1293,13 +1285,15 @@
         track('antivacanty_telegram');
       });
 
-      // Служебный предпросмотр экранов по query-параметру (?preview=landing | ?preview=451)
+      // Служебный предпросмотр экранов (?preview=landing | ?preview=451 | ?preview=asylum)
       var params = new URLSearchParams(window.location.search);
       var preview = params.get('preview');
       if (preview === 'landing') {
         showScreen('landing');
       } else if (preview === '451') {
         showScreen('451');
+      } else if (preview === 'asylum') {
+        showScreen('asylum');
       }
     })();
   </script>
