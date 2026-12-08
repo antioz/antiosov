@@ -692,21 +692,57 @@
       color: #0a0a0a;
     }
 
-    .letter p.letter-footnote {
-      font-size: 14.5px;
-      line-height: 1.65;
-      color: #666666;
-      padding-left: 16px;
-      border-left: 1px solid #e6e6e6;
-      margin: -4px 0 24px;
-    }
-
-    .letter sup {
+    sup.fn {
+      cursor: help;
       font-family: 'Inter', system-ui, sans-serif;
       font-size: 0.65em;
       font-weight: 600;
+      line-height: 0;
       color: #888888;
-      margin-left: 2px;
+      padding: 0 2px;
+      transition: color 0.2s ease;
+    }
+    sup.fn:hover,
+    sup.fn:focus {
+      color: #0a0a0a;
+      text-decoration: underline;
+      outline: none;
+    }
+    #tip {
+      position: fixed;
+      z-index: 999;
+      display: none;
+      max-width: 340px;
+      background: #ffffff;
+      color: #0a0a0a;
+      border: 1px solid #e6e6e6;
+      border-radius: 10px;
+      padding: 13px 15px;
+      box-shadow: 0 10px 34px rgba(0, 0, 0, 0.13);
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+    #tip .t {
+      display: block;
+      margin-bottom: 5px;
+      color: #888888;
+      font-size: 10.5px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+    #tip .tip-note {
+      display: block;
+      margin-top: 8px;
+      padding: 4px 6px;
+      border-radius: 3px;
+      color: #0a0a0a;
+    }
+    #tip .tip-note-sys {
+      background: #FFF199;
+    }
+    #tip .tip-note-psy {
+      background: #E4F0FF;
     }
 
     .letter-list {
@@ -1086,15 +1122,9 @@
         <h1>Привет, незнакомец.</h1>
 
         <p>
-          Ничего, что я&nbsp;буду тебя называть фаундером? Даже если это не&nbsp;так, кто откажется им&nbsp;побыть, хотя&nbsp;бы пока читает это письмо. Одно мы&nbsp;знаем точно: ты&nbsp;не&nbsp;HR.<sup>1</sup>
+          Ничего, что я&nbsp;буду тебя называть фаундером? Даже если это не&nbsp;так, кто откажется им&nbsp;побыть, хотя&nbsp;бы пока читает это письмо. Одно мы&nbsp;знаем точно: ты&nbsp;не&nbsp;HR.<sup class="fn" data-n="1" tabindex="0" role="button" aria-label="Сноска 1">1</sup>
           <mark class="note note-sys">Здесь я&nbsp;сразу задаю позицию собеседника: не&nbsp;функцию в&nbsp;регламенте, а&nbsp;субъекта, который держит замысел системы.</mark>
           <mark class="note note-psy">Мне важно начать не&nbsp;с&nbsp;ролевой маски, а&nbsp;с&nbsp;живого контакта&nbsp;— и&nbsp;чуть поиграть, чтобы снять напряжение.</mark>
-        </p>
-
-        <p class="letter-footnote">
-          <sup>1</sup> Ничего не&nbsp;имею к&nbsp;ним лично. Просто время сейчас такое: о&nbsp;работе можно поговорить или с&nbsp;чат-ботом, или с&nbsp;эйчаром, или на&nbsp;бирже труда. Я, может быть, избалован, но&nbsp;привык по-другому. Лучше пять минут с&nbsp;фаундером с&nbsp;глазу на&nbsp;глаз, чем воевать скрипт-на-скрипт.
-          <mark class="note note-sys">Найм выродился в&nbsp;замкнутый машинный контур: алгоритм фильтрует резюме, написанное другим алгоритмом, а&nbsp;человек вытеснен за&nbsp;скобки.</mark>
-          <mark class="note note-psy">Когда живой разговор подменяют скриптом, быстро приходит выученная беспомощность. Я&nbsp;просто берегу ресурс и&nbsp;не&nbsp;иду туда, где меня не&nbsp;слышат.</mark>
         </p>
 
         <p>
@@ -1162,6 +1192,8 @@
       </footer>
     </div>
   </article>
+
+  <div id="tip" role="tooltip"></div>
 
   <script>
     (function () {
@@ -1442,7 +1474,9 @@
       // Переключатель режимов письма: обычный / системный / психологический
       var letterBody = document.getElementById('letter-body');
       var modeBtns = document.querySelectorAll('.mode-btn');
+      var currentMode = 'plain';
       function setMode(mode) {
+        currentMode = mode;
         letterBody.classList.remove('mode-sys', 'mode-psy');
         if (mode === 'sys') letterBody.classList.add('mode-sys');
         else if (mode === 'psy') letterBody.classList.add('mode-psy');
@@ -1458,6 +1492,47 @@
           setMode(m);
           track('jobcenter_mode_' + m);
         });
+      });
+
+      // Интерактивная сноска (как в разделе «нехудожественные тексты»)
+      var tip = document.getElementById('tip');
+      var hideTimer = null;
+      var FN_BASE = '<span class="t">Сноска 1</span>Ничего не&nbsp;имею к&nbsp;ним лично. Просто время сейчас такое: о&nbsp;работе можно поговорить или с&nbsp;чат-ботом, или с&nbsp;эйчаром, или на&nbsp;бирже труда. Я, может быть, избалован, но&nbsp;привык по-другому. Лучше пять минут с&nbsp;фаундером с&nbsp;глазу на&nbsp;глаз, чем воевать скрипт-на-скрипт.';
+      var FN_EXTRA = {
+        sys: '<span class="tip-note tip-note-sys">Найм выродился в&nbsp;замкнутый машинный контур: алгоритм фильтрует резюме, написанное другим алгоритмом, а&nbsp;человек вытеснен за&nbsp;скобки.</span>',
+        psy: '<span class="tip-note tip-note-psy">Когда живой разговор подменяют скриптом, быстро приходит выученная беспомощность. Я&nbsp;просто берегу ресурс и&nbsp;не&nbsp;иду туда, где меня не&nbsp;слышат.</span>'
+      };
+      function showTip(e) {
+        clearTimeout(hideTimer);
+        tip.innerHTML = FN_BASE + (FN_EXTRA[currentMode] || '');
+        tip.style.display = 'block';
+        var r = e.currentTarget.getBoundingClientRect();
+        tip.style.left = Math.max(8, Math.min(r.left, window.innerWidth - 356)) + 'px';
+        tip.style.top = (r.bottom + 8) + 'px';
+        var tr = tip.getBoundingClientRect();
+        if (tr.bottom > window.innerHeight - 8) {
+          tip.style.top = (r.top - tr.height - 8) + 'px';
+        }
+      }
+      function hideTip() {
+        hideTimer = setTimeout(function () { tip.style.display = 'none'; }, 250);
+      }
+      document.querySelectorAll('sup.fn').forEach(function (el) {
+        el.addEventListener('mouseenter', showTip);
+        el.addEventListener('mouseleave', hideTip);
+        el.addEventListener('focus', showTip);
+        el.addEventListener('blur', hideTip);
+        el.addEventListener('click', function (e) {
+          e.stopPropagation();
+          showTip(e);
+        });
+      });
+      tip.addEventListener('mouseenter', function () { clearTimeout(hideTimer); });
+      tip.addEventListener('mouseleave', hideTip);
+      document.addEventListener('click', function (e) {
+        if (tip.style.display === 'block' && !tip.contains(e.target) && !e.target.classList.contains('fn')) {
+          tip.style.display = 'none';
+        }
       });
 
       // Служебный предпросмотр экранов (?preview=landing | ?preview=451 | ?preview=asylum) и ?mode=sys|psy
