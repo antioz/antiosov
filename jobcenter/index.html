@@ -30,7 +30,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;1,300;1,400&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@1,300;1,400&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap" />
 
   <script src="/assets/consent.js" defer></script>
 
@@ -54,8 +54,8 @@
       color: #1D1D1D;
     }
     body.state-landing {
-      background: #FAF7F2;
-      color: #1A1917;
+      background: #ffffff;
+      color: #0a0a0a;
     }
 
     .screen {
@@ -599,12 +599,13 @@
     }
 
     /* =====================================================================
-       ЭКРАН 3: ОСНОВНОЙ ЛЕНДИНГ («ОБРАТНАЯ ВАКАНСИЯ»)
+       ЭКРАН 3: ПИСЬМО (в дизайне раздела «нехудожественные тексты»)
        ===================================================================== */
     .screen-landing {
       flex-direction: column;
-      background: #FAF7F2;
-      color: #1A1917;
+      background: #ffffff;
+      color: #0a0a0a;
+      font-family: 'PT Serif', Georgia, serif;
       animation: landing-in 0.55s ease;
     }
 
@@ -619,200 +620,252 @@
 
     .landing-wrap {
       width: 100%;
-      max-width: 660px;
+      max-width: 640px;
       margin: 0 auto;
-      padding: 40px 24px 96px;
+      padding: 48px 24px 80px;
     }
 
-    /* Системная плашка сверху */
-    .status-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 56px;
-    }
-
-    .status-badge {
+    /* Переключатель форматов: обычный / системный / психологический */
+    .mode-switch {
       display: inline-flex;
       align-items: center;
-      gap: 10px;
-      padding: 8px 14px;
-      background: #ECF5EE;
-      border: 1px solid #C6E2CD;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin: 0 0 40px;
+      padding: 4px;
+      border: 1px solid #e6e6e6;
       border-radius: 999px;
-      font-size: 13px;
-      line-height: 1.3;
-      color: #1F5132;
-      font-weight: 500;
+      background: #fafafa;
+      font-family: 'Inter', system-ui, sans-serif;
     }
-    .status-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #22A055;
-      flex-shrink: 0;
-      box-shadow: 0 0 0 3px rgba(34, 160, 85, 0.18);
-    }
-
-    .replay-btn {
-      background: none;
+    .mode-btn {
       border: 0;
-      padding: 4px 0;
+      background: transparent;
+      color: #888888;
       font-family: inherit;
-      font-size: 12px;
-      color: #7A756D;
-      text-decoration: underline;
-      text-underline-offset: 3px;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      padding: 8px 14px;
+      border-radius: 999px;
       cursor: pointer;
+      transition: background-color 0.18s ease, color 0.18s ease;
+      touch-action: manipulation;
     }
-    .replay-btn:hover {
-      color: #1A1917;
+    .mode-btn:hover {
+      color: #0a0a0a;
+    }
+    .mode-btn.is-active {
+      background: #0a0a0a;
+      color: #ffffff;
+    }
+    .mode-btn[data-mode="sys"].is-active {
+      background: #FFF199;
+      color: #0a0a0a;
+    }
+    .mode-btn[data-mode="psy"].is-active {
+      background: #E4F0FF;
+      color: #0a0a0a;
     }
 
-    /* Письмо */
+    /* Письмо — типографика nonfiction */
+    .letter {
+      font-size: 16.5px;
+      line-height: 1.7;
+      text-wrap: pretty;
+    }
+
     .letter h1 {
-      font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+      font-family: 'Cormorant Garamond', 'Times New Roman', Georgia, serif;
       font-style: italic;
-      font-weight: 400;
-      font-size: clamp(36px, 6.2vw, 56px);
-      line-height: 1.08;
-      letter-spacing: -0.015em;
-      margin: 0 0 34px;
-      color: #161513;
+      font-weight: 300;
+      font-size: clamp(36px, 5.6vw, 60px);
+      line-height: 1.04;
+      letter-spacing: -0.01em;
+      margin: 0 0 32px;
+      color: #0a0a0a;
     }
 
     .letter p {
-      font-size: clamp(16.5px, 2.1vw, 18.5px);
-      line-height: 1.72;
-      color: #2B2824;
-      margin: 0 0 22px;
-    }
-
-    .letter p.letter-lead {
-      color: #4D4943;
+      margin: 0 0 18px;
+      color: #0a0a0a;
     }
 
     .letter p.letter-footnote {
       font-size: 14.5px;
-      line-height: 1.62;
-      color: #6B655D;
+      line-height: 1.65;
+      color: #666666;
       padding-left: 16px;
-      border-left: 2px solid #DDD4C7;
-      margin: -6px 0 26px;
+      border-left: 1px solid #e6e6e6;
+      margin: -4px 0 24px;
     }
 
     .letter sup {
-      font-size: 0.68em;
-      color: #8A8277;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 0.65em;
+      font-weight: 600;
+      color: #888888;
       margin-left: 2px;
     }
 
     .letter-list {
       list-style: none;
       padding: 0;
-      margin: -6px 0 26px;
+      margin: -4px 0 22px;
     }
     .letter-list li {
       position: relative;
       padding-left: 22px;
-      font-size: clamp(16.5px, 2.1vw, 18.5px);
-      line-height: 1.65;
-      color: #2B2824;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
+      color: #0a0a0a;
     }
     .letter-list li::before {
       content: '—';
       position: absolute;
       left: 0;
-      color: #9A9185;
+      color: #888888;
     }
 
-    .letter-links {
-      font-size: 14.5px;
-      color: #6B655D;
-      margin: 26px 0 0;
+    /* Вставки в системном и психологическом режимах */
+    .note {
+      display: none;
+      color: #0a0a0a;
+      padding: 1px 4px;
+      border-radius: 2px;
+      -webkit-box-decoration-break: clone;
+      box-decoration-break: clone;
+    }
+    .note-sys {
+      background: #FFF199;
+    }
+    .note-psy {
+      background: #E4F0FF;
+    }
+    .letter.mode-sys .note-sys {
+      display: inline;
+      animation: note-in 0.25s ease;
+    }
+    .letter.mode-psy .note-psy {
+      display: inline;
+      animation: note-in 0.25s ease;
+    }
+    .letter.mode-sys p.note-block-sys,
+    .letter.mode-psy p.note-block-psy {
+      display: block;
+      margin: -8px 0 20px;
+      animation: note-in 0.25s ease;
+    }
+    p.note-block-sys,
+    p.note-block-psy {
+      display: none;
+    }
+
+    @keyframes note-in {
+      from { opacity: 0; }
+      to { opacity: 1; }
     }
 
     .letter a:not(.cta-btn) {
-      color: #161513;
+      color: #0a0a0a;
       text-decoration: underline;
-      text-decoration-color: #C4B9A8;
+      text-decoration-color: #cccccc;
       text-underline-offset: 4px;
       transition: text-decoration-color 0.15s ease;
     }
     .letter a:not(.cta-btn):hover {
-      text-decoration-color: #161513;
+      text-decoration-color: #0a0a0a;
     }
 
     .letter-sign {
       display: flex;
       align-items: center;
       gap: 14px;
-      margin: 40px 0 32px;
+      margin: 44px 0 28px;
       padding-top: 28px;
-      border-top: 1px solid #E6DFD5;
+      border-top: 1px solid #e6e6e6;
+      font-family: 'Inter', system-ui, sans-serif;
     }
     .letter-avatar {
-      width: 48px;
-      height: 48px;
+      width: 46px;
+      height: 46px;
       border-radius: 50%;
       object-fit: cover;
-      border: 1px solid #DED6CA;
+      border: 1px solid #e6e6e6;
       flex-shrink: 0;
     }
     .letter-sign-name {
-      font-size: 16px;
-      font-weight: 600;
-      color: #1A1917;
+      font-size: 15px;
+      font-weight: 500;
+      color: #0a0a0a;
       margin: 0 0 2px;
     }
     .letter-sign-role {
-      font-size: 13.5px;
-      color: #7A746B;
+      font-size: 12.5px;
+      color: #888888;
       margin: 0;
     }
 
     .cta-btn {
       display: inline-flex;
       align-items: center;
-      gap: 12px;
-      background: #1A1917;
-      color: #FAF7F2;
+      gap: 10px;
+      background: #0a0a0a;
+      color: #ffffff;
       text-decoration: none;
-      padding: 15px 26px;
+      padding: 13px 22px;
       border-radius: 999px;
-      font-size: 15px;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 13px;
       font-weight: 500;
-      transition: transform 0.15s ease, background-color 0.15s ease;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      transition: transform 0.15s ease, opacity 0.15s ease;
     }
     .cta-btn:hover {
-      background: #000000;
+      opacity: 0.88;
       transform: translateY(-1px);
     }
     .cta-btn svg {
-      width: 18px;
-      height: 18px;
+      width: 16px;
+      height: 16px;
       fill: currentColor;
       flex-shrink: 0;
     }
 
+    .letter-links {
+      margin: 56px 0 8px;
+      padding-top: 24px;
+      border-top: 1px solid #e6e6e6;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 12px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #888888;
+    }
+    .letter-links a {
+      color: #888888 !important;
+      text-decoration: none !important;
+      transition: color 0.2s ease;
+    }
+    .letter-links a:hover {
+      color: #0a0a0a !important;
+    }
+
     .landing-foot {
-      margin-top: 64px;
-      font-size: 13px;
-      color: #8A8277;
-      display: flex;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
+      margin-top: 20px;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 12px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #888888;
     }
     .landing-foot a {
       color: inherit;
       text-decoration: none;
     }
     .landing-foot a:hover {
-      color: #1A1917;
+      color: #0a0a0a;
     }
 
     /* =====================================================================
@@ -1019,19 +1072,29 @@
   </section>
 
   <!-- ===================================================================
-       ЭКРАН 3: ОСНОВНОЙ ЛЕНДИНГ («ОБРАТНАЯ ВАКАНСИЯ» — ПИСЬМО)
+       ЭКРАН 3: ПИСЬМО (в стиле nonfiction + 3 режима чтения)
        =================================================================== -->
   <article id="screen-landing" class="screen screen-landing" aria-label="Обратная вакансия">
     <div class="landing-wrap">
-      <div class="letter">
+      <div class="mode-switch" role="tablist" aria-label="Режим чтения письма">
+        <button type="button" class="mode-btn is-active" data-mode="plain" role="tab" aria-selected="true">Обычный</button>
+        <button type="button" class="mode-btn" data-mode="sys" role="tab" aria-selected="false">Системный</button>
+        <button type="button" class="mode-btn" data-mode="psy" role="tab" aria-selected="false">Психологический</button>
+      </div>
+
+      <div class="letter" id="letter-body">
         <h1>Привет, незнакомец.</h1>
 
         <p>
           Ничего, что я&nbsp;буду тебя называть фаундером? Даже если это не&nbsp;так, кто откажется им&nbsp;побыть, хотя&nbsp;бы пока читает это письмо. Одно мы&nbsp;знаем точно: ты&nbsp;не&nbsp;HR.<sup>1</sup>
+          <mark class="note note-sys">Здесь я&nbsp;сразу задаю позицию собеседника: не&nbsp;функцию в&nbsp;регламенте, а&nbsp;субъекта, который держит замысел системы.</mark>
+          <mark class="note note-psy">Мне важно начать не&nbsp;с&nbsp;ролевой маски, а&nbsp;с&nbsp;живого контакта&nbsp;— и&nbsp;чуть поиграть, чтобы снять напряжение.</mark>
         </p>
 
         <p class="letter-footnote">
           <sup>1</sup> Ничего не&nbsp;имею к&nbsp;ним лично. Просто время сейчас такое: о&nbsp;работе можно поговорить или с&nbsp;чат-ботом, или с&nbsp;эйчаром, или на&nbsp;бирже труда. Я, может быть, избалован, но&nbsp;привык по-другому. Лучше пять минут с&nbsp;фаундером с&nbsp;глазу на&nbsp;глаз, чем воевать скрипт-на-скрипт.
+          <mark class="note note-sys">Найм выродился в&nbsp;замкнутый машинный контур: алгоритм фильтрует резюме, написанное другим алгоритмом, а&nbsp;человек вытеснен за&nbsp;скобки.</mark>
+          <mark class="note note-psy">Когда живой разговор подменяют скриптом, быстро приходит выученная беспомощность. Я&nbsp;просто берегу ресурс и&nbsp;не&nbsp;иду туда, где меня не&nbsp;слышат.</mark>
         </p>
 
         <p>
@@ -1049,20 +1112,29 @@
           <li>Делал контент большим корпоратам и&nbsp;технологичным стартапам.</li>
         </ul>
 
+        <p class="note-block-sys"><mark class="note note-sys">Во&nbsp;всех этих точках я&nbsp;работал на&nbsp;стыке людей, инструментов и&nbsp;процессов&nbsp;— собирал рабочие контуры там, где до&nbsp;меня был хаос или пустое место.</mark></p>
+        <p class="note-block-psy"><mark class="note note-psy">Это не&nbsp;витрина для самооценки, а&nbsp;просто опора на&nbsp;реальность: я&nbsp;знаю, на&nbsp;что способен, и&nbsp;мне не&nbsp;нужно ничего доказывать.</mark></p>
+
         <p>
           Одна половина меня любит смысл, отношения и&nbsp;коммуникацию. Другая — исследования, системность и&nbsp;анализ.
+          <mark class="note note-sys">По&nbsp;сути, удерживаю два контура сразу: гуманитарный (язык, коммуникация, люди) и&nbsp;инженерный (схемы, данные, архитектура).</mark>
+          <mark class="note note-psy">Долго пытался выбрать одну из&nbsp;этих частей, пока не&nbsp;понял, что именно в&nbsp;их&nbsp;связке&nbsp;— моя целостность.</mark>
         </p>
 
         <p>
           Неплохой получился&nbsp;бы CMO в&nbsp;корпорации, но&nbsp;у&nbsp;меня нет этого опыта, потому что попробовал один раз в&nbsp;18&nbsp;лет, не&nbsp;понравилось. А&nbsp;до&nbsp;соло-энтерпренера не&nbsp;дотянул к&nbsp;своим сорока.
+          <mark class="note note-sys">В&nbsp;сверхбольшой системе слишком длинный шаг обратной связи&nbsp;— твоё действие растворяется в&nbsp;инерции. А&nbsp;в&nbsp;системе из&nbsp;одного элемента не&nbsp;хватает внешнего контура ограничения.</mark>
+          <mark class="note note-psy">Честное принятие своих границ и&nbsp;масштаба без самокритики&nbsp;— пожалуй, главный плюс к&nbsp;сорока годам.</mark>
         </p>
 
         <p>
           Мне нужен тандем, где есть четкий бизнес, коммерция и&nbsp;цель. А&nbsp;у&nbsp;меня — фокус, глубина и&nbsp;смекалка. И&nbsp;сильный второй номер.
+          <mark class="note note-sys">Ищу пару с&nbsp;комплементарным разделением позиций: ты&nbsp;держишь рамку бизнеса и&nbsp;целеполагание, я&nbsp;— глубину проработки, сборку и&nbsp;ход.</mark>
+          <mark class="note note-psy">Мне близка позиция «сильного второго»&nbsp;— не&nbsp;из&nbsp;страха ответственности, а&nbsp;из&nbsp;здоровой потребности в&nbsp;партнёрстве, где два взрослых усиливают друг друга.</mark>
         </p>
 
         <div class="letter-sign">
-          <img class="letter-avatar" src="/assets/avatar.jpg" alt="Дмитрий Антиосов" width="48" height="48" />
+          <img class="letter-avatar" src="/assets/avatar.jpg" alt="Дмитрий Антиосов" width="46" height="46" />
           <div>
             <p class="letter-sign-name">Дмитрий Антиосов</p>
             <p class="letter-sign-role">маркетинг &bull; креатив &bull; управление</p>
@@ -1367,9 +1439,34 @@
         track('jobcenter_telegram');
       });
 
-      // Служебный предпросмотр экранов (?preview=landing | ?preview=451 | ?preview=asylum)
+      // Переключатель режимов письма: обычный / системный / психологический
+      var letterBody = document.getElementById('letter-body');
+      var modeBtns = document.querySelectorAll('.mode-btn');
+      function setMode(mode) {
+        letterBody.classList.remove('mode-sys', 'mode-psy');
+        if (mode === 'sys') letterBody.classList.add('mode-sys');
+        else if (mode === 'psy') letterBody.classList.add('mode-psy');
+        modeBtns.forEach(function (b) {
+          var active = b.getAttribute('data-mode') === mode;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+      }
+      modeBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var m = btn.getAttribute('data-mode');
+          setMode(m);
+          track('jobcenter_mode_' + m);
+        });
+      });
+
+      // Служебный предпросмотр экранов (?preview=landing | ?preview=451 | ?preview=asylum) и ?mode=sys|psy
       var params = new URLSearchParams(window.location.search);
       var preview = params.get('preview');
+      var initMode = params.get('mode');
+      if (initMode === 'sys' || initMode === 'psy') {
+        setMode(initMode);
+      }
       if (preview === 'landing') {
         showScreen('landing');
       } else if (preview === '451') {
