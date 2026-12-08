@@ -6,14 +6,14 @@
   <title>hrCAPTCHA — Фейсконтроль от HR</title>
   <meta name="description" content="Фейсконтроль от HR: вход только для фаундеров и лидов. Обратная вакансия Дмитрия Антиосова." />
   <meta name="robots" content="noindex, nofollow" />
-  <link rel="canonical" href="https://antiosov.ru/antivacanty/" />
+  <link rel="canonical" href="https://antiosov.ru/jobcenter/" />
 
   <!-- Open Graph -->
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://antiosov.ru/antivacanty/" />
+  <meta property="og:url" content="https://antiosov.ru/jobcenter/" />
   <meta property="og:title" content="Фейсконтроль от HR: вход только для фаундеров и лидов" />
   <meta property="og:description" content="Пройдите hrCAPTCHA «Я не HR», чтобы открыть обратную вакансию без ботов и автоотказов." />
-  <meta property="og:image" content="https://antiosov.ru/antivacanty/og.png" />
+  <meta property="og:image" content="https://antiosov.ru/jobcenter/og.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:locale" content="ru_RU" />
@@ -23,7 +23,7 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Фейсконтроль от HR: вход только для фаундеров и лидов" />
   <meta name="twitter:description" content="Пройдите hrCAPTCHA «Я не HR», чтобы открыть обратную вакансию." />
-  <meta name="twitter:image" content="https://antiosov.ru/antivacanty/og.png" />
+  <meta name="twitter:image" content="https://antiosov.ru/jobcenter/og.png" />
 
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
@@ -927,7 +927,7 @@
         <span class="cf-code-pill">451 Unavailable For HR Reasons</span>
       </div>
       <p class="cf-subtitle">This candidate is not available in your position.</p>
-      <p class="cf-timestamp" id="cf-time-451">antiosov.ru/antivacanty</p>
+      <p class="cf-timestamp" id="cf-time-451">antiosov.ru/jobcenter</p>
     </header>
 
     <div class="cf-band">
@@ -960,7 +960,7 @@
         <span class="cf-code-pill">Referral Recommended</span>
       </div>
       <p class="cf-subtitle">Вы выбрали улей, муравейник или стадо вместо человеческой семьи.</p>
-      <p class="cf-timestamp" id="cf-time-asylum">antiosov.ru/antivacanty</p>
+      <p class="cf-timestamp" id="cf-time-asylum">antiosov.ru/jobcenter</p>
     </header>
 
     <div class="cf-band">
@@ -1174,12 +1174,12 @@
           screenCaptcha.classList.add('is-active');
           document.title = 'hrCAPTCHA — Фейсконтроль от HR';
         } else if (name === '451') {
-          document.getElementById('cf-time-451').textContent = 'antiosov.ru/antivacanty  •  ' + formatUtcNow();
+          document.getElementById('cf-time-451').textContent = 'antiosov.ru/jobcenter  •  ' + formatUtcNow();
           screen451.classList.add('is-active');
           document.body.classList.add('state-451');
           document.title = 'Error 451: Access Denied';
         } else if (name === 'asylum') {
-          document.getElementById('cf-time-asylum').textContent = 'antiosov.ru/antivacanty  •  ' + formatUtcNow();
+          document.getElementById('cf-time-asylum').textContent = 'antiosov.ru/jobcenter  •  ' + formatUtcNow();
           screenAsylum.classList.add('is-active');
           document.body.classList.add('state-asylum');
           document.title = 'Error 418: Collective Hive Detected';
@@ -1214,7 +1214,7 @@
       trigger.addEventListener('click', function () {
         if (busy || widget.classList.contains('is-verified')) return;
         busy = true;
-        track('antivacanty_checkbox');
+        track('jobcenter_checkbox');
         widget.classList.add('is-loading');
 
         setTimeout(function () {
@@ -1266,7 +1266,7 @@
         // 1. Выбрана хотя бы одна офисная картинка -> Error 451
         if (hasOffice) {
           busy = true;
-          track('antivacanty_451');
+          track('jobcenter_451');
           shakeAndRedirect('451');
           return;
         }
@@ -1274,7 +1274,7 @@
         // 2. Офисов нет, но выбран улей / муравейник / стадо -> «дурка»
         if (hasSwarm) {
           busy = true;
-          track('antivacanty_asylum');
+          track('jobcenter_asylum');
           shakeAndRedirect('asylum');
           return;
         }
@@ -1282,7 +1282,7 @@
         // 3. Выбраны все человеческие семьи -> пропускаем на лендинг
         if (familyCount === FAMILY_PER_ROUND) {
           busy = true;
-          track('antivacanty_passed');
+          track('jobcenter_passed');
           backdrop.classList.remove('is-open');
           widget.classList.add('is-verified');
           setTimeout(function () {
@@ -1312,7 +1312,7 @@
       });
 
       ctaTelegram.addEventListener('click', function () {
-        track('antivacanty_telegram');
+        track('jobcenter_telegram');
       });
 
       // Служебный предпросмотр экранов (?preview=landing | ?preview=451 | ?preview=asylum)
