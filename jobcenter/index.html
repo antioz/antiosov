@@ -694,12 +694,45 @@
       color: #4D4943;
     }
 
-    .letter p.letter-honest {
-      color: #161513;
-      font-weight: 500;
-      padding-left: 18px;
-      border-left: 2px solid #C8553D;
-      margin: 28px 0;
+    .letter p.letter-footnote {
+      font-size: 14.5px;
+      line-height: 1.62;
+      color: #6B655D;
+      padding-left: 16px;
+      border-left: 2px solid #DDD4C7;
+      margin: -6px 0 26px;
+    }
+
+    .letter sup {
+      font-size: 0.68em;
+      color: #8A8277;
+      margin-left: 2px;
+    }
+
+    .letter-list {
+      list-style: none;
+      padding: 0;
+      margin: -6px 0 26px;
+    }
+    .letter-list li {
+      position: relative;
+      padding-left: 22px;
+      font-size: clamp(16.5px, 2.1vw, 18.5px);
+      line-height: 1.65;
+      color: #2B2824;
+      margin-bottom: 8px;
+    }
+    .letter-list li::before {
+      content: '—';
+      position: absolute;
+      left: 0;
+      color: #9A9185;
+    }
+
+    .letter-links {
+      font-size: 14.5px;
+      color: #6B655D;
+      margin: 26px 0 0;
     }
 
     .letter a:not(.cta-btn) {
@@ -991,33 +1024,48 @@
   <article id="screen-landing" class="screen screen-landing" aria-label="Обратная вакансия">
     <div class="landing-wrap">
       <div class="letter">
-        <h1>Фух. Привет, нормальный человек.</h1>
+        <h1>Привет, незнакомец.</h1>
 
-        <p class="letter-lead">
-          Раз ты прошёл капчу и&nbsp;не&nbsp;перепутал настоящую семью с&nbsp;опенспейсом или муравейником — значит, мы уже на&nbsp;одной волне. Без ботов, автоотказов и&nbsp;шести этапов согласования ради пятнадцатиминутного созвона.
+        <p>
+          Ничего, что я&nbsp;буду тебя называть фаундером? Даже если это не&nbsp;так, кто откажется им&nbsp;побыть, хотя&nbsp;бы пока читает это письмо. Одно мы&nbsp;знаем точно: ты&nbsp;не&nbsp;HR.<sup>1</sup>
+        </p>
+
+        <p class="letter-footnote">
+          <sup>1</sup> Ничего не&nbsp;имею к&nbsp;ним лично. Просто время сейчас такое: о&nbsp;работе можно поговорить или с&nbsp;чат-ботом, или с&nbsp;эйчаром, или на&nbsp;бирже труда. Я, может быть, избалован, но&nbsp;привык по-другому. Лучше пять минут с&nbsp;фаундером с&nbsp;глазу на&nbsp;глаз, чем воевать скрипт-на-скрипт.
         </p>
 
         <p>
-          Меня зовут Дмитрий Антиосов. Я&nbsp;маркетолог и&nbsp;креативный директор, больше пятнадцати лет в&nbsp;деле. Запускал продукт в&nbsp;США с&nbsp;нуля до&nbsp;миллиона долларов выручки, вместе с&nbsp;партнёрами вырастил агентство до&nbsp;65&nbsp;человек и&nbsp;сам руководил отделом до&nbsp;30, собирал многотысячные сообщества вокруг живых продуктов, последние четыре года вёл свою студию. Умею писать и&nbsp;придумывать, думаю бизнесом и&nbsp;деньгами, умею управлять и&nbsp;спокойно ладить с&nbsp;людьми. Со&nbsp;мной можно говорить просто и&nbsp;нормально — без корпоративного переводчика.
-        </p>
-
-        <p class="letter-honest">
-          Сразу честно: строить контент-заводы для продажи говна и&nbsp;придумывать креативы для продажи говна я, извините, не&nbsp;хочу.
+          Как ты, наверное, уже понял, дорогой Фаундер, я&nbsp;ищу работу.
         </p>
 
         <p>
-          Я ищу адекватных людей и&nbsp;интересные задачи. Мне по-настоящему интересно исследовать что-то новое, работать с&nbsp;информацией и&nbsp;превращать её во&nbsp;что-то большее — в&nbsp;продукт, в&nbsp;смысл, в&nbsp;систему, в&nbsp;историю, за&nbsp;которую не&nbsp;стыдно. Хочется делать это в&nbsp;здоровой среде, напрямую с&nbsp;тем, кто принимает решения — без микроменеджмента и&nbsp;созвонов ради созвонов.
+          Меня зовут Дмитрий Антиосов, можно Дима. Лет 15&nbsp;в&nbsp;маркетинге, креативе и&nbsp;управлении.
+        </p>
+
+        <ul class="letter-list">
+          <li>Делал Тикток в&nbsp;СНГ</li>
+          <li>Запустил продукт в&nbsp;США с&nbsp;нуля до&nbsp;$1M выручки.</li>
+          <li>Руководил креативным отделом человек в&nbsp;25&nbsp;в&nbsp;одном из&nbsp;топовых диджитал агентств.</li>
+          <li>Делал контент большим корпоратам и&nbsp;технологичным стартапам.</li>
+        </ul>
+
+        <p>
+          Одна половина меня любит смысл, отношения и&nbsp;коммуникацию. Другая — исследования, системность и&nbsp;анализ.
         </p>
 
         <p>
-          Если хочется полистать, что я&nbsp;делал раньше, — вот <a href="/portfolio.html" target="_blank" rel="noopener">кейсы и&nbsp;портфолио</a> и&nbsp;<a href="/about/" target="_blank" rel="noopener">коротко обо мне</a>. А&nbsp;если у&nbsp;вас есть живая задача, которую нужно просто спокойно обсудить и&nbsp;сделать, — давай созвонимся на&nbsp;15&nbsp;минут и&nbsp;посмотрим, подходим ли мы друг другу.
+          Неплохой получился&nbsp;бы CMO в&nbsp;корпорации, но&nbsp;у&nbsp;меня нет этого опыта, потому что попробовал один раз в&nbsp;18&nbsp;лет, не&nbsp;понравилось. А&nbsp;до&nbsp;соло-энтерпренера не&nbsp;дотянул к&nbsp;своим сорока.
+        </p>
+
+        <p>
+          Мне нужен тандем, где есть четкий бизнес, коммерция и&nbsp;цель. А&nbsp;у&nbsp;меня — фокус, глубина и&nbsp;смекалка. И&nbsp;сильный второй номер.
         </p>
 
         <div class="letter-sign">
           <img class="letter-avatar" src="/assets/avatar.jpg" alt="Дмитрий Антиосов" width="48" height="48" />
           <div>
             <p class="letter-sign-name">Дмитрий Антиосов</p>
-            <p class="letter-sign-role">маркетинг &bull; креатив &bull; смыслы</p>
+            <p class="letter-sign-role">маркетинг &bull; креатив &bull; управление</p>
           </div>
         </div>
 
@@ -1029,8 +1077,12 @@
           rel="noopener"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.78 15.17l-.4 5.6c.57 0 .82-.25 1.12-.54l2.68-2.57 5.56 4.07c1.02.56 1.75.27 2.02-.94l3.66-17.15c.33-1.5-.55-2.1-1.54-1.72L1.2 10.2c-1.47.57-1.45 1.39-.25 1.76l5.5 1.72L19.2 5.65c.6-.4 1.15-.18.7.22"/></svg>
-          <span>Написать в Telegram — 15 минут без посредников</span>
+          <span>Написать в Telegram</span>
         </a>
+
+        <p class="letter-links">
+          <a href="/portfolio.html" target="_blank" rel="noopener">Кейсы и портфолио</a> &middot; <a href="/about/" target="_blank" rel="noopener">Обо мне</a>
+        </p>
       </div>
 
       <footer class="landing-foot">
