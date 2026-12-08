@@ -1,6 +1,6 @@
 // Админ-маршруты. Доступ по JWT (пароль в ADMIN_PASSWORD, 30 дней).
 const crypto = require('crypto');
-const db = require('./ydb'); const orders = require('./orders'); const jwt = require('./jwt'); const s3 = require('./s3'); const ext = require('./ext'); const subscribers = require('./subscribers'); const clients = require('./clients'); const inbox = require('./inbox'); const waitlist = require('./waitlist'); const markpool = require('./markpool'); const articles = require('./articles');
+const db = require('./ydb'); const orders = require('./orders'); const jwt = require('./jwt'); const s3 = require('./s3'); const ext = require('./ext'); const subscribers = require('./subscribers'); const clients = require('./clients'); const inbox = require('./inbox'); const waitlist = require('./waitlist'); const markpool = require('./markpool'); const articles = require('./articles'); const comments = require('./comments');
 const { json, HttpError } = require('./util');
 const ENV = process.env;
 const fails = { n: 0, at: 0 }; // rate-limit логина на инстанс: 5 неудач / 10 мин
@@ -181,6 +181,11 @@ async function route(a, method, body, q, auth) {
       if (method === 'GET') { const a = await articles.get(String(q.id || ''), { admin: true }); return a ? json(200, { article: a }) : json(404, { error: 'no_article' }); }
       if (method === 'DELETE') { await articles.remove(body.id); return json(200, { ok: true }); }
       return json(200, { article: await articles.upsert(body) });
+    }
+    // Комментарии «Сошл пруф» (/jobcenter/): GET — список, DELETE {id} — удалить
+    case 'admin/comments': {
+      if (method === 'DELETE') { await comments.remove(body.id || q.id); return json(200, { ok: true }); }
+      return json(200, { comments: await comments.list() });
     }
     default: return json(404, { error: 'not_found' });
   }
