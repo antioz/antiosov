@@ -13,7 +13,7 @@
       top: '/products/ng-2027/cat-top.png',
       animStyle: 'catMouth',
       pivot: [0.522, 0.558],
-      maxLift: 28,
+      maxLift: 14,
       maxTiltDeg: 0,
       bubbleAnchor: [0.50, 0.14],
       bubbleTailTo: [0.52, 0.36],
@@ -330,11 +330,11 @@
         ctx.fill();
 
         // 4. Розовый мультяшный язычок при открывании
-        if (dropPx >= 8) {
+        if (dropPx >= 5) {
           ctx.save();
           ctx.clip();
           ctx.beginPath();
-          ctx.ellipse((leftX + rightX) * 0.5, botY + 3, mw * 0.34, Math.min(13, dropPx * 0.58), 0, Math.PI, Math.PI * 2);
+          ctx.ellipse((leftX + rightX) * 0.5, botY + 2, mw * 0.34, Math.min(8, dropPx * 0.55), 0, Math.PI, Math.PI * 2);
           ctx.fillStyle = '#d66c72';
           ctx.fill();
           ctx.lineWidth = 2;
