@@ -6,8 +6,8 @@
   const HEROES = {
     cat: {
       id: 'cat',
-      name: 'Кот',
-      role: 'скрипучий',
+      name: 'Ах ты ж Киса',
+      role: '',
       base: '/products/ng-2027/cat-ny.jpg',
       bottom: '/products/ng-2027/cat-bottom.jpg',
       top: '/products/ng-2027/cat-top.png',
@@ -18,8 +18,8 @@
     },
     antiosov: {
       id: 'antiosov',
-      name: 'Антиосов',
-      role: 'дед мороз',
+      name: 'Поэт Антиосов',
+      role: '',
       base: '/products/ng-2027/hero-ny.jpg',
       bottom: '/products/ng-2027/hero-bottom.jpg',
       top: '/products/ng-2027/hero-top.png',
@@ -348,8 +348,7 @@
         return `<button type="button" class="ng-hero-btn${id === selectedHero ? ' on' : ''}" data-hero="${h.id}">
           <img src="${h.base}" alt="${h.name}" />
           <span class="ng-hero-info">
-            <span class="ng-hero-name">${h.name}</span>
-            <span class="ng-hero-role">${h.role}</span>
+            <span class="ng-hero-name">${h.name}</span>${h.role ? `<span class="ng-hero-role">${h.role}</span>` : ''}
           </span>
         </button>`;
       }).join('');
