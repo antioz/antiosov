@@ -587,7 +587,7 @@
       if (loadingText && label) loadingText.textContent = label;
     }
 
-    function ensureAudioCtx() {
+    function ensureAudioCtx(allowResume = false) {
       if (!audioCtx) {
         const AC = window.AudioContext || window.webkitAudioContext;
         audioCtx = new AC();
@@ -596,8 +596,11 @@
         analyser.smoothingTimeConstant = 0.15;
         timeData = new Uint8Array(analyser.fftSize);
       }
-      if (audioCtx.state === 'suspended') {
-        return audioCtx.resume().catch(() => {});
+      if (allowResume && audioCtx.state === 'suspended') {
+        return Promise.race([
+          audioCtx.resume().catch(() => {}),
+          new Promise((r) => setTimeout(r, 350))
+        ]);
       }
       return Promise.resolve();
     }
@@ -654,10 +657,11 @@
     }
 
     function updatePlayUI() {
-      const canToggle = Boolean(currentAudioBuffer) && !isRecording;
+      const hasAudio = Boolean(currentAudioBuffer || currentRawAudio);
+      const canToggle = hasAudio && !isRecording;
       if (stageBox) stageBox.classList.toggle('is-clickable', canToggle);
       if (playOverlay) {
-        playOverlay.hidden = !currentAudioBuffer || isPlaying || isRecording;
+        playOverlay.hidden = !hasAudio || isPlaying || isRecording;
       }
       if (playOverlayBtn) {
         playOverlayBtn.textContent = pausedAt > 0.05 ? '▶ Продолжить' : '▶ Включить';
@@ -698,16 +702,24 @@
       const arrBuf = await resp.arrayBuffer();
       currentRawAudio = arrBuf;
 
-      await ensureAudioCtx();
-      currentAudioBuffer = await audioCtx.decodeAudioData(arrBuf.slice(0));
+      ensureAudioCtx(false);
+      try {
+        currentAudioBuffer = await audioCtx.decodeAudioData(arrBuf.slice(0));
+      } catch (_) {
+        currentAudioBuffer = null;
+      }
       updatePlayUI();
     }
 
     async function playAudio(extraDest = null, onEndedCb = null, fromStart = false) {
+      if (!currentAudioBuffer && !currentRawAudio) return false;
+      await ensureAudioCtx(true);
+      if (!currentAudioBuffer && currentRawAudio) {
+        currentAudioBuffer = await audioCtx.decodeAudioData(currentRawAudio.slice(0));
+      }
       if (!currentAudioBuffer) return false;
-      await ensureAudioCtx();
       if (audioCtx.state === 'suspended') {
-        try { await audioCtx.resume(); } catch (_) {}
+        try { await Promise.race([audioCtx.resume(), new Promise((r) => setTimeout(r, 350))]); } catch (_) {}
       }
       if (audioCtx.state === 'suspended') return false;
 
@@ -848,7 +860,7 @@
       updatePlayUI();
 
       try {
-        await ensureAudioCtx();
+        await ensureAudioCtx(true);
         const canvasStream = canvas.captureStream(30);
         const audioDest = audioCtx.createMediaStreamDestination();
         const combined = new MediaStream([
@@ -900,7 +912,7 @@
       if (submitBtn) submitBtn.disabled = true;
       setLoading(true, selectedHero === 'cat' ? 'Кот набирает воздух…' : 'Озвучиваю…');
 
-      await ensureAudioCtx();
+      await ensureAudioCtx(true);
 
       try {
         const resp = await fetch(`${apiBase}/api/create`, {
@@ -984,7 +996,7 @@
 
     if (stageBox) {
       stageBox.addEventListener('click', (e) => {
-        if (isRecording || !currentAudioBuffer) return;
+        if (isRecording || (!currentAudioBuffer && !currentRawAudio)) return;
         if (e.target && e.target.closest && e.target.closest('#ng-play-btn')) return;
         if (isPlaying) pauseAudio();
         else playAudio();
