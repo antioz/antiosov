@@ -518,6 +518,10 @@
     const apiBase = String(window.NG_API_BASE || '').replace(/\/+$/, '');
     const filePrefix = mode === 'predict' ? 'predskazalka-2027' : 'pozdravlyalka-2027';
 
+    const titleEl = document.getElementById('ng-title');
+    const subEl = document.getElementById('ng-sub');
+    const defaultTitle = titleEl ? titleEl.textContent : '';
+
     const stageBox = document.getElementById('ng-stage');
     const canvas = document.getElementById('ng-canvas');
     const playOverlay = document.getElementById('ng-play-overlay');
@@ -529,13 +533,17 @@
     const errorBox = document.getElementById('ng-error');
     const resultBox = document.getElementById('ng-result');
     const forEl = document.getElementById('ng-for');
+    const creatorActions = document.getElementById('ng-creator-actions');
+    const viewerActions = document.getElementById('ng-viewer-actions');
 
     const downloadBtn = document.getElementById('ng-download');
+    const downloadSmBtn = document.getElementById('ng-download-sm');
     const copyBtn = document.getElementById('ng-copy');
     const tgLink = document.getElementById('ng-tg');
     const igBtn = document.getElementById('ng-ig');
     const vkLink = document.getElementById('ng-vk');
     const againBtn = document.getElementById('ng-again');
+    const viewerMakeOwnBtn = document.getElementById('ng-viewer-own');
     const promoBox = document.getElementById('ng-promo');
 
     const form = document.getElementById('ng-form');
@@ -777,12 +785,26 @@
       if (resultBox) resultBox.hidden = false;
       if (form) form.hidden = true;
 
-      if (forEl) {
-        if (card.name) {
-          forEl.textContent = `Для ${card.name}`;
-          forEl.hidden = false;
-        } else {
-          forEl.hidden = true;
+      if (isViewer) {
+        if (titleEl) {
+          titleEl.textContent = card.name ? `${card.name}, вам открытка` : 'Вам открытка';
+        }
+        if (subEl) subEl.hidden = true;
+        if (forEl) forEl.hidden = true;
+        if (creatorActions) creatorActions.hidden = true;
+        if (viewerActions) viewerActions.hidden = false;
+      } else {
+        if (titleEl) titleEl.textContent = defaultTitle;
+        if (subEl) subEl.hidden = false;
+        if (creatorActions) creatorActions.hidden = false;
+        if (viewerActions) viewerActions.hidden = true;
+        if (forEl) {
+          if (card.name) {
+            forEl.textContent = `Для ${card.name}`;
+            forEl.hidden = false;
+          } else {
+            forEl.hidden = true;
+          }
         }
       }
 
@@ -796,9 +818,7 @@
         vkLink.href = `https://vk.com/share.php?url=${encodeURIComponent(share)}&title=${encodeURIComponent(shareText)}`;
       }
       if (againBtn) {
-        againBtn.textContent = isViewer
-          ? (mode === 'predict' ? 'Получить своё предсказание' : 'Сделать своё поздравление')
-          : (mode === 'predict' ? 'Ещё одно предсказание' : 'Сделать ещё одно');
+        againBtn.textContent = mode === 'predict' ? 'Ещё одно предсказание' : 'Сделать ещё одно';
       }
     }
 
@@ -853,10 +873,9 @@
 
       isRecording = true;
       if (recBadge) recBadge.hidden = false;
-      if (downloadBtn) {
-        downloadBtn.disabled = true;
-        downloadBtn.textContent = 'Записываю…';
-      }
+      [downloadBtn, downloadSmBtn].forEach((b) => {
+        if (b) { b.disabled = true; b.textContent = 'Записываю…'; }
+      });
       updatePlayUI();
 
       try {
@@ -897,10 +916,9 @@
       } finally {
         isRecording = false;
         if (recBadge) recBadge.hidden = true;
-        if (downloadBtn) {
-          downloadBtn.disabled = false;
-          downloadBtn.textContent = 'Скачать видео';
-        }
+        [downloadBtn, downloadSmBtn].forEach((b) => {
+          if (b) { b.disabled = false; b.textContent = 'Скачать видео'; }
+        });
         updatePlayUI();
       }
     }
@@ -1011,22 +1029,31 @@
     }
 
     if (downloadBtn) downloadBtn.addEventListener('click', handleDownloadVideo);
+    if (downloadSmBtn) downloadSmBtn.addEventListener('click', handleDownloadVideo);
     if (copyBtn) copyBtn.addEventListener('click', () => handleCopyLink());
     if (igBtn) igBtn.addEventListener('click', handleInstagramShare);
 
-    if (againBtn) {
-      againBtn.addEventListener('click', () => {
-        stopAudio(true);
-        stage.setText('');
-        currentCard = null;
-        currentAudioBuffer = null;
-        currentRawAudio = null;
-        if (resultBox) resultBox.hidden = true;
-        if (form) form.hidden = false;
-        if (promoBox) promoBox.classList.remove('is-highlight');
-        window.history.replaceState({}, '', window.location.pathname);
-        updatePlayUI();
-        if (mode === 'greet' && textInput) textInput.focus();
+    function resetToCreator() {
+      stopAudio(true);
+      stage.setText('');
+      currentCard = null;
+      currentAudioBuffer = null;
+      currentRawAudio = null;
+      if (titleEl) titleEl.textContent = defaultTitle;
+      if (subEl) subEl.hidden = false;
+      if (resultBox) resultBox.hidden = true;
+      if (form) form.hidden = false;
+      if (promoBox) promoBox.classList.remove('is-highlight');
+      window.history.replaceState({}, '', window.location.pathname);
+      updatePlayUI();
+      if (mode === 'greet' && textInput) textInput.focus();
+    }
+
+    if (againBtn) againBtn.addEventListener('click', resetToCreator);
+    if (viewerMakeOwnBtn) {
+      viewerMakeOwnBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        resetToCreator();
       });
     }
 

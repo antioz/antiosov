@@ -280,6 +280,58 @@
   text-align: center;
 }
 
+/* Режим получателя открытки (?id=...) */
+.ng-viewer-actions[hidden],
+.ng-creator-actions[hidden] {
+  display: none !important;
+}
+
+.ng-dl-wrap {
+  text-align: center;
+  margin: 0 0 18px;
+}
+
+.ng-dl-sm {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 34px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: #fff;
+  color: var(--dim);
+  font: inherit;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 0.18s ease, color 0.18s ease;
+}
+
+.ng-dl-sm:hover:not([disabled]) {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.ng-dl-sm[disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ng-viewer-ctas {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ng-viewer-ctas .btn {
+  height: 54px;
+  line-height: 54px;
+  font-size: 12px;
+  letter-spacing: 0.2em;
+}
+
 .ng-text-btn {
   display: inline-block;
   padding: 8px 4px;

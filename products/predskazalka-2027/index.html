@@ -28,15 +28,15 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400&family=Cormorant+Garamond:ital,wght@1,300;1,400&display=swap">
 
   <link rel="stylesheet" href="../../merch/merch.css?v=8" />
-  <link rel="stylesheet" href="../ng-2027/ng.css?v=3" />
+  <link rel="stylesheet" href="../ng-2027/ng.css?v=8" />
   <link rel="stylesheet" href="../../assets/reveal.css" />
   <script src="/assets/consent.js" defer></script>
 </head>
 <body>
   <main class="ng-main">
     <p class="name r" style="--i:0"><a href="/">Дмитрий Антиосов</a></p>
-    <h1 class="r" style="--i:1">Предсказалка-2027</h1>
-    <p class="ng-sub r" style="--i:2">Узнай, что тебе принесёт 2027 год устами великого русского поэта Антиосова и его сосиски.</p>
+    <h1 id="ng-title" class="r" style="--i:1">Предсказалка-2027</h1>
+    <p id="ng-sub" class="ng-sub r" style="--i:2">Узнай, что тебе принесёт 2027 год устами великого русского поэта Антиосова и его сосиски.</p>
 
     <div id="ng-stage" class="ng-stage r" style="--i:3">
       <canvas id="ng-canvas" width="720" height="720"></canvas>
@@ -54,18 +54,29 @@
 
     <section id="ng-result" class="ng-result" hidden>
       <h2 id="ng-for" class="ng-for" hidden></h2>
-      <div class="ng-bar">
-        <button type="button" id="ng-download" class="ng-bar-btn">Скачать видео</button>
-        <button type="button" id="ng-copy" class="ng-bar-btn">Скопировать ссылку</button>
+      <div id="ng-creator-actions" class="ng-creator-actions">
+        <div class="ng-bar">
+          <button type="button" id="ng-download" class="ng-bar-btn">Скачать видео</button>
+          <button type="button" id="ng-copy" class="ng-bar-btn">Скопировать ссылку</button>
+        </div>
+        <div class="ng-share-row">
+          <span class="ng-share-label">Поделиться</span>
+          <a id="ng-tg" class="ng-share-btn" href="#" target="_blank" rel="noopener">Telegram</a>
+          <button type="button" id="ng-ig" class="ng-share-btn">Instagram</button>
+          <a id="ng-vk" class="ng-share-btn" href="#" target="_blank" rel="noopener">VK</a>
+        </div>
+        <div class="ng-again">
+          <button type="button" id="ng-again" class="ng-text-btn">Ещё одно предсказание</button>
+        </div>
       </div>
-      <div class="ng-share-row">
-        <span class="ng-share-label">Поделиться</span>
-        <a id="ng-tg" class="ng-share-btn" href="#" target="_blank" rel="noopener">Telegram</a>
-        <button type="button" id="ng-ig" class="ng-share-btn">Instagram</button>
-        <a id="ng-vk" class="ng-share-btn" href="#" target="_blank" rel="noopener">VK</a>
-      </div>
-      <div class="ng-again">
-        <button type="button" id="ng-again" class="ng-text-btn">Ещё одно предсказание</button>
+      <div id="ng-viewer-actions" class="ng-viewer-actions" hidden>
+        <div class="ng-dl-wrap">
+          <button type="button" id="ng-download-sm" class="ng-dl-sm">Скачать видео</button>
+        </div>
+        <div class="ng-viewer-ctas">
+          <a class="btn burgundy" href="/products/pozdravlyalka-2027/">Сделать своё поздравление</a>
+          <a id="ng-viewer-own" class="btn" href="/products/predskazalka-2027/">Получить новогоднее предсказание</a>
+        </div>
       </div>
     </section>
 
@@ -99,8 +110,8 @@
 
   <div id="ng-toast" class="ng-toast" role="status" aria-live="polite"></div>
 
-  <script src="../ng-2027/config.js?v=7"></script>
-  <script src="../ng-2027/ng.js?v=7"></script>
+  <script src="../ng-2027/config.js?v=8"></script>
+  <script src="../ng-2027/ng.js?v=8"></script>
   <script>
     window.initNgPage({ mode: 'predict', defaultHero: 'cat' });
   </script>
