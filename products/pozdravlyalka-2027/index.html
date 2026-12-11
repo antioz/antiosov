@@ -28,7 +28,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400&family=Cormorant+Garamond:ital,wght@1,300;1,400&display=swap">
 
   <link rel="stylesheet" href="../../merch/merch.css?v=8" />
-  <link rel="stylesheet" href="../ng-2027/ng.css?v=2" />
+  <link rel="stylesheet" href="../ng-2027/ng.css?v=3" />
   <link rel="stylesheet" href="../../assets/reveal.css" />
   <script src="/assets/consent.js" defer></script>
 </head>
@@ -70,6 +70,11 @@
     </section>
 
     <form id="ng-form" class="ng-form r" style="--i:4" novalidate>
+      <div class="ng-heroes-wrap">
+        <span class="ng-heroes-label">Кто поздравляет</span>
+        <div id="ng-heroes" class="ng-heroes"></div>
+      </div>
+
       <label class="field">
         <span>Для кого (необязательно)</span>
         <input id="ng-name" name="name" type="text" maxlength="40" placeholder="Например: Саша" autocomplete="off" />
@@ -106,10 +111,10 @@
 
   <div id="ng-toast" class="ng-toast" role="status" aria-live="polite"></div>
 
-  <script src="../ng-2027/config.js?v=2"></script>
-  <script src="../ng-2027/ng.js?v=2"></script>
+  <script src="../ng-2027/config.js?v=3"></script>
+  <script src="../ng-2027/ng.js?v=3"></script>
   <script>
-    window.initNgPage({ mode: 'greet' });
+    window.initNgPage({ mode: 'greet', defaultHero: 'antiosov' });
   </script>
   <script src="../../assets/reveal.js"></script>
 </body>

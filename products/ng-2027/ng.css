@@ -309,6 +309,84 @@
   display: none !important;
 }
 
+/* Выбор героя в стиле сайта */
+.ng-heroes-wrap {
+  margin: 0 0 18px;
+}
+
+.ng-heroes-label {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--dim);
+  margin-bottom: 8px;
+}
+
+.ng-heroes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.ng-hero-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+
+.ng-hero-btn:hover {
+  border-color: #999;
+}
+
+.ng-hero-btn.on {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #fff;
+}
+
+.ng-hero-btn img {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  flex: 0 0 44px;
+  display: block;
+}
+
+.ng-hero-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ng-hero-name {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 20px;
+  line-height: 1.05;
+}
+
+.ng-hero-role {
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+.ng-hero-btn.on .ng-hero-role {
+  color: rgba(255, 255, 255, 0.72);
+}
+
 .ng-field-head {
   display: flex;
   justify-content: space-between;

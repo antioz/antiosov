@@ -2,11 +2,32 @@
   'use strict';
 
   const STAGE_SIZE = 720;
-  const FRAME_SRCS = {
-    closed: '/products/ng-2027/hero-ny.jpg',
-    talk1: '/products/ng-2027/hero-ny-talk1.jpg',
-    talk2: '/products/ng-2027/hero-ny-talk2.jpg',
-    smirk: '/products/ng-2027/hero-ny-smirk.jpg'
+
+  const HEROES = {
+    cat: {
+      id: 'cat',
+      name: 'Кот',
+      role: 'скрипучий',
+      base: '/products/ng-2027/cat-ny.jpg',
+      bottom: '/products/ng-2027/cat-bottom.jpg',
+      top: '/products/ng-2027/cat-top.png',
+      pivot: [0.522, 0.558],
+      maxLift: 38,
+      maxTiltDeg: 6.5,
+      snow: false
+    },
+    antiosov: {
+      id: 'antiosov',
+      name: 'Антиосов',
+      role: 'дед мороз',
+      base: '/products/ng-2027/hero-ny.jpg',
+      bottom: '/products/ng-2027/hero-bottom.jpg',
+      top: '/products/ng-2027/hero-top.png',
+      pivot: [0.562, 0.578],
+      maxLift: 36,
+      maxTiltDeg: 5.5,
+      snow: true
+    }
   };
 
   const GREET_PRESETS = [
@@ -34,80 +55,44 @@
     });
   }
 
-  function buildStageEngine(canvas) {
+  function buildStageEngine(canvas, initialHero) {
     const ctx = canvas.getContext('2d');
     canvas.width = STAGE_SIZE;
     canvas.height = STAGE_SIZE;
 
-    const frames = { closed: null, talk1: null, talk2: null, smirk: null };
+    const assets = {
+      cat: { base: null, bottom: null, top: null },
+      antiosov: { base: null, bottom: null, top: null }
+    };
+
+    // Загружаем слои обоих героев заранее
+    Object.values(HEROES).forEach((h) => {
+      loadImage(h.base).then((img) => { assets[h.id].base = img; });
+      loadImage(h.bottom).then((img) => { assets[h.id].bottom = img; });
+      loadImage(h.top).then((img) => { assets[h.id].top = img; });
+    });
+
+    let activeHero = HEROES[initialHero] ? initialHero : 'antiosov';
     let levelGetter = () => 0;
     let isPlayingGetter = () => false;
 
-    let currentFrame = 'closed';
-    let lastFrameSwitch = 0;
-    let smirkUntil = 0;
-    let pauseCounter = 0;
+    // 4-ступенчатая канадская анимация в стиле Терренса и Филлипа (South Park)
+    let targetState = 0; // 0 = закрыт, 1 = чуть приоткрыт, 2 = средний, 3 = широко открыт
+    let animLift = 0;
+    let animTilt = 0;
+    let tiltSign = 1;
+    let lastSwitch = 0;
     let smoothedLevel = 0;
 
-    // Лёгкий падающий снежок поверх портрета
-    const flakes = Array.from({ length: 28 }, (_, i) => ({
+    const flakes = Array.from({ length: 24 }, (_, i) => ({
       x: ((i * 73) % STAGE_SIZE),
       y: ((i * 137) % STAGE_SIZE),
-      r: 1.2 + (i % 4) * 0.65,
+      r: 1.2 + (i % 4) * 0.6,
       vy: 14 + (i % 5) * 6,
       vx: -4 + (i % 3) * 4,
       phase: i * 0.9,
-      alpha: 0.2 + (i % 4) * 0.1
+      alpha: 0.2 + (i % 4) * 0.09
     }));
-
-    // Грузим все 4 кадра параллельно
-    Object.entries(FRAME_SRCS).forEach(([key, src]) => {
-      loadImage(src).then((img) => {
-        if (img) frames[key] = img;
-      });
-    });
-
-    function chooseFrame(now, playing, level) {
-      if (now < smirkUntil && !playing) {
-        return 'smirk';
-      }
-
-      if (!playing) {
-        // В простое — спокойный взгляд, раз в ~6 секунд мимолётная ухмылка
-        const cycle = (now % 6500);
-        if (cycle > 5200 && frames.smirk) return 'smirk';
-        return 'closed';
-      }
-
-      // Ограничиваем частоту смены кадров (~10 fps), чтобы был живой стоп-моушн без мерцания
-      if (now - lastFrameSwitch < 92) {
-        return currentFrame;
-      }
-
-      let next = 'closed';
-      if (level > 0.36 && frames.talk2) {
-        next = 'talk2';
-        pauseCounter = 0;
-      } else if (level > 0.11 && frames.talk1) {
-        // Если уже был talk1 на громком пике — слегка варьируем с talk2/talk1
-        next = (currentFrame === 'talk1' && level > 0.28 && frames.talk2) ? 'talk2' : 'talk1';
-        pauseCounter = 0;
-      } else {
-        pauseCounter += 1;
-        // На коротких паузах между фразами периодически проскакивает хитрая ухмылка
-        if (pauseCounter >= 2 && frames.smirk && Math.floor(now / 700) % 2 === 0) {
-          next = 'smirk';
-        } else {
-          next = 'closed';
-        }
-      }
-
-      if (next !== currentFrame) {
-        currentFrame = next;
-        lastFrameSwitch = now;
-      }
-      return currentFrame;
-    }
 
     let lastTs = performance.now();
 
@@ -115,44 +100,83 @@
       const dt = Math.min(0.05, (now - lastTs) / 1000);
       lastTs = now;
 
+      const heroCfg = HEROES[activeHero] || HEROES.antiosov;
+      const imgs = assets[heroCfg.id];
       const playing = isPlayingGetter();
       const raw = playing ? levelGetter() : 0;
-      smoothedLevel = smoothedLevel * 0.55 + raw * 0.45;
+      smoothedLevel = smoothedLevel * 0.45 + raw * 0.55;
 
-      const frameKey = chooseFrame(now, playing, smoothedLevel);
-      const img = frames[frameKey] || frames.closed;
+      // Квантуем громкость в 4 резких положения «Терренса и Филлипа» (~14 fps смены)
+      if (!playing) {
+        targetState = 0;
+      } else if (now - lastSwitch >= 68) {
+        let nextState = 0;
+        if (smoothedLevel > 0.46) nextState = 3;
+        else if (smoothedLevel > 0.24) nextState = 2;
+        else if (smoothedLevel > 0.08) nextState = 1;
+        else nextState = 0;
+
+        if (nextState !== targetState) {
+          if (nextState >= 2 && targetState < 2) {
+            tiltSign = (Math.floor(now / 180) % 2 === 0) ? 1 : -1;
+          }
+          targetState = nextState;
+          lastSwitch = now;
+        }
+      }
+
+      const stateFrac = [0, 0.34, 0.68, 1.0][targetState];
+      const targetLift = stateFrac * heroCfg.maxLift;
+      const targetTilt = (stateFrac * heroCfg.maxTiltDeg * tiltSign * Math.PI) / 180;
+
+      // Резкая мультяшная пружинка (как в South Park — почти мгновенно, без киселя)
+      const k = 1 - Math.exp(-32 * dt);
+      animLift += (targetLift - animLift) * k;
+      animTilt += (targetTilt - animTilt) * k;
 
       ctx.clearRect(0, 0, STAGE_SIZE, STAGE_SIZE);
-      if (img) {
-        // Микро-динамика кадра во время громкой речи (чуть-чуть живой масштаб)
-        const pulse = playing ? 1 + smoothedLevel * 0.008 : 1;
-        const w = STAGE_SIZE * pulse;
-        const h = STAGE_SIZE * pulse;
-        const dx = (STAGE_SIZE - w) * 0.5;
-        const dy = (STAGE_SIZE - h) * 0.5;
-        ctx.drawImage(img, dx, dy, w, h);
+
+      if (animLift < 1.0 || !imgs.bottom || !imgs.top) {
+        if (imgs.base) {
+          ctx.drawImage(imgs.base, 0, 0, STAGE_SIZE, STAGE_SIZE);
+        } else {
+          ctx.fillStyle = heroCfg.id === 'cat' ? '#d9c553' : '#4e635d';
+          ctx.fillRect(0, 0, STAGE_SIZE, STAGE_SIZE);
+        }
       } else {
-        ctx.fillStyle = '#4e635d';
-        ctx.fillRect(0, 0, STAGE_SIZE, STAGE_SIZE);
+        // 1. Чистый фон + нижняя половина (через зазор видно реальный фон, как у Терренса и Филлипа!)
+        ctx.drawImage(imgs.bottom, 0, 0, STAGE_SIZE, STAGE_SIZE);
+
+        // 2. Откинутая верхняя половина головы целиком
+        const px = heroCfg.pivot[0] * STAGE_SIZE;
+        const py = heroCfg.pivot[1] * STAGE_SIZE;
+        ctx.save();
+        ctx.translate(px, py - animLift);
+        ctx.rotate(animTilt);
+        ctx.translate(-px, -py);
+        ctx.drawImage(imgs.top, 0, 0, STAGE_SIZE, STAGE_SIZE);
+        ctx.restore();
       }
 
-      // Лёгкий снежок
-      ctx.save();
-      for (const f of flakes) {
-        f.y += f.vy * dt;
-        f.x += (f.vx + Math.sin(now * 0.001 + f.phase) * 8) * dt;
-        if (f.y > STAGE_SIZE + 6) {
-          f.y = -6;
-          f.x = (f.x + 193) % STAGE_SIZE;
+      // Лёгкий снег только на зимнем портрете Антиосова
+      if (heroCfg.snow) {
+        ctx.save();
+        for (const f of flakes) {
+          f.y += f.vy * dt;
+          f.x += (f.vx + Math.sin(now * 0.001 + f.phase) * 8) * dt;
+          if (f.y > STAGE_SIZE + 6) {
+            f.y = -6;
+            f.x = (f.x + 193) % STAGE_SIZE;
+          }
+          if (f.x < -6) f.x = STAGE_SIZE + 6;
+          if (f.x > STAGE_SIZE + 6) f.x = -6;
+          ctx.fillStyle = `rgba(255,255,255,${f.alpha})`;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fill();
         }
-        if (f.x < -6) f.x = STAGE_SIZE + 6;
-        if (f.x > STAGE_SIZE + 6) f.x = -6;
-        ctx.fillStyle = `rgba(255,255,255,${f.alpha})`;
-        ctx.beginPath();
-        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.restore();
       }
-      ctx.restore();
 
       requestAnimationFrame(render);
     }
@@ -160,15 +184,19 @@
     requestAnimationFrame(render);
 
     return {
+      setHero(id) {
+        if (HEROES[id]) {
+          activeHero = id;
+          targetState = 0;
+          animLift = 0;
+          animTilt = 0;
+        }
+      },
       setLevelGetter(fn) {
         levelGetter = typeof fn === 'function' ? fn : () => 0;
       },
       setPlayingGetter(fn) {
         isPlayingGetter = typeof fn === 'function' ? fn : () => false;
-      },
-      triggerSmirk(ms = 2400) {
-        smirkUntil = performance.now() + ms;
-        currentFrame = 'smirk';
       }
     };
   }
@@ -201,6 +229,7 @@
 
   window.initNgPage = function initNgPage(options) {
     const mode = options && options.mode === 'predict' ? 'predict' : 'greet';
+    const defaultHero = (options && options.defaultHero) || (mode === 'predict' ? 'cat' : 'antiosov');
     const apiBase = String(window.NG_API_BASE || '').replace(/\/+$/, '');
     const filePrefix = mode === 'predict' ? 'predskazalka-2027' : 'pozdravlyalka-2027';
 
@@ -225,6 +254,7 @@
     const promoBox = document.getElementById('ng-promo');
 
     const form = document.getElementById('ng-form');
+    const heroesBox = document.getElementById('ng-heroes');
     const nameInput = document.getElementById('ng-name');
     const textInput = document.getElementById('ng-text');
     const counterEl = document.getElementById('ng-counter');
@@ -232,7 +262,8 @@
     const submitBtn = document.getElementById('ng-submit');
     const toastEl = document.getElementById('ng-toast');
 
-    const stage = buildStageEngine(canvas);
+    let selectedHero = defaultHero;
+    const stage = buildStageEngine(canvas, selectedHero);
 
     let audioCtx = null;
     let analyser = null;
@@ -277,7 +308,7 @@
         audioCtx = new AC();
         analyser = audioCtx.createAnalyser();
         analyser.fftSize = 1024;
-        analyser.smoothingTimeConstant = 0.2;
+        analyser.smoothingTimeConstant = 0.15;
         timeData = new Uint8Array(analyser.fftSize);
       }
       if (audioCtx.state === 'suspended') {
@@ -296,8 +327,36 @@
         sumSq += v * v;
       }
       const rms = Math.sqrt(sumSq / timeData.length);
-      return Math.min(1, Math.max(0, (rms - 0.012) * 5.2));
+      return Math.min(1, Math.max(0, (rms - 0.012) * 5.6));
     });
+
+    function selectHero(id) {
+      if (!HEROES[id]) return;
+      selectedHero = id;
+      stage.setHero(id);
+      if (heroesBox) {
+        heroesBox.querySelectorAll('.ng-hero-btn').forEach((btn) => {
+          btn.classList.toggle('on', btn.dataset.hero === id);
+        });
+      }
+    }
+
+    if (heroesBox) {
+      const order = mode === 'predict' ? ['cat', 'antiosov'] : ['antiosov', 'cat'];
+      heroesBox.innerHTML = order.map((id) => {
+        const h = HEROES[id];
+        return `<button type="button" class="ng-hero-btn${id === selectedHero ? ' on' : ''}" data-hero="${h.id}">
+          <img src="${h.base}" alt="${h.name}" />
+          <span class="ng-hero-info">
+            <span class="ng-hero-name">${h.name}</span>
+            <span class="ng-hero-role">${h.role}</span>
+          </span>
+        </button>`;
+      }).join('');
+      heroesBox.querySelectorAll('.ng-hero-btn').forEach((btn) => {
+        btn.addEventListener('click', () => selectHero(btn.dataset.hero));
+      });
+    }
 
     function updatePlayUI() {
       const canToggle = Boolean(currentAudioBuffer) && !isRecording;
@@ -355,9 +414,7 @@
       if (audioCtx.state === 'suspended') {
         try { await audioCtx.resume(); } catch (_) {}
       }
-      if (audioCtx.state === 'suspended') {
-        return false;
-      }
+      if (audioCtx.state === 'suspended') return false;
 
       const offset = fromStart ? 0 : pausedAt;
       stopAudio(false);
@@ -366,9 +423,7 @@
       src.buffer = currentAudioBuffer;
       src.connect(analyser);
       analyser.connect(audioCtx.destination);
-      if (extraDest) {
-        src.connect(extraDest);
-      }
+      if (extraDest) src.connect(extraDest);
 
       currentSource = src;
       isPlaying = true;
@@ -380,7 +435,6 @@
           currentSource = null;
           isPlaying = false;
           pausedAt = 0;
-          stage.triggerSmirk(2600);
           if (promoBox) promoBox.classList.add('is-highlight');
           updatePlayUI();
         }
@@ -399,16 +453,19 @@
     function cardShareText() {
       if (mode === 'predict') {
         return currentCard && currentCard.name
-          ? `Предсказание на 2027 для ${currentCard.name} от Антиосова и его сосиски`
-          : 'Предсказание на 2027 от Антиосова и его сосиски';
+          ? `Предсказание на 2027 для ${currentCard.name}`
+          : 'Предсказание на 2027 год';
       }
       return currentCard && currentCard.name
-        ? `Поздравление с 2027 для ${currentCard.name} от Антиосова`
-        : 'Новогоднее поздравление 2027 от Антиосова';
+        ? `Поздравление с 2027 для ${currentCard.name}`
+        : 'Новогоднее поздравление 2027';
     }
 
     function renderCard(card, isViewer) {
       currentCard = card;
+      if (card.hero && HEROES[card.hero]) {
+        selectHero(card.hero);
+      }
       if (resultBox) resultBox.hidden = false;
       if (form) form.hidden = true;
 
@@ -545,7 +602,7 @@
       stopAudio(true);
       if (promoBox) promoBox.classList.remove('is-highlight');
       if (submitBtn) submitBtn.disabled = true;
-      setLoading(true, mode === 'predict' ? 'Гадаю на сосиске…' : 'Озвучиваю поздравление…');
+      setLoading(true, selectedHero === 'cat' ? 'Кот набирает воздух…' : 'Озвучиваю…');
 
       await ensureAudioCtx();
 
@@ -629,7 +686,6 @@
       updateCounter();
     }
 
-    // Клик по видео/сцене = пауза или продолжение
     if (stageBox) {
       stageBox.addEventListener('click', (e) => {
         if (isRecording || !currentAudioBuffer) return;
@@ -676,9 +732,9 @@
             if (textInput) textInput.focus();
             return;
           }
-          createCard({ mode: 'greet', name, text });
+          createCard({ mode: 'greet', hero: selectedHero, name, text });
         } else {
-          createCard({ mode: 'predict', name });
+          createCard({ mode: 'predict', hero: selectedHero, name });
         }
       });
     }
