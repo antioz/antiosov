@@ -14,6 +14,8 @@
       pivot: [0.522, 0.558],
       maxLift: 38,
       maxTiltDeg: 6.5,
+      bubbleAnchor: [0.50, 0.14],
+      bubbleTailTo: [0.52, 0.36],
       snow: false
     },
     antiosov: {
@@ -26,6 +28,8 @@
       pivot: [0.562, 0.578],
       maxLift: 36,
       maxTiltDeg: 5.5,
+      bubbleAnchor: [0.34, 0.12],
+      bubbleTailTo: [0.46, 0.34],
       snow: true
     }
   };
@@ -75,6 +79,154 @@
     let activeHero = HEROES[initialHero] ? initialHero : 'antiosov';
     let levelGetter = () => 0;
     let isPlayingGetter = () => false;
+    let progressGetter = () => -1; // 0..1 во время речи, -1 когда не играет
+    let phrases = []; // [{ text, start, end }]
+
+    function splitIntoPhrases(rawText) {
+      const clean = String(rawText || '').replace(/\s+/g, ' ').trim();
+      if (!clean) return [];
+      // 1. Сначала режем по концам предложений (. ! ? …) и длинному тире
+      const rawParts = clean
+        .split(/(?<=[.!?…])\s+|\s+[—–]\s+/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+      // 2. Слишком длинные части (> 46 символов) аккуратно делим по запятой или пополам по словам
+      const out = [];
+      for (const part of rawParts) {
+        if (part.length <= 46) {
+          out.push(part);
+          continue;
+        }
+        const sub = part.split(/(?<=,)\s+/);
+        let buf = '';
+        for (const piece of sub) {
+          if (buf && (buf + ' ' + piece).length > 46) {
+            out.push(buf);
+            buf = piece;
+          } else {
+            buf = buf ? buf + ' ' + piece : piece;
+          }
+        }
+        if (buf) {
+          if (buf.length > 52) {
+            const words = buf.split(' ');
+            const mid = Math.ceil(words.length / 2);
+            out.push(words.slice(0, mid).join(' '));
+            out.push(words.slice(mid).join(' '));
+          } else {
+            out.push(buf);
+          }
+        }
+      }
+      // 3. Раскладываем тайминги пропорционально длине фраз (с маленьким весом на паузы после !?.)
+      const weights = out.map((t) => Math.max(8, t.length + (/[.!?…]$/.test(t) ? 7 : 2)));
+      const total = weights.reduce((a, b) => a + b, 0) || 1;
+      let acc = 0;
+      return out.map((text, idx) => {
+        const start = acc / total;
+        acc += weights[idx];
+        const end = acc / total;
+        return { text, start, end };
+      });
+    }
+
+    function wrapLines(ctx, text, maxW) {
+      const words = text.split(' ');
+      const lines = [];
+      let line = '';
+      for (const w of words) {
+        const test = line ? `${line} ${w}` : w;
+        if (ctx.measureText(test).width > maxW && line) {
+          lines.push(line);
+          line = w;
+        } else {
+          line = test;
+        }
+      }
+      if (line) lines.push(line);
+      return lines;
+    }
+
+    function drawSpeechBubble(ctx, text, heroCfg, ageMs) {
+      if (!text) return;
+      const pop = Math.min(1, Math.max(0.75, 0.78 + (ageMs / 130) * 0.22));
+
+      ctx.save();
+      ctx.font = '600 22px Inter, system-ui, -apple-system, sans-serif';
+      const maxTextW = 360;
+      const lines = wrapLines(ctx, text, maxTextW);
+      const lineH = 29;
+      let textW = 0;
+      for (const l of lines) textW = Math.max(textW, ctx.measureText(l).width);
+
+      const padX = 22;
+      const padY = 15;
+      const bw = Math.min(STAGE_SIZE - 48, Math.max(150, textW + padX * 2));
+      const bh = lines.length * lineH + padY * 2;
+      const r = 18;
+
+      const anchorX = heroCfg.bubbleAnchor[0] * STAGE_SIZE;
+      const anchorY = heroCfg.bubbleAnchor[1] * STAGE_SIZE;
+      const bx = Math.max(24, Math.min(STAGE_SIZE - bw - 24, anchorX - bw * 0.5));
+      const by = Math.max(20, anchorY);
+
+      const cx = bx + bw * 0.5;
+      const cy = by + bh * 0.5;
+      ctx.translate(cx, cy);
+      ctx.scale(pop, pop);
+      ctx.translate(-cx, -cy);
+
+      const tailX = heroCfg.bubbleTailTo[0] * STAGE_SIZE;
+      const tailY = Math.max(by + bh + 16, heroCfg.bubbleTailTo[1] * STAGE_SIZE);
+      const baseLeft = Math.max(bx + r + 10, Math.min(bx + bw - r - 34, tailX - 18));
+      const baseRight = baseLeft + 24;
+
+      function traceBubblePath(ox, oy) {
+        const x = bx + ox;
+        const y = by + oy;
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + bw - r, y);
+        ctx.quadraticCurveTo(x + bw, y, x + bw, y + r);
+        ctx.lineTo(x + bw, y + bh - r);
+        ctx.quadraticCurveTo(x + bw, y + bh, x + bw - r, y + bh);
+        ctx.lineTo(baseRight + ox, y + bh);
+        ctx.lineTo(tailX + ox, tailY + oy);
+        ctx.lineTo(baseLeft + ox, y + bh);
+        ctx.lineTo(x + r, y + bh);
+        ctx.quadraticCurveTo(x, y + bh, x, y + bh - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+
+      // Жёсткая комиксная тень
+      traceBubblePath(5, 6);
+      ctx.fillStyle = 'rgba(10, 10, 10, 0.28)';
+      ctx.fill();
+
+      // Белый бабл с чётким чёрным контуром
+      traceBubblePath(0, 0);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.97)';
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#0a0a0a';
+      ctx.lineJoin = 'round';
+      ctx.stroke();
+
+      // Текст внутри бабла
+      ctx.fillStyle = '#0a0a0a';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const startY = by + padY + lineH * 0.5;
+      for (let i = 0; i < lines.length; i++) {
+        ctx.fillText(lines[i], bx + bw * 0.5, startY + i * lineH);
+      }
+      ctx.restore();
+    }
+
+    let lastPhraseIdx = -1;
+    let phraseShownAt = 0;
 
     // 4-ступенчатая канадская анимация в стиле Терренса и Филлипа (South Park)
     let targetState = 0; // 0 = закрыт, 1 = чуть приоткрыт, 2 = средний, 3 = широко открыт
@@ -178,6 +330,20 @@
         ctx.restore();
       }
 
+      // Комиксный бабл по фразам во время речи (и на паузе)
+      const prog = progressGetter();
+      if (prog >= 0 && phrases.length > 0) {
+        let idx = phrases.findIndex((p) => prog >= p.start && prog <= p.end);
+        if (idx === -1) idx = prog >= 1 ? phrases.length - 1 : 0;
+        if (idx !== lastPhraseIdx) {
+          lastPhraseIdx = idx;
+          phraseShownAt = now;
+        }
+        drawSpeechBubble(ctx, phrases[idx].text, heroCfg, now - phraseShownAt);
+      } else {
+        lastPhraseIdx = -1;
+      }
+
       requestAnimationFrame(render);
     }
 
@@ -191,6 +357,13 @@
           animLift = 0;
           animTilt = 0;
         }
+      },
+      setText(text) {
+        phrases = splitIntoPhrases(text);
+        lastPhraseIdx = -1;
+      },
+      setProgressGetter(fn) {
+        progressGetter = typeof fn === 'function' ? fn : () => -1;
       },
       setLevelGetter(fn) {
         levelGetter = typeof fn === 'function' ? fn : () => 0;
@@ -318,6 +491,17 @@
     }
 
     stage.setPlayingGetter(() => isPlaying);
+    stage.setProgressGetter(() => {
+      if (!currentAudioBuffer || !currentAudioBuffer.duration) return -1;
+      if (isPlaying && audioCtx) {
+        const elapsed = Math.max(0, audioCtx.currentTime - startedAt);
+        return Math.min(1, elapsed / currentAudioBuffer.duration);
+      }
+      if (pausedAt > 0.05) {
+        return Math.min(1, pausedAt / currentAudioBuffer.duration);
+      }
+      return -1;
+    });
     stage.setLevelGetter(() => {
       if (!isPlaying || !analyser || !timeData) return 0;
       analyser.getByteTimeDomainData(timeData);
@@ -462,6 +646,7 @@
 
     function renderCard(card, isViewer) {
       currentCard = card;
+      stage.setText(card.text || '');
       if (card.hero && HEROES[card.hero]) {
         selectHero(card.hero);
       }
@@ -708,6 +893,7 @@
     if (againBtn) {
       againBtn.addEventListener('click', () => {
         stopAudio(true);
+        stage.setText('');
         currentCard = null;
         currentAudioBuffer = null;
         currentRawAudio = null;
