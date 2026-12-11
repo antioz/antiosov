@@ -79,6 +79,7 @@
     });
 
     let activeHero = HEROES[initialHero] ? initialHero : 'antiosov';
+    let blankStage = false;
     let levelGetter = () => 0;
     let isPlayingGetter = () => false;
     let progressGetter = () => -1; // 0..1 во время речи, -1 когда не играет
@@ -290,6 +291,13 @@
 
       ctx.clearRect(0, 0, STAGE_SIZE, STAGE_SIZE);
 
+      if (blankStage) {
+        ctx.fillStyle = '#222222';
+        ctx.fillRect(0, 0, STAGE_SIZE, STAGE_SIZE);
+        requestAnimationFrame(render);
+        return;
+      }
+
       function drawCatCartoonMouth(dropPx) {
         const S = STAGE_SIZE;
         const leftX = 0.520 * S;
@@ -462,6 +470,9 @@
     requestAnimationFrame(render);
 
     return {
+      setBlank(on) {
+        blankStage = Boolean(on);
+      },
       setHero(id) {
         if (HEROES[id]) {
           activeHero = id;
@@ -555,8 +566,18 @@
     const submitBtn = document.getElementById('ng-submit');
     const toastEl = document.getElementById('ng-toast');
 
-    let selectedHero = defaultHero;
+    const initParams = new URLSearchParams(window.location.search);
+    const initId = initParams.get('id');
+    const initHeroParam = initParams.get('h');
+    let selectedHero = (initHeroParam && HEROES[initHeroParam]) ? initHeroParam : defaultHero;
     const stage = buildStageEngine(canvas, selectedHero);
+    if (initId && !HEROES[initHeroParam]) {
+      stage.setBlank(true);
+    }
+    if (initId) {
+      if (titleEl) titleEl.textContent = 'Вам открытка';
+      if (subEl) subEl.hidden = true;
+    }
 
     let audioCtx = null;
     let analyser = null;
@@ -778,6 +799,7 @@
 
     function renderCard(card, isViewer) {
       currentCard = card;
+      stage.setBlank(false);
       stage.setText(card.text || '');
       if (card.hero && HEROES[card.hero]) {
         selectHero(card.hero);
@@ -954,6 +976,7 @@
         const started = await playAudio(null, null, true);
         if (!started) updatePlayUI();
       } catch (err) {
+        stage.setBlank(false);
         setLoading(false);
         showError(err && err.message ? err.message : 'Не удалось создать. Попробуйте ещё раз.');
       } finally {
@@ -978,6 +1001,7 @@
         setLoading(false);
         updatePlayUI();
       } catch (err) {
+        stage.setBlank(false);
         setLoading(false);
         showError(err && err.message ? err.message : 'Не удалось загрузить открытку');
         if (form) form.hidden = false;
@@ -1075,10 +1099,8 @@
       });
     }
 
-    const params = new URLSearchParams(window.location.search);
-    const id = params.get('id');
-    if (id) {
-      loadExistingCard(id);
+    if (initId) {
+      loadExistingCard(initId);
     } else {
       updatePlayUI();
     }
