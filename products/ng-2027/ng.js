@@ -11,9 +11,10 @@
       base: '/products/ng-2027/cat-ny.jpg',
       bottom: '/products/ng-2027/cat-bottom.jpg',
       top: '/products/ng-2027/cat-top.png',
+      animStyle: 'catMouth',
       pivot: [0.522, 0.558],
-      maxLift: 38,
-      maxTiltDeg: 6.5,
+      maxLift: 28,
+      maxTiltDeg: 0,
       bubbleAnchor: [0.50, 0.14],
       bubbleTailTo: [0.52, 0.36],
       snow: false
@@ -25,6 +26,7 @@
       base: '/products/ng-2027/hero-ny.jpg',
       bottom: '/products/ng-2027/hero-bottom.jpg',
       top: '/products/ng-2027/hero-top.png',
+      animStyle: 'terrance',
       pivot: [0.562, 0.578],
       maxLift: 36,
       maxTiltDeg: 5.5,
@@ -288,11 +290,121 @@
 
       ctx.clearRect(0, 0, STAGE_SIZE, STAGE_SIZE);
 
-      if (animLift < 1.0 || !imgs.bottom || !imgs.top) {
+      function drawCatCartoonMouth(dropPx) {
+        const S = STAGE_SIZE;
+        const leftX = 0.520 * S;
+        const rightX = 0.576 * S;
+        const topY = 0.544 * S;
+        const botY = 0.558 * S + dropPx;
+
+        ctx.save();
+        // 1. Закрываем исходную область нижних зубов и дуги точным серым цветом шерсти
+        ctx.fillStyle = '#6b7477';
+        ctx.fillRect(0.505 * S, 0.540 * S, 0.090 * S, 0.044 * S);
+
+        // 2. Перерисовываем короткую палочку от носика к верхней губе
+        ctx.strokeStyle = '#0e0e0e';
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(0.545 * S, 0.533 * S);
+        ctx.lineTo(0.545 * S, topY + 2);
+        ctx.stroke();
+
+        // 3. Мультяшная открытая пасть в толстом чёрном контуре
+        const mw = rightX - leftX;
+        const mh = (botY + 3) - topY;
+        const r = Math.min(11, mh * 0.45);
+        ctx.beginPath();
+        ctx.moveTo(leftX + r, topY);
+        ctx.lineTo(rightX - r, topY);
+        ctx.quadraticCurveTo(rightX, topY, rightX, topY + r);
+        ctx.lineTo(rightX, topY + mh - r);
+        ctx.quadraticCurveTo(rightX, topY + mh, rightX - r, topY + mh);
+        ctx.lineTo(leftX + r, topY + mh);
+        ctx.quadraticCurveTo(leftX, topY + mh, leftX, topY + mh - r);
+        ctx.lineTo(leftX, topY + r);
+        ctx.quadraticCurveTo(leftX, topY, leftX + r, topY);
+        ctx.closePath();
+        ctx.fillStyle = '#301216';
+        ctx.fill();
+
+        // 4. Розовый мультяшный язычок при открывании
+        if (dropPx >= 8) {
+          ctx.save();
+          ctx.clip();
+          ctx.beginPath();
+          ctx.ellipse((leftX + rightX) * 0.5, botY + 3, mw * 0.34, Math.min(13, dropPx * 0.58), 0, Math.PI, Math.PI * 2);
+          ctx.fillStyle = '#d66c72';
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#0e0e0e';
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Обводка пасти поверх язычка
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = '#0e0e0e';
+        ctx.stroke();
+
+        // 5. Нижние белые клыки + 3 мелких зубика, опускающиеся вместе с челюстью
+        const ty = botY + 1;
+        ctx.fillStyle = '#f8f8f5';
+        ctx.strokeStyle = '#0e0e0e';
+        ctx.lineWidth = 2;
+        ctx.lineJoin = 'round';
+
+        // Левый клык
+        ctx.beginPath();
+        ctx.moveTo(leftX + 4, ty);
+        ctx.lineTo(leftX + 8.5, ty - 10.5);
+        ctx.lineTo(leftX + 14, ty);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Правый клык
+        ctx.beginPath();
+        ctx.moveTo(rightX - 14, ty);
+        ctx.lineTo(rightX - 8.5, ty - 10.5);
+        ctx.lineTo(rightX - 4, ty);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // 3 мелких нижних зуба
+        for (const tx of [leftX + 16, leftX + 22, leftX + 28]) {
+          ctx.fillRect(tx, ty - 5, 4.2, 5);
+          ctx.strokeRect(tx, ty - 5, 4.2, 5);
+        }
+
+        // 6. Фирменная хмурая чёрная дуга нижней губы под зубами
+        ctx.beginPath();
+        ctx.strokeStyle = '#0e0e0e';
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'round';
+        ctx.moveTo(0.509 * S, botY + 13);
+        ctx.quadraticCurveTo(0.548 * S, botY - 4, 0.589 * S, botY + 11);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      if (heroCfg.animStyle === 'catMouth') {
+        if (imgs.base) {
+          ctx.drawImage(imgs.base, 0, 0, STAGE_SIZE, STAGE_SIZE);
+          if (animLift >= 1.2) {
+            drawCatCartoonMouth(animLift);
+          }
+        } else {
+          ctx.fillStyle = '#d9c553';
+          ctx.fillRect(0, 0, STAGE_SIZE, STAGE_SIZE);
+        }
+      } else if (animLift < 1.0 || !imgs.bottom || !imgs.top) {
         if (imgs.base) {
           ctx.drawImage(imgs.base, 0, 0, STAGE_SIZE, STAGE_SIZE);
         } else {
-          ctx.fillStyle = heroCfg.id === 'cat' ? '#d9c553' : '#4e635d';
+          ctx.fillStyle = '#4e635d';
           ctx.fillRect(0, 0, STAGE_SIZE, STAGE_SIZE);
         }
       } else {
