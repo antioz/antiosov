@@ -2,7 +2,12 @@
   'use strict';
 
   const STAGE_SIZE = 720;
-  const HERO_SRC = '/products/ng-2027/hero-ny.jpg';
+  const FRAME_SRCS = {
+    closed: '/products/ng-2027/hero-ny.jpg',
+    talk1: '/products/ng-2027/hero-ny-talk1.jpg',
+    talk2: '/products/ng-2027/hero-ny-talk2.jpg',
+    smirk: '/products/ng-2027/hero-ny-smirk.jpg'
+  };
 
   const GREET_PRESETS = [
     {
@@ -19,103 +24,14 @@
     }
   ];
 
-  // Нормализованные координаты (0..1) для hero-ny.jpg (1024x1024 -> 720x720)
-  // Нижняя челюсть сразу под усами (U-образный контур)
-  const JAW_POLY = [
-    [0.456, 0.585],
-    [0.495, 0.574],
-    [0.548, 0.574],
-    [0.602, 0.580],
-    [0.642, 0.590],
-    [0.634, 0.624],
-    [0.598, 0.652],
-    [0.546, 0.662],
-    [0.494, 0.651],
-    [0.462, 0.620]
-  ];
-  const JAW_PIVOT = [0.548, 0.578];
-
-  // Вилка с сосиской в левом нижнем углу (плотный контур без захвата руки и футболки)
-  const FORK_POLY = [
-    [0.106, 0.728],
-    [0.110, 0.695],
-    [0.200, 0.672],
-    [0.285, 0.663],
-    [0.299, 0.688],
-    [0.287, 0.719],
-    [0.239, 0.735],
-    [0.247, 0.785],
-    [0.238, 0.835],
-    [0.244, 0.884],
-    [0.222, 0.884],
-    [0.214, 0.835],
-    [0.185, 0.785],
-    [0.185, 0.739],
-    [0.124, 0.751]
-  ];
-  const FORK_PIVOT = [0.232, 0.882];
-
-  function tracePoly(ctx, pts, scale) {
-    ctx.beginPath();
-    for (let i = 0; i < pts.length; i++) {
-      const x = pts[i][0] * scale;
-      const y = pts[i][1] * scale;
-      if (i === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    }
-    ctx.closePath();
-  }
-
-  function traceSmoothClosed(ctx, pts, scale) {
-    const n = pts.length;
-    ctx.beginPath();
-    for (let i = 0; i < n; i++) {
-      const p0 = pts[i];
-      const p1 = pts[(i + 1) % n];
-      const mx = ((p0[0] + p1[0]) * 0.5) * scale;
-      const my = ((p0[1] + p1[1]) * 0.5) * scale;
-      if (i === 0) {
-        const prev = pts[n - 1];
-        ctx.moveTo(((prev[0] + p0[0]) * 0.5) * scale, ((prev[1] + p0[1]) * 0.5) * scale);
-      }
-      ctx.quadraticCurveTo(p0[0] * scale, p0[1] * scale, mx, my);
-    }
-    ctx.closePath();
-  }
-
-  function createSnowflakes(count) {
-    const arr = [];
-    for (let i = 0; i < count; i++) {
-      arr.push({
-        x: Math.random() * STAGE_SIZE,
-        y: Math.random() * STAGE_SIZE,
-        r: 1.1 + Math.random() * 2.2,
-        vy: 14 + Math.random() * 24,
-        amp: 6 + Math.random() * 14,
-        freq: 0.4 + Math.random() * 0.8,
-        phase: Math.random() * Math.PI * 2,
-        alpha: 0.22 + Math.random() * 0.42
-      });
-    }
-    return arr;
-  }
-
-  function pickVideoMime() {
-    if (typeof MediaRecorder === 'undefined') return null;
-    const candidates = [
-      'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
-      'video/mp4;codecs=avc1,mp4a',
-      'video/mp4',
-      'video/webm;codecs=vp9,opus',
-      'video/webm;codecs=vp8,opus',
-      'video/webm'
-    ];
-    for (const mime of candidates) {
-      try {
-        if (MediaRecorder.isTypeSupported(mime)) return mime;
-      } catch (_) {}
-    }
-    return '';
+  function loadImage(src) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => resolve(img);
+      img.onerror = () => resolve(null);
+      img.src = src;
+    });
   }
 
   function buildStageEngine(canvas) {
@@ -123,185 +39,164 @@
     canvas.width = STAGE_SIZE;
     canvas.height = STAGE_SIZE;
 
-    const snow = createSnowflakes(34);
-    let ready = false;
-    let bgCleanCanvas = null;
-    let jawCanvas = null;
-    let forkCanvas = null;
-
+    const frames = { closed: null, talk1: null, talk2: null, smirk: null };
     let levelGetter = () => 0;
-    let smoothLevel = 0;
-    let lastTs = performance.now();
+    let isPlayingGetter = () => false;
 
-    function prepareLayers(img) {
-      // 1. Базовый слой с мягкой заплаткой фона за вилкой и сосиской
-      bgCleanCanvas = document.createElement('canvas');
-      bgCleanCanvas.width = STAGE_SIZE;
-      bgCleanCanvas.height = STAGE_SIZE;
-      const bctx = bgCleanCanvas.getContext('2d');
-      bctx.drawImage(img, 0, 0, STAGE_SIZE, STAGE_SIZE);
+    let currentFrame = 'closed';
+    let lastFrameSwitch = 0;
+    let smirkUntil = 0;
+    let pauseCounter = 0;
+    let smoothedLevel = 0;
 
-      // Заполняем область под сосиской/вилкой чистым бирюзовым фоном, взятым чуть выше (y: 0.50..0.63)
-      bctx.save();
-      tracePoly(bctx, FORK_POLY, STAGE_SIZE);
-      bctx.clip();
-      bctx.drawImage(
-        img,
-        img.naturalWidth * 0.08,
-        img.naturalHeight * 0.50,
-        img.naturalWidth * 0.24,
-        img.naturalHeight * 0.13,
-        STAGE_SIZE * 0.08,
-        STAGE_SIZE * 0.65,
-        STAGE_SIZE * 0.24,
-        STAGE_SIZE * 0.245
-      );
-      bctx.restore();
+    // Лёгкий падающий снежок поверх портрета
+    const flakes = Array.from({ length: 28 }, (_, i) => ({
+      x: ((i * 73) % STAGE_SIZE),
+      y: ((i * 137) % STAGE_SIZE),
+      r: 1.2 + (i % 4) * 0.65,
+      vy: 14 + (i % 5) * 6,
+      vx: -4 + (i % 3) * 4,
+      phase: i * 0.9,
+      alpha: 0.2 + (i % 4) * 0.1
+    }));
 
-      // 2. Вырезка нижней челюсти
-      jawCanvas = document.createElement('canvas');
-      jawCanvas.width = STAGE_SIZE;
-      jawCanvas.height = STAGE_SIZE;
-      const jctx = jawCanvas.getContext('2d');
-      jctx.save();
-      traceSmoothClosed(jctx, JAW_POLY, STAGE_SIZE);
-      jctx.clip();
-      jctx.drawImage(img, 0, 0, STAGE_SIZE, STAGE_SIZE);
-      jctx.restore();
+    // Грузим все 4 кадра параллельно
+    Object.entries(FRAME_SRCS).forEach(([key, src]) => {
+      loadImage(src).then((img) => {
+        if (img) frames[key] = img;
+      });
+    });
 
-      // 3. Вырезка вилки с сосиской
-      forkCanvas = document.createElement('canvas');
-      forkCanvas.width = STAGE_SIZE;
-      forkCanvas.height = STAGE_SIZE;
-      const fctx = forkCanvas.getContext('2d');
-      fctx.save();
-      tracePoly(fctx, FORK_POLY, STAGE_SIZE);
-      fctx.clip();
-      fctx.drawImage(img, 0, 0, STAGE_SIZE, STAGE_SIZE);
-      fctx.restore();
-
-      ready = true;
-    }
-
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = () => prepareLayers(img);
-    img.src = HERO_SRC;
-
-    function drawFrame(now) {
-      const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
-      lastTs = now;
-      const t = now / 1000;
-
-      const raw = levelGetter();
-      // Быстрая атака для чёткой артикуляции слогов, плавное закрытие
-      const rate = raw > smoothLevel ? 0.48 : 0.22;
-      smoothLevel += (raw - smoothLevel) * rate;
-      if (smoothLevel < 0.004) smoothLevel = 0;
-
-      if (!ready) {
-        ctx.fillStyle = '#4e635d';
-        ctx.fillRect(0, 0, STAGE_SIZE, STAGE_SIZE);
-      } else {
-        // 1. Фон + голова без движущейся вилки
-        ctx.drawImage(bgCleanCanvas, 0, 0);
-
-        // 2. Анимация вилки с сосиской (живое дыхание в покое + весёлое покачивание при речи)
-        const forkAngle =
-          (Math.sin(t * 6.5) * 3.6 * smoothLevel + Math.sin(t * 1.4) * 0.65) *
-          (Math.PI / 180);
-        const forkBob = Math.sin(t * 8.8) * 4.5 * smoothLevel + Math.sin(t * 1.4) * 1.2;
-
-        ctx.save();
-        ctx.translate(FORK_PIVOT[0] * STAGE_SIZE, FORK_PIVOT[1] * STAGE_SIZE + forkBob);
-        ctx.rotate(forkAngle);
-        ctx.translate(-FORK_PIVOT[0] * STAGE_SIZE, -FORK_PIVOT[1] * STAGE_SIZE);
-        ctx.drawImage(forkCanvas, 0, 0);
-        ctx.restore();
-
-        // 3. Рот (тёмная полость #1a0909) + падающая челюсть в стиле South Park
-        const jawOpen = Math.min(28, smoothLevel * 32);
-        const jawAngle =
-          Math.sin(t * 17.5) * (smoothLevel * 1.5) * (Math.PI / 180);
-
-        if (jawOpen > 0.35) {
-          ctx.save();
-          // Контур полости рта от линии усов вниз за смещённую челюсть
-          const topPts = [
-            [0.465, 0.585],
-            [0.495, 0.574],
-            [0.548, 0.574],
-            [0.602, 0.580],
-            [0.633, 0.590]
-          ];
-          const botOffset = jawOpen / STAGE_SIZE;
-          const botPts = [
-            [0.625, 0.616 + botOffset],
-            [0.590, 0.636 + botOffset],
-            [0.546, 0.642 + botOffset],
-            [0.500, 0.635 + botOffset],
-            [0.470, 0.614 + botOffset]
-          ];
-          tracePoly(ctx, topPts.concat(botPts), STAGE_SIZE);
-          ctx.fillStyle = '#1a0909';
-          ctx.fill();
-
-          // Лёгкая внутренняя тень сразу под усами
-          const grad = ctx.createLinearGradient(
-            0,
-            0.572 * STAGE_SIZE,
-            0,
-            0.572 * STAGE_SIZE + jawOpen + 16
-          );
-          grad.addColorStop(0, 'rgba(0, 0, 0, 0.55)');
-          grad.addColorStop(0.45, 'rgba(26, 9, 9, 0)');
-          ctx.fillStyle = grad;
-          ctx.fill();
-          ctx.restore();
-        }
-
-        // Сама нижняя челюсть
-        ctx.save();
-        ctx.translate(
-          JAW_PIVOT[0] * STAGE_SIZE,
-          JAW_PIVOT[1] * STAGE_SIZE + jawOpen
-        );
-        ctx.rotate(jawAngle);
-        ctx.translate(
-          -JAW_PIVOT[0] * STAGE_SIZE,
-          -JAW_PIVOT[1] * STAGE_SIZE
-        );
-        ctx.drawImage(jawCanvas, 0, 0);
-        ctx.restore();
+    function chooseFrame(now, playing, level) {
+      if (now < smirkUntil && !playing) {
+        return 'smirk';
       }
 
-      // 4. Мягкий падающий снег поверх портрета
-      ctx.save();
-      for (let i = 0; i < snow.length; i++) {
-        const s = snow[i];
-        s.y += s.vy * dt;
-        if (s.y > STAGE_SIZE + 8) {
-          s.y = -8;
-          s.x = Math.random() * STAGE_SIZE;
+      if (!playing) {
+        // В простое — спокойный взгляд, раз в ~6 секунд мимолётная ухмылка
+        const cycle = (now % 6500);
+        if (cycle > 5200 && frames.smirk) return 'smirk';
+        return 'closed';
+      }
+
+      // Ограничиваем частоту смены кадров (~10 fps), чтобы был живой стоп-моушн без мерцания
+      if (now - lastFrameSwitch < 92) {
+        return currentFrame;
+      }
+
+      let next = 'closed';
+      if (level > 0.36 && frames.talk2) {
+        next = 'talk2';
+        pauseCounter = 0;
+      } else if (level > 0.11 && frames.talk1) {
+        // Если уже был talk1 на громком пике — слегка варьируем с talk2/talk1
+        next = (currentFrame === 'talk1' && level > 0.28 && frames.talk2) ? 'talk2' : 'talk1';
+        pauseCounter = 0;
+      } else {
+        pauseCounter += 1;
+        // На коротких паузах между фразами периодически проскакивает хитрая ухмылка
+        if (pauseCounter >= 2 && frames.smirk && Math.floor(now / 700) % 2 === 0) {
+          next = 'smirk';
+        } else {
+          next = 'closed';
         }
-        const sx = s.x + Math.sin(t * s.freq + s.phase) * s.amp;
+      }
+
+      if (next !== currentFrame) {
+        currentFrame = next;
+        lastFrameSwitch = now;
+      }
+      return currentFrame;
+    }
+
+    let lastTs = performance.now();
+
+    function render(now) {
+      const dt = Math.min(0.05, (now - lastTs) / 1000);
+      lastTs = now;
+
+      const playing = isPlayingGetter();
+      const raw = playing ? levelGetter() : 0;
+      smoothedLevel = smoothedLevel * 0.55 + raw * 0.45;
+
+      const frameKey = chooseFrame(now, playing, smoothedLevel);
+      const img = frames[frameKey] || frames.closed;
+
+      ctx.clearRect(0, 0, STAGE_SIZE, STAGE_SIZE);
+      if (img) {
+        // Микро-динамика кадра во время громкой речи (чуть-чуть живой масштаб)
+        const pulse = playing ? 1 + smoothedLevel * 0.008 : 1;
+        const w = STAGE_SIZE * pulse;
+        const h = STAGE_SIZE * pulse;
+        const dx = (STAGE_SIZE - w) * 0.5;
+        const dy = (STAGE_SIZE - h) * 0.5;
+        ctx.drawImage(img, dx, dy, w, h);
+      } else {
+        ctx.fillStyle = '#4e635d';
+        ctx.fillRect(0, 0, STAGE_SIZE, STAGE_SIZE);
+      }
+
+      // Лёгкий снежок
+      ctx.save();
+      for (const f of flakes) {
+        f.y += f.vy * dt;
+        f.x += (f.vx + Math.sin(now * 0.001 + f.phase) * 8) * dt;
+        if (f.y > STAGE_SIZE + 6) {
+          f.y = -6;
+          f.x = (f.x + 193) % STAGE_SIZE;
+        }
+        if (f.x < -6) f.x = STAGE_SIZE + 6;
+        if (f.x > STAGE_SIZE + 6) f.x = -6;
+        ctx.fillStyle = `rgba(255,255,255,${f.alpha})`;
         ctx.beginPath();
-        ctx.arc(sx, s.y, s.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255, 255, 255, ${s.alpha})`;
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.restore();
 
-      requestAnimationFrame(drawFrame);
+      requestAnimationFrame(render);
     }
 
-    requestAnimationFrame(drawFrame);
+    requestAnimationFrame(render);
 
     return {
       setLevelGetter(fn) {
         levelGetter = typeof fn === 'function' ? fn : () => 0;
+      },
+      setPlayingGetter(fn) {
+        isPlayingGetter = typeof fn === 'function' ? fn : () => false;
+      },
+      triggerSmirk(ms = 2400) {
+        smirkUntil = performance.now() + ms;
+        currentFrame = 'smirk';
       }
     };
+  }
+
+  function pickRecorderMime() {
+    if (typeof MediaRecorder === 'undefined') return '';
+    const list = [
+      'video/mp4;codecs=avc1,mp4a',
+      'video/mp4',
+      'video/webm;codecs=vp9,opus',
+      'video/webm;codecs=vp8,opus',
+      'video/webm'
+    ];
+    for (const m of list) {
+      if (MediaRecorder.isTypeSupported(m)) return m;
+    }
+    return '';
+  }
+
+  function triggerDownload(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
   }
 
   window.initNgPage = function initNgPage(options) {
@@ -309,7 +204,7 @@
     const apiBase = String(window.NG_API_BASE || '').replace(/\/+$/, '');
     const filePrefix = mode === 'predict' ? 'predskazalka-2027' : 'pozdravlyalka-2027';
 
-    // Элементы DOM
+    const stageBox = document.getElementById('ng-stage');
     const canvas = document.getElementById('ng-canvas');
     const playOverlay = document.getElementById('ng-play-overlay');
     const playOverlayBtn = document.getElementById('ng-play-btn');
@@ -320,13 +215,14 @@
     const errorBox = document.getElementById('ng-error');
     const resultBox = document.getElementById('ng-result');
     const forEl = document.getElementById('ng-for');
-    const captionEl = document.getElementById('ng-caption');
 
-    const replayBtn = document.getElementById('ng-replay');
     const downloadBtn = document.getElementById('ng-download');
     const copyBtn = document.getElementById('ng-copy');
     const tgLink = document.getElementById('ng-tg');
+    const igBtn = document.getElementById('ng-ig');
+    const vkLink = document.getElementById('ng-vk');
     const againBtn = document.getElementById('ng-again');
+    const promoBox = document.getElementById('ng-promo');
 
     const form = document.getElementById('ng-form');
     const nameInput = document.getElementById('ng-name');
@@ -338,7 +234,6 @@
 
     const stage = buildStageEngine(canvas);
 
-    // Состояние аудио и текущей открытки
     let audioCtx = null;
     let analyser = null;
     let timeData = null;
@@ -348,7 +243,8 @@
     let currentCard = null;
     let isPlaying = false;
     let isRecording = false;
-    let viewerMode = false;
+    let startedAt = 0;
+    let pausedAt = 0;
     let toastTimer = null;
 
     function showToast(msg) {
@@ -356,7 +252,7 @@
       toastEl.textContent = msg;
       toastEl.classList.add('show');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2400);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
     }
 
     function showError(msg) {
@@ -381,7 +277,7 @@
         audioCtx = new AC();
         analyser = audioCtx.createAnalyser();
         analyser.fftSize = 1024;
-        analyser.smoothingTimeConstant = 0.25;
+        analyser.smoothingTimeConstant = 0.2;
         timeData = new Uint8Array(analyser.fftSize);
       }
       if (audioCtx.state === 'suspended') {
@@ -390,6 +286,7 @@
       return Promise.resolve();
     }
 
+    stage.setPlayingGetter(() => isPlaying);
     stage.setLevelGetter(() => {
       if (!isPlaying || !analyser || !timeData) return 0;
       analyser.getByteTimeDomainData(timeData);
@@ -399,11 +296,21 @@
         sumSq += v * v;
       }
       const rms = Math.sqrt(sumSq / timeData.length);
-      // Масштабируем RMS речи (обычно 0.02..0.28) к 0..1
       return Math.min(1, Math.max(0, (rms - 0.012) * 5.2));
     });
 
-    function stopAudio() {
+    function updatePlayUI() {
+      const canToggle = Boolean(currentAudioBuffer) && !isRecording;
+      if (stageBox) stageBox.classList.toggle('is-clickable', canToggle);
+      if (playOverlay) {
+        playOverlay.hidden = !currentAudioBuffer || isPlaying || isRecording;
+      }
+      if (playOverlayBtn) {
+        playOverlayBtn.textContent = pausedAt > 0.05 ? '▶ Продолжить' : '▶ Включить';
+      }
+    }
+
+    function stopAudio(resetOffset = true) {
       if (currentSource) {
         try {
           currentSource.onended = null;
@@ -415,21 +322,19 @@
         currentSource = null;
       }
       isPlaying = false;
+      if (resetOffset) pausedAt = 0;
       updatePlayUI();
     }
 
-    function updatePlayUI() {
-      if (playOverlay) {
-        playOverlay.hidden = !currentAudioBuffer || isPlaying || isRecording;
-      }
-      if (replayBtn) {
-        replayBtn.textContent = isPlaying ? 'Пауза' : 'Повторить';
-        replayBtn.disabled = !currentAudioBuffer || isRecording;
-      }
+    function pauseAudio() {
+      if (!isPlaying || !audioCtx || isRecording) return;
+      const elapsed = audioCtx.currentTime - startedAt;
+      pausedAt = Math.min(currentAudioBuffer ? currentAudioBuffer.duration : 0, Math.max(0, elapsed));
+      stopAudio(false);
     }
 
     async function loadAudio(url) {
-      stopAudio();
+      stopAudio(true);
       currentAudioBuffer = null;
       currentRawAudio = null;
       updatePlayUI();
@@ -440,164 +345,154 @@
       currentRawAudio = arrBuf;
 
       await ensureAudioCtx();
-      // Копия буфера, т.к. decodeAudioData отсоединяет ArrayBuffer
       currentAudioBuffer = await audioCtx.decodeAudioData(arrBuf.slice(0));
       updatePlayUI();
-      return currentAudioBuffer;
     }
 
-    async function playAudio(extraDest, onFinish) {
+    async function playAudio(extraDest = null, onEndedCb = null, fromStart = false) {
       if (!currentAudioBuffer) return false;
-      stopAudio();
       await ensureAudioCtx();
-
       if (audioCtx.state === 'suspended') {
-        // Автовоспроизведение заблокировано браузером — покажем кнопку Play
-        updatePlayUI();
+        try { await audioCtx.resume(); } catch (_) {}
+      }
+      if (audioCtx.state === 'suspended') {
         return false;
       }
+
+      const offset = fromStart ? 0 : pausedAt;
+      stopAudio(false);
 
       const src = audioCtx.createBufferSource();
       src.buffer = currentAudioBuffer;
       src.connect(analyser);
       analyser.connect(audioCtx.destination);
       if (extraDest) {
-        analyser.connect(extraDest);
+        src.connect(extraDest);
       }
 
       currentSource = src;
       isPlaying = true;
+      startedAt = audioCtx.currentTime - offset;
       updatePlayUI();
 
       src.onended = () => {
         if (currentSource === src) {
           currentSource = null;
           isPlaying = false;
+          pausedAt = 0;
+          stage.triggerSmirk(2600);
+          if (promoBox) promoBox.classList.add('is-highlight');
           updatePlayUI();
         }
-        if (extraDest) {
-          try {
-            analyser.disconnect(extraDest);
-          } catch (_) {}
-        }
-        if (typeof onFinish === 'function') onFinish();
+        if (typeof onEndedCb === 'function') onEndedCb();
       };
 
-      src.start(0);
+      src.start(0, offset);
       return true;
     }
 
     function cardShareUrl() {
+      if (currentCard && currentCard.shareUrl) return currentCard.shareUrl;
       return window.location.href;
     }
 
-    function updateShareControls(card) {
-      const shareUrl = cardShareUrl();
-      const shareText =
-        mode === 'predict'
-          ? (card.name ? `Предсказание на 2027 для ${card.name}` : 'Моё предсказание на 2027 год')
-          : (card.name ? `Новогоднее поздравление для ${card.name}` : 'Новогоднее поздравление на 2027');
-
-      if (tgLink) {
-        tgLink.href =
-          'https://t.me/share/url?url=' +
-          encodeURIComponent(shareUrl) +
-          '&text=' +
-          encodeURIComponent(shareText);
+    function cardShareText() {
+      if (mode === 'predict') {
+        return currentCard && currentCard.name
+          ? `Предсказание на 2027 для ${currentCard.name} от Антиосова и его сосиски`
+          : 'Предсказание на 2027 от Антиосова и его сосиски';
       }
+      return currentCard && currentCard.name
+        ? `Поздравление с 2027 для ${currentCard.name} от Антиосова`
+        : 'Новогоднее поздравление 2027 от Антиосова';
     }
 
     function renderCard(card, isViewer) {
       currentCard = card;
-      viewerMode = Boolean(isViewer);
-
-      if (form) form.hidden = true;
       if (resultBox) resultBox.hidden = false;
+      if (form) form.hidden = true;
 
       if (forEl) {
-        if (card.name && card.name.trim()) {
-          forEl.textContent = 'Для ' + card.name.trim();
+        if (card.name) {
+          forEl.textContent = `Для ${card.name}`;
           forEl.hidden = false;
         } else {
           forEl.hidden = true;
         }
       }
 
-      if (captionEl) {
-        captionEl.textContent = card.text || '';
-      }
+      const share = cardShareUrl();
+      const shareText = cardShareText();
 
+      if (tgLink) {
+        tgLink.href = `https://t.me/share/url?url=${encodeURIComponent(share)}&text=${encodeURIComponent(shareText)}`;
+      }
+      if (vkLink) {
+        vkLink.href = `https://vk.com/share.php?url=${encodeURIComponent(share)}&title=${encodeURIComponent(shareText)}`;
+      }
       if (againBtn) {
-        if (viewerMode) {
-          againBtn.textContent = 'Сделать своё';
-        } else {
-          againBtn.textContent =
-            mode === 'predict' ? 'Ещё одно предсказание' : 'Сделать ещё';
+        againBtn.textContent = isViewer
+          ? (mode === 'predict' ? 'Получить своё предсказание' : 'Сделать своё поздравление')
+          : (mode === 'predict' ? 'Ещё одно предсказание' : 'Сделать ещё одно');
+      }
+    }
+
+    async function handleCopyLink(customToast) {
+      const url = cardShareUrl();
+      try {
+        await navigator.clipboard.writeText(url);
+        showToast(customToast || 'Ссылка скопирована');
+      } catch (_) {
+        const tmp = document.createElement('input');
+        tmp.value = url;
+        document.body.appendChild(tmp);
+        tmp.select();
+        try {
+          document.execCommand('copy');
+          showToast(customToast || 'Ссылка скопирована');
+        } catch (__) {
+          showToast('Скопируйте ссылку из адресной строки');
+        }
+        tmp.remove();
+      }
+    }
+
+    async function handleInstagramShare() {
+      const url = cardShareUrl();
+      const text = cardShareText();
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: text, text, url });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
         }
       }
-
-      updateShareControls(card);
-    }
-
-    function openCreatorMode(clearUrl) {
-      stopAudio();
-      currentAudioBuffer = null;
-      currentRawAudio = null;
-      currentCard = null;
-      viewerMode = false;
-      showError('');
-      updatePlayUI();
-
-      if (resultBox) resultBox.hidden = true;
-      if (form) form.hidden = false;
-
-      if (clearUrl) {
-        const clean = window.location.pathname;
-        window.history.replaceState({}, '', clean);
-      }
-    }
-
-    function triggerDownload(blob, filename) {
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      await handleCopyLink('Ссылка скопирована — вставьте в Stories или Direct');
     }
 
     async function handleDownloadVideo() {
       if (!currentAudioBuffer || isRecording) return;
+      showError('');
 
-      const mime = pickVideoMime();
-      const canCapture =
-        typeof canvas.captureStream === 'function' &&
-        mime !== null &&
-        typeof audioCtx.createMediaStreamDestination === 'function';
-
-      if (!canCapture) {
+      const mime = pickRecorderMime();
+      if (!mime || typeof canvas.captureStream !== 'function') {
         if (currentRawAudio) {
-          showToast('Видео не поддерживается — скачиваю аудио');
-          triggerDownload(
-            new Blob([currentRawAudio], { type: 'audio/mpeg' }),
-            `${filePrefix}.mp3`
-          );
+          triggerDownload(new Blob([currentRawAudio], { type: 'audio/mpeg' }), `${filePrefix}.mp3`);
+          showToast('Ваш браузер не поддерживает запись видео — скачали аудио MP3');
         } else {
-          showToast('Запись видео не поддерживается в этом браузере');
+          showError('Запись видео не поддерживается этим браузером.');
         }
         return;
       }
 
       isRecording = true;
-      stopAudio();
+      if (recBadge) recBadge.hidden = false;
       if (downloadBtn) {
         downloadBtn.disabled = true;
-        downloadBtn.textContent = 'Записываю видео…';
+        downloadBtn.textContent = 'Записываю…';
       }
-      if (replayBtn) replayBtn.disabled = true;
-      if (recBadge) recBadge.hidden = false;
+      updatePlayUI();
 
       try {
         await ensureAudioCtx();
@@ -608,12 +503,10 @@
           ...audioDest.stream.getAudioTracks()
         ]);
 
-        const recOpts = mime ? { mimeType: mime, videoBitsPerSecond: 2500000 } : {};
-        const recorder = new MediaRecorder(combined, recOpts);
         const chunks = [];
-
-        recorder.ondataavailable = (ev) => {
-          if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+        const recorder = new MediaRecorder(combined, { mimeType: mime, videoBitsPerSecond: 2500000 });
+        recorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) chunks.push(e.data);
         };
 
         const stopped = new Promise((resolve) => {
@@ -623,21 +516,16 @@
         recorder.start(200);
 
         await new Promise((resolve) => {
-          playAudio(audioDest, () => {
-            setTimeout(resolve, 260);
-          });
+          playAudio(audioDest, () => setTimeout(resolve, 260), true);
         });
 
-        if (recorder.state !== 'inactive') {
-          recorder.stop();
-        }
+        if (recorder.state !== 'inactive') recorder.stop();
         await stopped;
 
         canvasStream.getTracks().forEach((tr) => tr.stop());
         const outType = (recorder.mimeType || mime || 'video/webm').split(';')[0];
         const ext = outType.includes('mp4') ? 'mp4' : 'webm';
-        const blob = new Blob(chunks, { type: outType });
-        triggerDownload(blob, `${filePrefix}.${ext}`);
+        triggerDownload(new Blob(chunks, { type: outType }), `${filePrefix}.${ext}`);
         showToast('Видео сохранено');
       } catch (err) {
         showError('Не удалось записать видео: ' + (err && err.message ? err.message : 'ошибка'));
@@ -652,36 +540,13 @@
       }
     }
 
-    async function handleCopyLink() {
-      const url = cardShareUrl();
-      try {
-        await navigator.clipboard.writeText(url);
-        showToast('Ссылка скопирована');
-      } catch (_) {
-        const tmp = document.createElement('input');
-        tmp.value = url;
-        document.body.appendChild(tmp);
-        tmp.select();
-        try {
-          document.execCommand('copy');
-          showToast('Ссылка скопирована');
-        } catch (__) {
-          showToast('Скопируйте ссылку из адресной строки');
-        }
-        tmp.remove();
-      }
-    }
-
     async function createCard(payload) {
       showError('');
-      stopAudio();
+      stopAudio(true);
+      if (promoBox) promoBox.classList.remove('is-highlight');
       if (submitBtn) submitBtn.disabled = true;
-      setLoading(
-        true,
-        mode === 'predict' ? 'Гадаю на сосиске…' : 'Озвучиваю поздравление…'
-      );
+      setLoading(true, mode === 'predict' ? 'Гадаю на сосиске…' : 'Озвучиваю поздравление…');
 
-      // Разблокируем AudioContext в момент клика пользователя
       await ensureAudioCtx();
 
       try {
@@ -691,27 +556,20 @@
           body: JSON.stringify(payload)
         });
         const data = await resp.json().catch(() => ({}));
-        if (!resp.ok) {
-          throw new Error(data.error || `Ошибка сервера (${resp.status})`);
-        }
+        if (!resp.ok) throw new Error(data.message || data.error || `Ошибка сервера (${resp.status})`);
 
         const audioUrl = data.audioUrl || data.audio_url;
-        if (!data.id || !audioUrl) {
-          throw new Error('Сервер вернул неполный ответ');
-        }
+        if (!data.id || !audioUrl) throw new Error('Сервер вернул неполный ответ');
 
-        const nextUrl = `${window.location.pathname}?id=${encodeURIComponent(data.id)}`;
-        window.history.replaceState({}, '', nextUrl);
+        window.history.replaceState({}, '', `${window.location.pathname}?id=${encodeURIComponent(data.id)}`);
 
         renderCard(data, false);
         setLoading(true, 'Загружаю голос…');
         await loadAudio(audioUrl);
         setLoading(false);
 
-        const started = await playAudio();
-        if (!started) {
-          updatePlayUI();
-        }
+        const started = await playAudio(null, null, true);
+        if (!started) updatePlayUI();
       } catch (err) {
         setLoading(false);
         showError(err && err.message ? err.message : 'Не удалось создать. Попробуйте ещё раз.');
@@ -728,18 +586,13 @@
       try {
         const resp = await fetch(`${apiBase}/api/card/${encodeURIComponent(id)}`);
         const data = await resp.json().catch(() => ({}));
-        if (!resp.ok) {
-          throw new Error(data.error || 'Открытка не найдена');
-        }
+        if (!resp.ok) throw new Error(data.error || 'Открытка не найдена');
         const audioUrl = data.audioUrl || data.audio_url;
-        if (!audioUrl) {
-          throw new Error('У открытки нет аудио');
-        }
+        if (!audioUrl) throw new Error('У открытки нет аудио');
 
         renderCard(data, true);
         await loadAudio(audioUrl);
         setLoading(false);
-        // В режиме просмотра показываем большую кнопку «▶ Включить»
         updatePlayUI();
       } catch (err) {
         setLoading(false);
@@ -748,7 +601,6 @@
       }
     }
 
-    // Инициализация пресетов для «Поздравлялки»
     if (mode === 'greet' && chipsBox && textInput) {
       chipsBox.innerHTML = '';
       for (const preset of GREET_PRESETS) {
@@ -777,35 +629,39 @@
       updateCounter();
     }
 
-    // События кнопок
-    if (playOverlayBtn) {
-      playOverlayBtn.addEventListener('click', () => playAudio());
-    }
-
-    if (replayBtn) {
-      replayBtn.addEventListener('click', () => {
-        if (isPlaying) stopAudio();
+    // Клик по видео/сцене = пауза или продолжение
+    if (stageBox) {
+      stageBox.addEventListener('click', (e) => {
+        if (isRecording || !currentAudioBuffer) return;
+        if (e.target && e.target.closest && e.target.closest('#ng-play-btn')) return;
+        if (isPlaying) pauseAudio();
         else playAudio();
       });
     }
 
-    if (downloadBtn) {
-      downloadBtn.addEventListener('click', handleDownloadVideo);
+    if (playOverlayBtn) {
+      playOverlayBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        playAudio();
+      });
     }
 
-    if (copyBtn) {
-      copyBtn.addEventListener('click', handleCopyLink);
-    }
+    if (downloadBtn) downloadBtn.addEventListener('click', handleDownloadVideo);
+    if (copyBtn) copyBtn.addEventListener('click', () => handleCopyLink());
+    if (igBtn) igBtn.addEventListener('click', handleInstagramShare);
 
     if (againBtn) {
       againBtn.addEventListener('click', () => {
-        if (!viewerMode && mode === 'predict') {
-          // В предсказалке «Ещё одно предсказание» сразу генерит новое (с тем же именем)
-          const name = nameInput ? nameInput.value.trim() : (currentCard && currentCard.name) || '';
-          createCard({ mode: 'predict', name });
-        } else {
-          openCreatorMode(true);
-        }
+        stopAudio(true);
+        currentCard = null;
+        currentAudioBuffer = null;
+        currentRawAudio = null;
+        if (resultBox) resultBox.hidden = true;
+        if (form) form.hidden = false;
+        if (promoBox) promoBox.classList.remove('is-highlight');
+        window.history.replaceState({}, '', window.location.pathname);
+        updatePlayUI();
+        if (mode === 'greet' && textInput) textInput.focus();
       });
     }
 
@@ -814,9 +670,9 @@
         e.preventDefault();
         const name = nameInput ? nameInput.value.trim().slice(0, 40) : '';
         if (mode === 'greet') {
-          const text = textInput ? textInput.value.trim().slice(0, 300) : '';
-          if (!text) {
-            showError('Напишите текст поздравления');
+          const text = textInput ? textInput.value.trim() : '';
+          if (text.length < 2) {
+            showError('Напишите хотя бы пару слов для поздравления.');
             if (textInput) textInput.focus();
             return;
           }
@@ -827,13 +683,12 @@
       });
     }
 
-    // Старт: проверяем ?id=...
     const params = new URLSearchParams(window.location.search);
-    const cardId = params.get('id');
-    if (cardId && cardId.trim()) {
-      loadExistingCard(cardId.trim());
+    const id = params.get('id');
+    if (id) {
+      loadExistingCard(id);
     } else {
-      openCreatorMode(false);
+      updatePlayUI();
     }
   };
 })();

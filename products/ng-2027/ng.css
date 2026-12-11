@@ -28,7 +28,7 @@
   color: #555;
 }
 
-/* Квадратная сцена с говорящей головой */
+/* Квадратная сцена с покадровой анимацией */
 .ng-stage {
   position: relative;
   width: 100%;
@@ -36,9 +36,13 @@
   background: #4e635d;
   overflow: hidden;
   border: 1px solid var(--line);
-  margin: 0 0 20px;
+  margin: 0 0 18px;
   user-select: none;
   -webkit-user-select: none;
+}
+
+.ng-stage.is-clickable {
+  cursor: pointer;
 }
 
 .ng-stage canvas {
@@ -55,7 +59,7 @@
   align-items: center;
   justify-content: center;
   gap: 12px;
-  background: rgba(10, 10, 10, 0.28);
+  background: rgba(10, 10, 10, 0.14);
   transition: opacity 0.25s ease;
 }
 
@@ -63,28 +67,32 @@
   display: none !important;
 }
 
+/* Полупрозрачная кнопка включения */
 .ng-play-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
-  min-width: 190px;
-  height: 54px;
-  padding: 0 28px;
-  border: 1px solid rgba(255, 255, 255, 0.85);
+  min-width: 176px;
+  height: 50px;
+  padding: 0 26px;
+  border: 1px solid rgba(255, 255, 255, 0.65);
   border-radius: 0;
-  background: rgba(107, 26, 46, 0.92);
+  background: rgba(10, 10, 10, 0.34);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   color: #fff;
   font: inherit;
-  font-size: 13px;
+  font-size: 12px;
   letter-spacing: 0.24em;
   text-transform: uppercase;
   cursor: pointer;
-  transition: background 0.2s ease, transform 0.15s ease;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
 }
 
 .ng-play-btn:hover {
-  background: var(--burgundy-dark);
+  background: rgba(10, 10, 10, 0.56);
+  border-color: rgba(255, 255, 255, 0.92);
 }
 
 .ng-play-btn:active {
@@ -92,15 +100,15 @@
 }
 
 .ng-loading {
-  background: rgba(10, 10, 10, 0.56);
+  background: rgba(10, 10, 10, 0.5);
   color: #fff;
   text-align: center;
   padding: 20px;
 }
 
 .ng-spinner {
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   border: 2px solid rgba(255, 255, 255, 0.3);
   border-top-color: #fff;
   border-radius: 50%;
@@ -108,7 +116,7 @@
 }
 
 .ng-loading-text {
-  font-size: 12px;
+  font-size: 11px;
   letter-spacing: 0.22em;
   text-transform: uppercase;
 }
@@ -125,7 +133,7 @@
   align-items: center;
   gap: 7px;
   padding: 5px 10px;
-  background: rgba(10, 10, 10, 0.76);
+  background: rgba(10, 10, 10, 0.72);
   color: #fff;
   font-size: 11px;
   letter-spacing: 0.18em;
@@ -150,7 +158,7 @@
   50% { opacity: 0.25; }
 }
 
-/* Текст готовой открытки / предсказания */
+/* Блок результата (без текстовой коробки) */
 .ng-result {
   margin: 0 0 24px;
 }
@@ -160,7 +168,7 @@
 }
 
 .ng-for {
-  margin: 0 0 10px;
+  margin: 0 0 16px;
   text-align: center;
   font-family: var(--serif);
   font-style: italic;
@@ -174,19 +182,7 @@
   display: none !important;
 }
 
-.ng-caption {
-  margin: 0 0 20px;
-  padding: 18px 20px;
-  background: #fafafa;
-  border: 1px solid var(--line);
-  font-size: 16px;
-  line-height: 1.6;
-  color: var(--ink);
-  white-space: pre-wrap;
-  word-break: break-word;
-}
-
-/* Кнопки действий */
+/* Лаконичная панель действий */
 .btn.burgundy {
   background: var(--burgundy);
   color: #fff;
@@ -201,27 +197,86 @@
   background: #bbb;
 }
 
-.ng-actions {
+.ng-bar {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin: 0 0 10px;
+  gap: 8px;
+  margin: 0 0 12px;
 }
 
-.ng-actions .btn {
-  height: 48px;
-  line-height: 48px;
-  padding: 0 10px;
-  font-size: 12px;
+.ng-bar-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 11px;
   letter-spacing: 0.18em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
 }
 
-.ng-actions .btn.ghost {
-  line-height: 46px;
+.ng-bar-btn:hover:not([disabled]) {
+  background: var(--ink);
+  color: #fff;
+}
+
+.ng-bar-btn[disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ng-share-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  padding: 12px 0 4px;
+  border-top: 1px solid var(--line);
+}
+
+.ng-share-label {
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--dim);
+  margin-right: 4px;
+}
+
+.ng-share-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
+}
+
+.ng-share-btn:hover {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #fff;
 }
 
 .ng-again {
-  margin-top: 16px;
+  margin-top: 14px;
   text-align: center;
 }
 
@@ -232,7 +287,7 @@
   background: none;
   color: var(--dim);
   font: inherit;
-  font-size: 12px;
+  font-size: 11px;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   text-decoration: underline;
@@ -247,7 +302,7 @@
 
 /* Форма создания */
 .ng-form {
-  margin: 0 0 20px;
+  margin: 0 0 24px;
 }
 
 .ng-form[hidden] {
@@ -277,7 +332,7 @@
 }
 
 .ng-form textarea {
-  min-height: 108px;
+  min-height: 104px;
   line-height: 1.5;
 }
 
@@ -308,6 +363,63 @@
   background: #fafafa;
 }
 
+/* Маркетинг-блок: подписка на канал + хочу со своим фото */
+.ng-promo {
+  margin: 28px 0 0;
+  padding: 22px 20px;
+  border: 1px solid var(--line);
+  background: #fafafa;
+  text-align: center;
+  transition: border-color 0.35s ease, background 0.35s ease;
+}
+
+.ng-promo.is-highlight {
+  border-color: var(--ink);
+  background: #fff;
+}
+
+.ng-promo-k {
+  font-size: 11px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--dim);
+  margin: 0 0 6px;
+}
+
+.ng-promo-t {
+  margin: 0 0 8px;
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 26px;
+  line-height: 1.1;
+  color: var(--ink);
+}
+
+.ng-promo-p {
+  margin: 0 0 18px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #555;
+}
+
+.ng-promo-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ng-promo-actions .btn {
+  height: 46px;
+  line-height: 46px;
+  font-size: 12px;
+  letter-spacing: 0.2em;
+}
+
+.ng-promo-actions .btn.ghost {
+  line-height: 44px;
+}
+
 /* Ошибки */
 .ng-error {
   margin: 14px 0;
@@ -324,7 +436,7 @@
   justify-content: space-between;
   align-items: center;
   gap: 12px 20px;
-  padding: 36px 0 0;
+  padding: 32px 0 0;
   margin-top: 28px;
   border-top: 1px solid var(--line);
 }
@@ -371,7 +483,7 @@
   .ng-main {
     padding: 28px 16px 56px;
   }
-  .ng-actions {
+  .ng-bar {
     grid-template-columns: 1fr;
   }
   .ng-footer {

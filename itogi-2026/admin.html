@@ -54,6 +54,7 @@
   <script src="config.js?v=2"></script>
   <script>
     const API_BASE = window.ITOGI_API_BASE || '';
+    const NG_API_BASE = 'https://ng-2027-ruby.vercel.app';
     const STORAGE_KEY = 'itogi_admin_token';
 
     const authForm = document.getElementById('authForm');
@@ -72,9 +73,10 @@
       showErr('');
       loginBtn.disabled = true;
       try {
-        const res = await fetch(`${API_BASE}?a=admin_stats`, {
-          headers: { 'X-Admin-Token': token }
-        });
+        const [res, ngRes] = await Promise.all([
+          fetch(`${API_BASE}?a=admin_stats`, { headers: { 'X-Admin-Token': token } }),
+          fetch(`${NG_API_BASE}/api/admin/stats`, { headers: { 'X-Admin-Token': token } }).catch(() => null)
+        ]);
         if (res.status === 403) {
           sessionStorage.removeItem(STORAGE_KEY);
           authForm.style.display = 'flex';
@@ -88,6 +90,7 @@
           return;
         }
         const d = await res.json();
+        const ng = ngRes && ngRes.ok ? await ngRes.json().catch(() => null) : null;
         sessionStorage.setItem(STORAGE_KEY, token);
         authForm.style.display = 'none';
         toolbar.classList.add('is-visible');
@@ -113,6 +116,49 @@
             <td class="num"><b>${l.costRub.toFixed(4)} ₽</b></td>
           </tr>
         `).join('');
+
+        const ngRecentRows = (ng?.recent || []).slice(0, 20).map((r) => `
+          <tr>
+            <td>${String(r.ts || '').slice(0, 19).replace('T', ' ')}</td>
+            <td>${r.mode === 'predict' ? 'Предсказалка' : 'Поздравлялка'}</td>
+            <td>${r.name ? r.name.replace(/</g, '&lt;') : '—'}</td>
+            <td class="num">${r.len || 0}</td>
+            <td class="num">${r.cached ? 'кэш (0 ₽)' : 'новая'}</td>
+          </tr>
+        `).join('');
+
+        const ngBlock = ng ? `
+          <h2>Поздравлялка-2027 и Предсказалка-2027</h2>
+          <div class="grid">
+            <div class="kpi">
+              <div class="kpi-label">Уникальных юзеров</div>
+              <div class="kpi-val">${ng.uniqueUsers ?? 0}</div>
+              <div class="kpi-note">Сегодня: ${ng.today?.uniqueUsers ?? 0}</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Создано открыток</div>
+              <div class="kpi-val">${ng.totalCreates ?? 0}</div>
+              <div class="kpi-note">Поздр.: ${ng.greetCount ?? 0} · Предск.: ${ng.predictCount ?? 0} (сегодня: ${ng.today?.creates ?? 0})</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Открытий по ссылкам</div>
+              <div class="kpi-val">${ng.cardOpens ?? 0}</div>
+              <div class="kpi-note">Сегодня: ${ng.today?.opens ?? 0}</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Кэш-хиты (0 ₽)</div>
+              <div class="kpi-val">${ng.cacheHits ?? 0}</div>
+              <div class="kpi-note">Повторные тексты/предсказания</div>
+            </div>
+          </div>
+          <table>
+            <thead><tr><th>Время (UTC)</th><th>Продукт</th><th>Для кого</th><th class="num">Симв.</th><th class="num">Тип</th></tr></thead>
+            <tbody>${ngRecentRows || '<tr><td colspan="5">Пока пусто</td></tr>'}</tbody>
+          </table>
+        ` : `
+          <h2>Поздравлялка-2027 и Предсказалка-2027</h2>
+          <p class="sub">Статистика пока недоступна.</p>
+        `;
 
         content.innerHTML = `
           <div class="grid">
@@ -142,6 +188,8 @@
               <div class="kpi-note">Включая уже подписанных</div>
             </div>
           </div>
+
+          ${ngBlock}
 
           <h2>По моделям</h2>
           <table>
