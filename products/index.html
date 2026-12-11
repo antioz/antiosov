@@ -54,7 +54,7 @@
       ].map((c, i) => `<a class="card r" style="--i:${i + 2}" href="${c.href}">
         <div class="ph"><img src="${c.img}" alt="${c.title}" loading="lazy"></div>
         <div class="t">${c.title}</div>
-        <div class="p">бесплатно · <span class="meta">новый год</span></div></a>`).join('');
+        <div class="p">бесплатно</div></a>`).join('');
       g.innerHTML = staticCards;
       try {
         const { products, now } = await api('catalog', { q: { kind: 'digital' } }); const skew = now ? Date.parse(now) - Date.now() : 0;
