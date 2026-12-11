@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Поздравлялка-2027 — Дмитрий Антиосов</title>
+  <meta name="description" content="Впиши текст — Антиосов в новогоднем колпаке с сосиской на вилке зачитает поздравление голосом Деда Мороза." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://antiosov.ru/products/pozdravlyalka-2027/" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://antiosov.ru/products/pozdravlyalka-2027/" />
+  <meta property="og:title" content="Поздравлялка-2027 — Дмитрий Антиосов" />
+  <meta property="og:description" content="Впиши текст — Антиосов в шапке с сосиской зачитает его голосом Деда Мороза." />
+  <meta property="og:image" content="https://antiosov.ru/products/ng-2027/hero-ny.jpg" />
+  <meta property="og:locale" content="ru_RU" />
+  <meta property="og:site_name" content="Антиосов" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Поздравлялка-2027 — Дмитрий Антиосов" />
+  <meta name="twitter:description" content="Впиши текст — Антиосов в шапке с сосиской зачитает его голосом Деда Мороза." />
+  <meta name="twitter:image" content="https://antiosov.ru/products/ng-2027/hero-ny.jpg" />
+
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400&family=Cormorant+Garamond:ital,wght@1,300;1,400&display=swap">
+
+  <link rel="stylesheet" href="../../merch/merch.css?v=8" />
+  <link rel="stylesheet" href="../ng-2027/ng.css?v=1" />
+  <link rel="stylesheet" href="../../assets/reveal.css" />
+  <script src="/assets/consent.js" defer></script>
+</head>
+<body>
+  <main class="ng-main">
+    <p class="name r" style="--i:0"><a href="/">Дмитрий Антиосов</a></p>
+    <h1 class="r" style="--i:1">Поздравлялка-2027</h1>
+    <p class="ng-sub r" style="--i:2">Впиши текст — Антиосов в шапке с сосиской зачитает его голосом Деда Мороза.</p>
+
+    <div class="ng-stage r" style="--i:3">
+      <canvas id="ng-canvas" width="720" height="720"></canvas>
+      <div id="ng-rec-badge" class="ng-rec-badge" hidden>REC</div>
+      <div id="ng-play-overlay" class="ng-overlay" hidden>
+        <button type="button" id="ng-play-btn" class="ng-play-btn">▶ Включить</button>
+      </div>
+      <div id="ng-loading" class="ng-overlay ng-loading" hidden>
+        <div class="ng-spinner"></div>
+        <div id="ng-loading-text" class="ng-loading-text">Озвучиваю…</div>
+      </div>
+    </div>
+
+    <div id="ng-error" class="notice err ng-error" hidden></div>
+
+    <section id="ng-result" class="ng-result" hidden>
+      <h2 id="ng-for" class="ng-for" hidden></h2>
+      <p id="ng-caption" class="ng-caption"></p>
+      <div class="ng-actions">
+        <button type="button" id="ng-replay" class="btn burgundy">Повторить</button>
+        <button type="button" id="ng-download" class="btn ghost">Скачать видео</button>
+        <button type="button" id="ng-copy" class="btn ghost">Скопировать ссылку</button>
+        <a id="ng-tg" class="btn" href="#" target="_blank" rel="noopener">В Telegram</a>
+      </div>
+      <div class="ng-again">
+        <button type="button" id="ng-again" class="ng-text-btn">Сделать своё поздравление</button>
+      </div>
+    </section>
+
+    <form id="ng-form" class="ng-form r" style="--i:4" novalidate>
+      <label class="field">
+        <span>Для кого (необязательно)</span>
+        <input id="ng-name" name="name" type="text" maxlength="40" placeholder="Например: Саша" autocomplete="off" />
+      </label>
+
+      <label class="field">
+        <div class="ng-field-head">
+          <span>Текст поздравления</span>
+          <span id="ng-counter" class="ng-counter">0 / 300</span>
+        </div>
+        <textarea id="ng-text" name="text" maxlength="300" required placeholder="Дорогой друг! Поздравляю тебя с Новым годом! Желаю тебе земляных червяков! Хо-хо-хо!"></textarea>
+      </label>
+
+      <div id="ng-chips" class="ng-chips"></div>
+
+      <button type="submit" id="ng-submit" class="btn burgundy">Озвучить</button>
+    </form>
+
+    <footer class="ng-footer r" style="--i:5">
+      <a href="/products/">← все продукты</a>
+      <a href="/products/predskazalka-2027/">Предсказалка-2027 →</a>
+    </footer>
+  </main>
+
+  <div id="ng-toast" class="ng-toast" role="status" aria-live="polite"></div>
+
+  <script src="../ng-2027/config.js?v=1"></script>
+  <script src="../ng-2027/ng.js?v=1"></script>
+  <script>
+    window.initNgPage({ mode: 'greet' });
+  </script>
+  <script src="../../assets/reveal.js"></script>
+</body>
+</html>
