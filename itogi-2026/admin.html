@@ -117,48 +117,19 @@
           </tr>
         `).join('');
 
-        const ngRecentRows = (ng?.recent || []).slice(0, 20).map((r) => `
-          <tr>
-            <td>${String(r.ts || '').slice(0, 19).replace('T', ' ')}</td>
-            <td>${r.mode === 'predict' ? 'Предсказалка' : 'Поздравлялка'}</td>
-            <td>${r.name ? r.name.replace(/</g, '&lt;') : '—'}</td>
-            <td class="num">${r.len || 0}</td>
-            <td class="num">${r.cached ? 'кэш (0 ₽)' : 'новая'}</td>
-          </tr>
-        `).join('');
-
         const ngBlock = ng ? `
           <h2>Поздравлялка-2027 и Предсказалка-2027</h2>
           <div class="grid">
             <div class="kpi">
-              <div class="kpi-label">Уникальных юзеров</div>
-              <div class="kpi-val">${ng.uniqueUsers ?? 0}</div>
-              <div class="kpi-note">Сегодня: ${ng.today?.uniqueUsers ?? 0}</div>
+              <div class="kpi-label">Сделано поздравлялок</div>
+              <div class="kpi-val">${ng.greetCount ?? 0}</div>
             </div>
             <div class="kpi">
-              <div class="kpi-label">Создано открыток</div>
-              <div class="kpi-val">${ng.totalCreates ?? 0}</div>
-              <div class="kpi-note">Поздр.: ${ng.greetCount ?? 0} · Предск.: ${ng.predictCount ?? 0} (сегодня: ${ng.today?.creates ?? 0})</div>
-            </div>
-            <div class="kpi">
-              <div class="kpi-label">Открытий по ссылкам</div>
-              <div class="kpi-val">${ng.cardOpens ?? 0}</div>
-              <div class="kpi-note">Сегодня: ${ng.today?.opens ?? 0}</div>
-            </div>
-            <div class="kpi">
-              <div class="kpi-label">Кэш-хиты (0 ₽)</div>
-              <div class="kpi-val">${ng.cacheHits ?? 0}</div>
-              <div class="kpi-note">Повторные тексты/предсказания</div>
+              <div class="kpi-label">Сделано предсказаний</div>
+              <div class="kpi-val">${ng.predictCount ?? 0}</div>
             </div>
           </div>
-          <table>
-            <thead><tr><th>Время (UTC)</th><th>Продукт</th><th>Для кого</th><th class="num">Симв.</th><th class="num">Тип</th></tr></thead>
-            <tbody>${ngRecentRows || '<tr><td colspan="5">Пока пусто</td></tr>'}</tbody>
-          </table>
-        ` : `
-          <h2>Поздравлялка-2027 и Предсказалка-2027</h2>
-          <p class="sub">Статистика пока недоступна.</p>
-        `;
+        ` : '';
 
         content.innerHTML = `
           <div class="grid">
