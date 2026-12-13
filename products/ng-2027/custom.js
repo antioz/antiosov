@@ -182,7 +182,7 @@
     if (msg) errorBox.classList.add('err');
     if (refundBtn) refundBtn.hidden = !(msg && state && state.status === 'paid' && !refundedLocal);
   }
-  function setLoading(on, text = 'Делаю открытку…') {
+  function setLoading(on, text = 'Работаю…') {
     loadingOverlay.hidden = !on;
     loadingText.textContent = text;
   }
@@ -1027,7 +1027,7 @@
   async function generateFirst(forceRaw) {
     policyFallback.hidden = true;
     const willUseAi = !forceRaw && hasAnyAi(state && state.options);
-    setLoading(true, willUseAi ? 'Оформляю фото… (~20–30 сек)' : 'Озвучиваю открытку…');
+    setLoading(true, 'Работаю…');
     try {
       const r = await api('custom/generate', { method: 'POST', body: { id: ORDER_ID, k: ORDER_K, forceRaw } });
       state = r.state;
