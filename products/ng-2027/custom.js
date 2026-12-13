@@ -1150,8 +1150,9 @@
     champagneOn = Boolean(opts.champagne);
     sausageOn = Boolean(opts.sausage);
     twinkleOn = Boolean(opts.hat || opts.sweater);
-    garlandOn = Boolean(opts.bg) || !usedAi;
-    snowOn = Boolean(obj && obj.snow) || !usedAi || Boolean(opts.hat);
+    const hasOtherFx = sparklerOn || champagneOn || sausageOn || twinkleOn;
+    garlandOn = Boolean(opts.bg) || !usedAi || !hasOtherFx;
+    snowOn = Boolean(obj && obj.snow) || !usedAi || Boolean(opts.hat) || !hasOtherFx;
   }
 
   function renderOwner() {
@@ -1165,7 +1166,7 @@
     const left = Math.max(0, s.quotaTotal - s.quotaUsed);
     moreBtn.textContent = left > 0 ? `Сделать ещё одну открытку (осталось ${left})` : 'Открытки закончились';
     moreBtn.disabled = left === 0;
-    if (s.usedAiStyle && s.aiRegensLeft > 0) {
+    if (s.usedAiStyle && hasAnyAi(s.options) && s.aiRegensLeft > 0) {
       regenBtn.hidden = false;
       regenBtn.textContent = `Перегенерировать фото (осталось ${s.aiRegensLeft})`;
     } else regenBtn.hidden = true;
