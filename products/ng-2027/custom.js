@@ -366,48 +366,102 @@
     return c;
   }
 
-  let mpLandmarkerPromise = null;
-  async function detectWithMediaPipe(srcCanvas) {
-    try {
-      if (!mpLandmarkerPromise) {
-        mpLandmarkerPromise = (async () => {
-          const mod = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs');
-          const fileset = await mod.FilesetResolver.forVisionTasks(
-            'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm'
-          );
-          return mod.FaceLandmarker.createFromOptions(fileset, {
+  let mpTasksPromise = null;
+  async function loadMediaPipe() {
+    if (!mpTasksPromise) {
+      mpTasksPromise = (async () => {
+        const mod = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs');
+        const fileset = await mod.FilesetResolver.forVisionTasks(
+          'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm'
+        );
+        const [landmarker, segmenter] = await Promise.all([
+          mod.FaceLandmarker.createFromOptions(fileset, {
             baseOptions: {
               modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',
               delegate: 'CPU'
             },
             runningMode: 'IMAGE',
             numFaces: 1
-          });
-        })();
+          }),
+          mod.ImageSegmenter.createFromOptions(fileset, {
+            baseOptions: {
+              modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite',
+              delegate: 'CPU'
+            },
+            runningMode: 'IMAGE',
+            outputCategoryMask: false,
+            outputConfidenceMasks: true
+          }).catch(() => null)
+        ]);
+        return { landmarker, segmenter };
+      })();
+    }
+    return Promise.race([mpTasksPromise, sleep(6000).then(() => null)]);
+  }
+
+  function extractPersonMask(segmenter, srcCanvas) {
+    if (!segmenter) return null;
+    try {
+      const seg = segmenter.segment(srcCanvas);
+      const masks = seg && seg.confidenceMasks;
+      if (!masks || !masks.length) return null;
+      // У selfie_segmenter маска [0] (или [1] если 2 класса) — вероятность человека
+      const m = masks.length > 1 ? masks[1] : masks[0];
+      const arr = m.getAsFloat32Array();
+      const mw = m.width, mh = m.height;
+      let out;
+      if (mw === STAGE_SIZE && mh === STAGE_SIZE) {
+        out = new Float32Array(arr);
+      } else {
+        out = new Float32Array(STAGE_SIZE * STAGE_SIZE);
+        for (let y = 0; y < STAGE_SIZE; y++) {
+          const sy = Math.min(mh - 1, Math.floor((y * mh) / STAGE_SIZE));
+          for (let x = 0; x < STAGE_SIZE; x++) {
+            const sx = Math.min(mw - 1, Math.floor((x * mw) / STAGE_SIZE));
+            out[y * STAGE_SIZE + x] = arr[sy * mw + sx];
+          }
+        }
       }
-      const landmarker = await Promise.race([
-        mpLandmarkerPromise,
-        sleep(4500).then(() => null)
-      ]);
-      if (!landmarker) return null;
-      const res = landmarker.detect(srcCanvas);
+      if (typeof seg.close === 'function') seg.close();
+      return out;
+    } catch {
+      return null;
+    }
+  }
+
+  async function detectWithMediaPipe(srcCanvas) {
+    try {
+      const mp = await loadMediaPipe();
+      if (!mp || !mp.landmarker) return null;
+      const res = mp.landmarker.detect(srcCanvas);
       const pts = res && res.faceLandmarks && res.faceLandmarks[0];
       if (!pts || pts.length < 455) return null;
       const upperLip = pts[13];
       const lowerLip = pts[14];
+      const leftMouth = pts[61];
+      const rightMouth = pts[291];
       const leftCheek = pts[234];
       const rightCheek = pts[454];
       const forehead = pts[10];
+      const mouthX = (upperLip.x + lowerLip.x) / 2;
       const mouthY = (upperLip.y + lowerLip.y) / 2;
       const centerX = (leftCheek.x + rightCheek.x) / 2;
-      const faceW = Math.abs(rightCheek.x - leftCheek.x);
-      const headWidth = Math.min(0.84, Math.max(0.32, faceW * 1.48));
-      const topY = Math.max(0.02, forehead.y - faceW * 0.62);
+      const faceW = Math.hypot(rightCheek.x - leftCheek.x, rightCheek.y - leftCheek.y);
+      const headWidth = Math.min(0.84, Math.max(0.30, faceW * 1.42));
+      const topY = Math.max(0.02, forehead.y - faceW * 0.65);
+      // Точный угол наклона рта (ограничиваем ±35° от артефактов)
+      let angle = Math.atan2(rightMouth.y - leftMouth.y, rightMouth.x - leftMouth.x);
+      if (angle > 0.6) angle = 0.6;
+      if (angle < -0.6) angle = -0.6;
+      const mask = extractPersonMask(mp.segmenter, srcCanvas);
       return {
+        mouthX: Math.min(0.80, Math.max(0.20, mouthX)),
         mouthY: Math.min(0.82, Math.max(0.30, mouthY)),
         centerX: Math.min(0.75, Math.max(0.25, centerX)),
         headWidth,
-        topY
+        topY,
+        angle,
+        mask
       };
     } catch {
       return null;
@@ -415,11 +469,9 @@
   }
 
   async function detectCut(srcCanvas) {
-    // 1. Сначала MediaPipe Face Landmarker (точный рот на iPhone/Safari/Chrome/Firefox)
     const mp = await detectWithMediaPipe(srcCanvas);
     if (mp) return mp;
 
-    // 2. Фолбэк на нативный FaceDetector
     if ('FaceDetector' in window) {
       try {
         const det = new window.FaceDetector({ fastMode: true, maxDetectedFaces: 1 });
@@ -431,87 +483,118 @@
           if (lm && lm.locations && lm.locations.length) {
             my = (lm.locations.reduce((a, p) => a + p.y, 0) / lm.locations.length) / STAGE_SIZE;
           }
+          const cx = Math.min(0.75, Math.max(0.25, (box.x + box.width / 2) / STAGE_SIZE));
           return {
+            mouthX: cx,
             mouthY: Math.min(0.8, Math.max(0.32, my)),
-            centerX: Math.min(0.75, Math.max(0.25, (box.x + box.width / 2) / STAGE_SIZE)),
-            headWidth: Math.min(0.86, Math.max(0.32, (box.width * 1.48) / STAGE_SIZE)),
-            topY: Math.max(0.02, (box.y - box.height * 0.45) / STAGE_SIZE)
+            centerX: cx,
+            headWidth: Math.min(0.84, Math.max(0.30, (box.width * 1.42) / STAGE_SIZE)),
+            topY: Math.max(0.02, (box.y - box.height * 0.45) / STAGE_SIZE),
+            angle: 0,
+            mask: null
           };
         }
       } catch {}
     }
-    return { mouthY: 0.56, centerX: 0.5, headWidth: 0.52, topY: 0.06 };
+    return { mouthX: 0.5, mouthY: 0.56, centerX: 0.5, headWidth: 0.52, topY: 0.06, angle: 0, mask: null };
   }
 
-  // Чистая склейка слоёв без прямоугольной дыры и плоской заплатки
-  function buildLayers() {
+  // Попиксельный вырез головы по реальному силуэту (Selfie Segmenter) + наклонный срез ровно по рту!
+  function buildLayers(personMask) {
     if (!baseCanvas) return;
-    const mouthPx = Math.round(cutParams.mouthY * STAGE_SIZE);
-    const cx = Math.round(cutParams.centerX * STAGE_SIZE);
+    const mouthPx = Math.round((cutParams.mouthX ?? cutParams.centerX) * STAGE_SIZE);
+    const mouthPy = Math.round(cutParams.mouthY * STAGE_SIZE);
+    const angle = Number.isFinite(cutParams.angle) ? cutParams.angle : 0;
+    const sinA = Math.sin(angle);
+    const cosA = Math.cos(angle);
     const halfW = Math.round((cutParams.headWidth * STAGE_SIZE) / 2);
     const topPx = Math.max(0, Math.round((cutParams.topY ?? 0.05) * STAGE_SIZE));
-    const leftX = Math.max(4, cx - halfW);
-    const rightX = Math.min(STAGE_SIZE - 4, cx + halfW);
 
-    // 1. Bottom layer: заполняем зону головы естественной интерполяцией левого/правого фона на каждой высоте y
     const bot = document.createElement('canvas');
     bot.width = STAGE_SIZE; bot.height = STAGE_SIZE;
     const bctx = bot.getContext('2d');
     bctx.drawImage(baseCanvas, 0, 0);
 
-    try {
-      const srcData = baseCanvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, STAGE_SIZE, STAGE_SIZE).data;
-      const fillCanvas = document.createElement('canvas');
-      fillCanvas.width = STAGE_SIZE; fillCanvas.height = STAGE_SIZE;
-      const fctx = fillCanvas.getContext('2d');
-      const outImg = fctx.createImageData(STAGE_SIZE, STAGE_SIZE);
-      const out = outImg.data;
-      const sampleL = Math.max(2, leftX - 16);
-      const sampleR = Math.min(STAGE_SIZE - 3, rightX + 16);
-
-      for (let y = topPx; y <= mouthPx; y++) {
-        const idxL = (y * STAGE_SIZE + sampleL) * 4;
-        const idxR = (y * STAGE_SIZE + sampleR) * 4;
-        for (let x = leftX; x <= rightX; x++) {
-          const t = (x - leftX) / Math.max(1, rightX - leftX);
-          const idx = (y * STAGE_SIZE + x) * 4;
-          out[idx] = Math.round(srcData[idxL] * (1 - t) + srcData[idxR] * t);
-          out[idx + 1] = Math.round(srcData[idxL + 1] * (1 - t) + srcData[idxR + 1] * t);
-          out[idx + 2] = Math.round(srcData[idxL + 2] * (1 - t) + srcData[idxR + 2] * t);
-          out[idx + 3] = 255;
-        }
-      }
-      fctx.putImageData(outImg, 0, 0);
-
-      bctx.save();
-      bctx.beginPath();
-      bctx.moveTo(leftX, mouthPx);
-      bctx.quadraticCurveTo(leftX - 8, (mouthPx + topPx) * 0.5, cx - halfW * 0.65, topPx + 20);
-      bctx.quadraticCurveTo(cx, Math.max(0, topPx - 14), cx + halfW * 0.65, topPx + 20);
-      bctx.quadraticCurveTo(rightX + 8, (mouthPx + topPx) * 0.5, rightX, mouthPx);
-      bctx.closePath();
-      bctx.clip();
-      bctx.filter = 'blur(8px)';
-      bctx.drawImage(fillCanvas, 0, 0);
-      bctx.restore();
-    } catch {
-      // Фолбэк, если tainted canvas
-    }
-
-    // 2. Top layer: ровный горизонтальный срез по mouthPx и аккуратный купол головы (не тянет углы фона!)
     const top = document.createElement('canvas');
     top.width = STAGE_SIZE; top.height = STAGE_SIZE;
     const tctx = top.getContext('2d');
-    tctx.save();
-    tctx.beginPath();
-    tctx.moveTo(leftX, mouthPx + 1);
-    tctx.quadraticCurveTo(leftX - 10, (mouthPx + topPx) * 0.5, cx - halfW * 0.72, topPx + 18);
-    tctx.quadraticCurveTo(cx, Math.max(0, topPx - 20), cx + halfW * 0.72, topPx + 18);
-    tctx.quadraticCurveTo(rightX + 10, (mouthPx + topPx) * 0.5, rightX, mouthPx + 1);
-    tctx.closePath();
-    tctx.clip();
-    tctx.drawImage(baseCanvas, 0, 0);
-    tctx.restore();
+
+    try {
+      const srcImg = baseCanvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, STAGE_SIZE, STAGE_SIZE);
+      const src = srcImg.data;
+      const topImg = tctx.createImageData(STAGE_SIZE, STAGE_SIZE);
+      const topData = topImg.data;
+      const botImg = bctx.getImageData(0, 0, STAGE_SIZE, STAGE_SIZE);
+      const botData = botImg.data;
+
+      // Порог маски человека + запас по ширине, чтобы не задеть плечи/других людей
+      const maxDx = halfW * 1.35;
+
+      for (let y = 0; y < STAGE_SIZE; y++) {
+        let minHeadX = STAGE_SIZE;
+        let maxHeadX = -1;
+
+        for (let x = 0; x < STAGE_SIZE; x++) {
+          const dx = x - mouthPx;
+          const dy = y - mouthPy;
+          // Повёрнутые координаты относительно линии рта: rx вдоль рта, ry перпендикулярно (ry <= 0 — верхняя половина головы)
+          const rx = dx * cosA + dy * sinA;
+          const ry = -dx * sinA + dy * cosA;
+          if (ry > 1 || Math.abs(rx) > maxDx) continue;
+
+          let alpha = 0;
+          if (personMask) {
+            const m = personMask[y * STAGE_SIZE + x];
+            if (m > 0.35) {
+              alpha = Math.min(1, (m - 0.35) / 0.3);
+            }
+          } else {
+            // Фолбэк без маски: аккуратный овал в повёрнутых координатах головы
+            const hHead = Math.max(120, mouthPy - topPx);
+            const nx = rx / halfW;
+            const ny = (ry + hHead * 0.45) / (hHead * 0.6);
+            const d2 = nx * nx + ny * ny;
+            if (d2 <= 1) alpha = d2 > 0.85 ? (1 - d2) / 0.15 : 1;
+          }
+
+          if (alpha > 0.02) {
+            const idx = (y * STAGE_SIZE + x) * 4;
+            topData[idx] = src[idx];
+            topData[idx + 1] = src[idx + 1];
+            topData[idx + 2] = src[idx + 2];
+            topData[idx + 3] = Math.round(alpha * 255);
+            if (x < minHeadX) minHeadX = x;
+            if (x > maxHeadX) maxHeadX = x;
+          }
+        }
+
+        // На bottomCanvas аккуратно заполняем ТОЛЬКО пиксели вырезанной головы фоном слева/справа от неё
+        if (minHeadX <= maxHeadX) {
+          const sampleL = Math.max(2, minHeadX - 10);
+          const sampleR = Math.min(STAGE_SIZE - 3, maxHeadX + 10);
+          const idxL = (y * STAGE_SIZE + sampleL) * 4;
+          const idxR = (y * STAGE_SIZE + sampleR) * 4;
+          const span = Math.max(1, maxHeadX - minHeadX);
+          for (let x = minHeadX; x <= maxHeadX; x++) {
+            const idx = (y * STAGE_SIZE + x) * 4;
+            const a = topData[idx + 3] / 255;
+            if (a <= 0.02) continue;
+            const t = (x - minHeadX) / span;
+            const bgR = src[idxL] * (1 - t) + src[idxR] * t;
+            const bgG = src[idxL + 1] * (1 - t) + src[idxR + 1] * t;
+            const bgB = src[idxL + 2] * (1 - t) + src[idxR + 2] * t;
+            botData[idx] = Math.round(botData[idx] * (1 - a) + bgR * a);
+            botData[idx + 1] = Math.round(botData[idx + 1] * (1 - a) + bgG * a);
+            botData[idx + 2] = Math.round(botData[idx + 2] * (1 - a) + bgB * a);
+          }
+        }
+      }
+
+      tctx.putImageData(topImg, 0, 0);
+      bctx.putImageData(botImg, 0, 0);
+    } catch {
+      tctx.drawImage(baseCanvas, 0, 0);
+    }
 
     bottomCanvas = bot;
     topCanvas = top;
@@ -529,20 +612,26 @@
   async function applyCharacter(url, savedCut) {
     activeImage = await loadImage(url);
     baseCanvas = makeSquareCanvas(activeImage);
-    if (savedCut && Number.isFinite(savedCut.mouthY)) {
+    // Всегда прогоняем локальную детекцию + сегментацию силуэта (быстро и пиксель-в-пиксель!)
+    const detected = await detectCut(baseCanvas);
+    const mask = detected.mask || null;
+    if (savedCut && Number.isFinite(savedCut.mouthY) && Number.isFinite(savedCut.angle)) {
       cutParams = {
+        mouthX: savedCut.mouthX ?? savedCut.centerX ?? 0.5,
         mouthY: savedCut.mouthY,
         centerX: savedCut.centerX || 0.5,
         headWidth: savedCut.headWidth || 0.52,
-        topY: savedCut.topY ?? 0.06
+        topY: savedCut.topY ?? 0.06,
+        angle: savedCut.angle || 0
       };
     } else {
-      cutParams = await detectCut(baseCanvas);
+      const { mask: _m, ...cleanCut } = detected;
+      cutParams = cleanCut;
       if (ORDER_ID && ORDER_K) {
         api('custom/cut', { method: 'POST', body: { id: ORDER_ID, k: ORDER_K, cutParams } }).catch(() => {});
       }
     }
-    buildLayers();
+    buildLayers(mask);
   }
 
   // ---------- render ----------
@@ -637,15 +726,18 @@
     animTilt += (targetTilt - animTilt) * k;
 
     ctx.clearRect(0, 0, STAGE_SIZE, STAGE_SIZE);
+    const pivotX = Math.round((cutParams.mouthX ?? cutParams.centerX) * STAGE_SIZE);
     const mouthPx = Math.round(cutParams.mouthY * STAGE_SIZE);
-    const pivotX = Math.round(cutParams.centerX * STAGE_SIZE);
+    const baseAngle = Number.isFinite(cutParams.angle) ? cutParams.angle : 0;
 
     if (animLift < 1.0) {
       ctx.drawImage(baseCanvas, 0, 0);
     } else {
       ctx.drawImage(bottomCanvas, 0, 0);
+      const liftX = Math.sin(baseAngle) * animLift;
+      const liftY = -Math.cos(baseAngle) * animLift;
       ctx.save();
-      ctx.translate(pivotX, mouthPx - animLift);
+      ctx.translate(pivotX + liftX, mouthPx + liftY);
       ctx.rotate(animTilt);
       ctx.translate(-pivotX, -mouthPx);
       ctx.drawImage(topCanvas, 0, 0);
