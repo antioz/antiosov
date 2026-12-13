@@ -96,13 +96,21 @@
   let audioBuffer = null;
   let audioSource = null;
   let analyser = null;
-  let freqData = null;
+  let timeData = null;
   let isPlaying = false;
   let playStartedAt = 0;
   let playDuration = 0;
   let phrases = [];
   let isRecording = false;
-  let smoothLevel = 0;
+
+  // 4-ступенчатая канадская анимация Терренса и Филлипа (1-в-1 из ng.js)
+  let targetState = 0;
+  let animLift = 0;
+  let animTilt = 0;
+  let tiltSign = 1;
+  let lastSwitch = 0;
+  let smoothedLevel = 0;
+  let lastTs = performance.now();
 
   const snowflakes = Array.from({ length: 42 }, () => ({
     x: Math.random() * STAGE_SIZE,
@@ -505,39 +513,65 @@
     ctx.restore();
   }
   function speechLevel() {
-    if (!isPlaying || !analyser || !freqData) return 0;
-    analyser.getByteFrequencyData(freqData);
-    let sum = 0; const bins = Math.min(28, freqData.length);
-    for (let i = 2; i < bins; i++) sum += freqData[i];
-    return Math.min(1, Math.max(0, (sum / Math.max(1, bins - 2) - 18) / 110));
+    if (!isPlaying || !analyser || !timeData) return 0;
+    analyser.getByteTimeDomainData(timeData);
+    let sumSq = 0;
+    for (let i = 0; i < timeData.length; i++) {
+      const v = (timeData[i] - 128) / 128;
+      sumSq += v * v;
+    }
+    const rms = Math.sqrt(sumSq / timeData.length);
+    return Math.min(1, Math.max(0, (rms - 0.012) * 5.6));
   }
   function renderFrame(now) {
     requestAnimationFrame(renderFrame);
+    const dt = Math.min(0.05, (now - lastTs) / 1000);
+    lastTs = now;
     if (stageBox.hidden || !activeImage || !bottomCanvas || !topCanvas) return;
-    ctx.clearRect(0, 0, STAGE_SIZE, STAGE_SIZE);
-    smoothLevel += (speechLevel() - smoothLevel) * 0.32;
-    const mouthPx = Math.round(cutParams.mouthY * STAGE_SIZE);
-    const pivotX = Math.round(cutParams.centerX * STAGE_SIZE);
-    const halfW = Math.round((cutParams.headWidth * STAGE_SIZE) / 2);
-    const lift = smoothLevel * 32, tilt = (smoothLevel * 4.8 * Math.PI) / 180;
 
-    ctx.drawImage(bottomCanvas, 0, 0);
+    const raw = speechLevel();
+    smoothedLevel = smoothedLevel * 0.45 + raw * 0.55;
 
-    if (lift > 2) {
-      ctx.save();
-      ctx.fillStyle = '#180d10';
-      ctx.beginPath();
-      ctx.ellipse(pivotX, mouthPx - lift * 0.32, halfW * 0.38, lift * 0.58, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
+    if (!isPlaying) {
+      targetState = 0;
+    } else if (now - lastSwitch >= 68) {
+      let nextState = 0;
+      if (smoothedLevel > 0.46) nextState = 3;
+      else if (smoothedLevel > 0.24) nextState = 2;
+      else if (smoothedLevel > 0.08) nextState = 1;
+      else nextState = 0;
+
+      if (nextState !== targetState) {
+        if (nextState >= 2 && targetState < 2) {
+          tiltSign = (Math.floor(now / 180) % 2 === 0) ? 1 : -1;
+        }
+        targetState = nextState;
+        lastSwitch = now;
+      }
     }
 
-    ctx.save();
-    ctx.translate(pivotX, mouthPx - lift);
-    ctx.rotate(tilt);
-    ctx.translate(-pivotX, -mouthPx);
-    ctx.drawImage(topCanvas, 0, 0);
-    ctx.restore();
+    const stateFrac = [0, 0.34, 0.68, 1.0][targetState];
+    const targetLift = stateFrac * 36;
+    const targetTilt = (stateFrac * 5.5 * tiltSign * Math.PI) / 180;
+    const k = 1 - Math.exp(-32 * dt);
+    animLift += (targetLift - animLift) * k;
+    animTilt += (targetTilt - animTilt) * k;
+
+    ctx.clearRect(0, 0, STAGE_SIZE, STAGE_SIZE);
+    const mouthPx = Math.round(cutParams.mouthY * STAGE_SIZE);
+    const pivotX = Math.round(cutParams.centerX * STAGE_SIZE);
+
+    if (animLift < 1.0) {
+      ctx.drawImage(baseCanvas, 0, 0);
+    } else {
+      ctx.drawImage(bottomCanvas, 0, 0);
+      ctx.save();
+      ctx.translate(pivotX, mouthPx - animLift);
+      ctx.rotate(animTilt);
+      ctx.translate(-pivotX, -mouthPx);
+      ctx.drawImage(topCanvas, 0, 0);
+      ctx.restore();
+    }
 
     if (snowOn) {
       ctx.save(); ctx.fillStyle = 'rgba(255,255,255,0.82)';
@@ -575,8 +609,8 @@
     if (ac.state === 'suspended') await ac.resume();
     const src = ac.createBufferSource();
     src.buffer = audioBuffer;
-    analyser = ac.createAnalyser(); analyser.fftSize = 256;
-    freqData = new Uint8Array(analyser.frequencyBinCount);
+    analyser = ac.createAnalyser(); analyser.fftSize = 512;
+    timeData = new Uint8Array(analyser.fftSize);
     src.connect(analyser); analyser.connect(ac.destination);
     audioSource = src; playStartedAt = ac.currentTime; playDuration = audioBuffer.duration;
     isPlaying = true; playOverlay.hidden = true;
@@ -605,8 +639,8 @@
       if (ac.state === 'suspended') await ac.resume();
       const dest = ac.createMediaStreamDestination();
       const src = ac.createBufferSource(); src.buffer = audioBuffer;
-      analyser = ac.createAnalyser(); analyser.fftSize = 256;
-      freqData = new Uint8Array(analyser.frequencyBinCount);
+      analyser = ac.createAnalyser(); analyser.fftSize = 512;
+      timeData = new Uint8Array(analyser.fftSize);
       src.connect(analyser); analyser.connect(dest); analyser.connect(ac.destination);
       const combined = new MediaStream([...canvas.captureStream(30).getVideoTracks(), ...dest.stream.getAudioTracks()]);
       const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus') ? 'video/webm;codecs=vp9,opus' : 'video/webm';

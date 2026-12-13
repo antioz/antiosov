@@ -2,7 +2,6 @@
   'use strict';
 
   const STAGE_SIZE = 720;
-  const PROMO_TEXT = 'Эй! Теперь ты можешь сделать такую открытку со своей фотографией и своим текстом, взять да порадовать друзей и близких.';
 
   const HEROES = {
     antiosov: {
@@ -10,6 +9,7 @@
       bottom: '/products/ng-2027/hero-bottom.jpg',
       top: '/products/ng-2027/hero-top.png',
       audio: '/products/ng-2027/promo-antiosov.mp3',
+      animStyle: 'terrance',
       pivot: [0.562, 0.578],
       maxLift: 36,
       maxTiltDeg: 5.5,
@@ -17,9 +17,8 @@
     },
     cat: {
       base: '/products/ng-2027/cat-ny.jpg',
-      bottom: '/products/ng-2027/cat-bottom.jpg',
-      top: '/products/ng-2027/cat-top.png',
       audio: '/products/ng-2027/promo-kisa.mp3',
+      animStyle: 'catMouth',
       pivot: [0.522, 0.558],
       maxLift: 14,
       maxTiltDeg: 0,
@@ -39,6 +38,7 @@
 
     let imgBase = null, imgBottom = null, imgTop = null;
     const loadImg = (src) => new Promise((r) => {
+      if (!src) return r(null);
       const i = new Image();
       i.onload = () => r(i);
       i.onerror = () => r(null);
@@ -48,98 +48,205 @@
     loadImg(hero.bottom).then((i) => { imgBottom = i; });
     loadImg(hero.top).then((i) => { imgTop = i; });
 
-    const snowflakes = Array.from({ length: 42 }, () => ({
-      x: Math.random() * STAGE_SIZE,
-      y: Math.random() * STAGE_SIZE,
-      r: 1.4 + Math.random() * 2.6,
-      vy: 0.4 + Math.random() * 0.9,
-      vx: (Math.random() - 0.5) * 0.35,
-      phase: Math.random() * Math.PI * 2
+    const flakes = Array.from({ length: 24 }, (_, i) => ({
+      x: (i * 73) % STAGE_SIZE,
+      y: (i * 137) % STAGE_SIZE,
+      r: 1.2 + (i % 4) * 0.6,
+      vy: 14 + (i % 5) * 6,
+      vx: -4 + (i % 3) * 4,
+      phase: i * 0.9,
+      alpha: 0.2 + (i % 4) * 0.09
     }));
-
-    const phrases = [
-      { text: 'Эй! Теперь ты можешь сделать такую открытку', start: 0, end: 0.36 },
-      { text: 'со своей фотографией и своим текстом,', start: 0.36, end: 0.68 },
-      { text: 'взять да порадовать друзей и близких.', start: 0.68, end: 1 }
-    ];
 
     let audioCtx = null;
     let audioBuffer = null;
     let audioSource = null;
     let analyser = null;
-    let freqData = null;
+    let timeData = null;
     let isPlaying = false;
-    let playStartedAt = 0;
-    let playDuration = 0;
-    let smoothLevel = 0;
 
-    function drawBubble(text) {
-      ctx.save();
-      ctx.font = '500 22px Inter, -apple-system, sans-serif';
-      const maxW = 540, words = text.split(' '), lines = [];
-      let cur = '';
-      for (const w of words) {
-        const t = cur ? cur + ' ' + w : w;
-        if (ctx.measureText(t).width > maxW - 36 && cur) { lines.push(cur); cur = w; } else cur = t;
+    // 4-ступенчатая канадская анимация Терренса и Филлипа (1-в-1 из ng.js)
+    let targetState = 0;
+    let animLift = 0;
+    let animTilt = 0;
+    let tiltSign = 1;
+    let lastSwitch = 0;
+    let smoothedLevel = 0;
+    let lastTs = performance.now();
+
+    function getLevel() {
+      if (!isPlaying || !analyser || !timeData) return 0;
+      analyser.getByteTimeDomainData(timeData);
+      let sumSq = 0;
+      for (let i = 0; i < timeData.length; i++) {
+        const v = (timeData[i] - 128) / 128;
+        sumSq += v * v;
       }
-      if (cur) lines.push(cur);
-      const lineH = 29, padX = 20, padY = 14;
-      const bw = Math.min(maxW, Math.max(...lines.map((l) => ctx.measureText(l).width)) + padX * 2);
-      const bh = lines.length * lineH + padY * 2;
-      const bx = Math.max(24, Math.min(STAGE_SIZE - bw - 24, STAGE_SIZE / 2 - bw / 2)), by = 22;
-      ctx.fillStyle = 'rgba(255,255,255,0.96)';
-      ctx.strokeStyle = '#111';
+      const rms = Math.sqrt(sumSq / timeData.length);
+      return Math.min(1, Math.max(0, (rms - 0.012) * 5.6));
+    }
+
+    function drawCatCartoonMouth(dropPx) {
+      const S = STAGE_SIZE;
+      const leftX = 0.520 * S;
+      const rightX = 0.576 * S;
+      const topY = 0.544 * S;
+      const botY = 0.558 * S + dropPx;
+
+      ctx.save();
+      ctx.fillStyle = '#6b7477';
+      ctx.fillRect(0.505 * S, 0.540 * S, 0.090 * S, 0.044 * S);
+
+      ctx.strokeStyle = '#0e0e0e';
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(0.545 * S, 0.533 * S);
+      ctx.lineTo(0.545 * S, topY + 2);
+      ctx.stroke();
+
+      const mw = rightX - leftX;
+      const mh = (botY + 3) - topY;
+      const r = Math.min(11, mh * 0.45);
+      ctx.beginPath();
+      ctx.moveTo(leftX + r, topY);
+      ctx.lineTo(rightX - r, topY);
+      ctx.quadraticCurveTo(rightX, topY, rightX, topY + r);
+      ctx.lineTo(rightX, topY + mh - r);
+      ctx.quadraticCurveTo(rightX, topY + mh, rightX - r, topY + mh);
+      ctx.lineTo(leftX + r, topY + mh);
+      ctx.quadraticCurveTo(leftX, topY + mh, leftX, topY + mh - r);
+      ctx.lineTo(leftX, topY + r);
+      ctx.quadraticCurveTo(leftX, topY, leftX + r, topY);
+      ctx.closePath();
+      ctx.fillStyle = '#301216';
+      ctx.fill();
+
+      if (dropPx >= 5) {
+        ctx.save();
+        ctx.clip();
+        ctx.beginPath();
+        ctx.ellipse((leftX + rightX) * 0.5, botY + 2, mw * 0.34, Math.min(8, dropPx * 0.55), 0, Math.PI, Math.PI * 2);
+        ctx.fillStyle = '#d66c72';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#0e0e0e';
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#0e0e0e';
+      ctx.stroke();
+
+      const ty = botY + 1;
+      ctx.fillStyle = '#f8f8f5';
+      ctx.strokeStyle = '#0e0e0e';
       ctx.lineWidth = 2;
-      ctx.fillRect(bx, by, bw, bh);
-      ctx.strokeRect(bx, by, bw, bh);
-      ctx.fillStyle = '#111';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      lines.forEach((line, i) => ctx.fillText(line, bx + bw / 2, by + padY + lineH * (i + 0.5)));
+      ctx.lineJoin = 'round';
+
+      ctx.beginPath();
+      ctx.moveTo(leftX + 4, ty);
+      ctx.lineTo(leftX + 8.5, ty - 10.5);
+      ctx.lineTo(leftX + 14, ty);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(rightX - 14, ty);
+      ctx.lineTo(rightX - 8.5, ty - 10.5);
+      ctx.lineTo(rightX - 4, ty);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      for (const tx of [leftX + 16, leftX + 22, leftX + 28]) {
+        ctx.fillRect(tx, ty - 5, 4.2, 5);
+        ctx.strokeRect(tx, ty - 5, 4.2, 5);
+      }
+
+      ctx.beginPath();
+      ctx.strokeStyle = '#0e0e0e';
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+      ctx.moveTo(0.509 * S, botY + 13);
+      ctx.quadraticCurveTo(0.548 * S, botY - 4, 0.589 * S, botY + 11);
+      ctx.stroke();
       ctx.restore();
     }
 
-    function speechLevel() {
-      if (!isPlaying || !analyser || !freqData) return 0;
-      analyser.getByteFrequencyData(freqData);
-      let sum = 0; const bins = Math.min(28, freqData.length);
-      for (let i = 2; i < bins; i++) sum += freqData[i];
-      return Math.min(1, Math.max(0, (sum / Math.max(1, bins - 2) - 18) / 110));
-    }
-
     function render(now) {
-      requestAnimationFrame(render);
-      ctx.clearRect(0, 0, STAGE_SIZE, STAGE_SIZE);
-      smoothLevel += (speechLevel() - smoothLevel) * 0.34;
+      const dt = Math.min(0.05, (now - lastTs) / 1000);
+      lastTs = now;
 
-      if (imgBottom && imgTop) {
+      const raw = getLevel();
+      smoothedLevel = smoothedLevel * 0.45 + raw * 0.55;
+
+      if (!isPlaying) {
+        targetState = 0;
+      } else if (now - lastSwitch >= 68) {
+        let nextState = 0;
+        if (smoothedLevel > 0.46) nextState = 3;
+        else if (smoothedLevel > 0.24) nextState = 2;
+        else if (smoothedLevel > 0.08) nextState = 1;
+        else nextState = 0;
+
+        if (nextState !== targetState) {
+          if (nextState >= 2 && targetState < 2) {
+            tiltSign = (Math.floor(now / 180) % 2 === 0) ? 1 : -1;
+          }
+          targetState = nextState;
+          lastSwitch = now;
+        }
+      }
+
+      const stateFrac = [0, 0.34, 0.68, 1.0][targetState];
+      const targetLift = stateFrac * hero.maxLift;
+      const targetTilt = (stateFrac * hero.maxTiltDeg * tiltSign * Math.PI) / 180;
+
+      const k = 1 - Math.exp(-32 * dt);
+      animLift += (targetLift - animLift) * k;
+      animTilt += (targetTilt - animTilt) * k;
+
+      ctx.clearRect(0, 0, STAGE_SIZE, STAGE_SIZE);
+
+      if (hero.animStyle === 'catMouth') {
+        if (imgBase) {
+          ctx.drawImage(imgBase, 0, 0, STAGE_SIZE, STAGE_SIZE);
+          if (animLift >= 1.2) drawCatCartoonMouth(animLift);
+        }
+      } else if (animLift < 1.0 || !imgBottom || !imgTop) {
+        if (imgBase) ctx.drawImage(imgBase, 0, 0, STAGE_SIZE, STAGE_SIZE);
+      } else {
+        ctx.drawImage(imgBottom, 0, 0, STAGE_SIZE, STAGE_SIZE);
         const px = hero.pivot[0] * STAGE_SIZE;
         const py = hero.pivot[1] * STAGE_SIZE;
-        const lift = smoothLevel * hero.maxLift;
-        const tilt = (smoothLevel * hero.maxTiltDeg * Math.PI) / 180;
-        ctx.drawImage(imgBottom, 0, 0, STAGE_SIZE, STAGE_SIZE);
         ctx.save();
-        ctx.translate(px, py - lift);
-        ctx.rotate(tilt);
+        ctx.translate(px, py - animLift);
+        ctx.rotate(animTilt);
         ctx.translate(-px, -py);
         ctx.drawImage(imgTop, 0, 0, STAGE_SIZE, STAGE_SIZE);
         ctx.restore();
-      } else if (imgBase) {
-        ctx.drawImage(imgBase, 0, 0, STAGE_SIZE, STAGE_SIZE);
       }
 
       if (hero.snow) {
         ctx.save();
-        ctx.fillStyle = 'rgba(255,255,255,0.82)';
-        for (const s of snowflakes) {
-          s.y += s.vy; s.x += s.vx + Math.sin(now * 0.001 + s.phase) * 0.35;
-          if (s.y > STAGE_SIZE + 6) { s.y = -6; s.x = Math.random() * STAGE_SIZE; }
-          if (s.x < -6) s.x = STAGE_SIZE + 6;
-          if (s.x > STAGE_SIZE + 6) s.x = -6;
-          ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+        for (const f of flakes) {
+          f.y += f.vy * dt;
+          f.x += (f.vx + Math.sin(now * 0.0012 + f.phase) * 5) * dt;
+          if (f.y > STAGE_SIZE + 8) { f.y = -8; f.x = (f.x + 173) % STAGE_SIZE; }
+          if (f.x < -8) f.x = STAGE_SIZE + 8;
+          if (f.x > STAGE_SIZE + 8) f.x = -8;
+          ctx.fillStyle = `rgba(255,255,255,${f.alpha})`;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fill();
         }
         ctx.restore();
       }
+
+      requestAnimationFrame(render);
     }
     requestAnimationFrame(render);
 
@@ -170,13 +277,11 @@
       const src = ac.createBufferSource();
       src.buffer = buf;
       analyser = ac.createAnalyser();
-      analyser.fftSize = 256;
-      freqData = new Uint8Array(analyser.frequencyBinCount);
+      analyser.fftSize = 512;
+      timeData = new Uint8Array(analyser.fftSize);
       src.connect(analyser);
       analyser.connect(ac.destination);
       audioSource = src;
-      playStartedAt = ac.currentTime;
-      playDuration = buf.duration;
       isPlaying = true;
       playOverlay.hidden = true;
       src.onended = () => {
