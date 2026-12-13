@@ -411,7 +411,7 @@
         return { landmarker, segmenter };
       })();
     }
-    return Promise.race([mpTasksPromise, sleep(6000).then(() => null)]);
+    return Promise.race([mpTasksPromise, sleep(12000).then(() => null)]);
   }
 
   function extractPersonMask(segmenter, srcCanvas, nosePt) {
@@ -471,11 +471,13 @@
       const leftCheek = pts[234];
       const rightCheek = pts[454];
       const forehead = pts[10];
+      const faceLeft = Math.min(pts[234].x, pts[93].x, pts[132].x, pts[58].x, pts[172].x);
+      const faceRight = Math.max(pts[454].x, pts[323].x, pts[361].x, pts[288].x, pts[397].x);
       const mouthX = (upperLip.x + lowerLip.x) / 2;
       const mouthY = (upperLip.y + lowerLip.y) / 2;
-      const centerX = (leftCheek.x + rightCheek.x) / 2;
-      const faceW = Math.hypot(rightCheek.x - leftCheek.x, rightCheek.y - leftCheek.y);
-      const headWidth = Math.min(0.84, Math.max(0.30, faceW * 1.42));
+      const centerX = (faceLeft + faceRight) / 2;
+      const faceW = Math.max(faceRight - faceLeft, Math.hypot(rightCheek.x - leftCheek.x, rightCheek.y - leftCheek.y));
+      const headWidth = Math.min(0.88, Math.max(0.32, faceW * 1.48));
       const topY = Math.max(0.02, forehead.y - faceW * 0.65);
       // Точный угол наклона рта (ограничиваем ±35° от артефактов)
       let angle = Math.atan2(rightMouth.y - leftMouth.y, rightMouth.x - leftMouth.x);
@@ -486,6 +488,9 @@
         mouthX: Math.min(0.80, Math.max(0.20, mouthX)),
         mouthY: Math.min(0.82, Math.max(0.30, mouthY)),
         centerX: Math.min(0.75, Math.max(0.25, centerX)),
+        faceLeft: Math.max(0.02, faceLeft),
+        faceRight: Math.min(0.98, faceRight),
+        faceW,
         headWidth,
         topY,
         angle,
@@ -527,106 +532,188 @@
     return { mouthX: 0.5, mouthY: 0.56, centerX: 0.5, headWidth: 0.52, topY: 0.06, angle: 0, mask: null };
   }
 
+  function medianNum(arr) {
+    if (!arr.length) return 128;
+    arr.sort((a, b) => a - b);
+    return arr[arr.length >> 1];
+  }
+
   // Попиксельный вырез головы по реальному силуэту (Selfie Segmenter) + наклонный срез ровно по рту!
   function buildLayers(personMask) {
     if (!baseCanvas) return;
-    const mouthPx = Math.round((cutParams.mouthX ?? cutParams.centerX) * STAGE_SIZE);
-    const mouthPy = Math.round(cutParams.mouthY * STAGE_SIZE);
+    const S = STAGE_SIZE;
+    const mouthPx = Math.round((cutParams.mouthX ?? cutParams.centerX) * S);
+    const mouthPy = Math.round(cutParams.mouthY * S);
+    const centerPx = Math.round((cutParams.centerX ?? 0.5) * S);
     const angle = Number.isFinite(cutParams.angle) ? cutParams.angle : 0;
     const sinA = Math.sin(angle);
     const cosA = Math.cos(angle);
-    const halfW = Math.round((cutParams.headWidth * STAGE_SIZE) / 2);
-    const topPx = Math.max(0, Math.round((cutParams.topY ?? 0.05) * STAGE_SIZE));
+    const halfW = Math.round((cutParams.headWidth * S) / 2);
+    const faceWPx = Math.round((cutParams.faceW || (cutParams.headWidth / 1.48)) * S);
+    const faceLeftPx = Math.round((cutParams.faceLeft ?? (centerPx / S - (faceWPx / S) * 0.5)) * S);
+    const faceRightPx = Math.round((cutParams.faceRight ?? (centerPx / S + (faceWPx / S) * 0.5)) * S);
+    const topPx = Math.max(0, Math.round((cutParams.topY ?? 0.05) * S));
 
     const bot = document.createElement('canvas');
-    bot.width = STAGE_SIZE; bot.height = STAGE_SIZE;
+    bot.width = S; bot.height = S;
     const bctx = bot.getContext('2d');
     bctx.drawImage(baseCanvas, 0, 0);
 
     const top = document.createElement('canvas');
-    top.width = STAGE_SIZE; top.height = STAGE_SIZE;
+    top.width = S; top.height = S;
     const tctx = top.getContext('2d');
 
     try {
-      const srcImg = baseCanvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, STAGE_SIZE, STAGE_SIZE);
+      const srcImg = baseCanvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, S, S);
       const src = srcImg.data;
-      const topImg = tctx.createImageData(STAGE_SIZE, STAGE_SIZE);
+      const topImg = tctx.createImageData(S, S);
       const topData = topImg.data;
-      const botImg = bctx.getImageData(0, 0, STAGE_SIZE, STAGE_SIZE);
+      const botImg = bctx.getImageData(0, 0, S, S);
       const botData = botImg.data;
 
-      // Ограничиваем ширину по реальной геометрии головы (у рта — ширина челюсти, выше — до ушей/волос),
-      // чтобы плечо или воротник на уровне рта НИКОГДА не попадали в вырез головы!
       const headH = Math.max(120, mouthPy - topPx);
+      const upperMaxHalf = Math.max(halfW * 1.18, faceWPx * 0.98);
+      const rowMinX = new Int32Array(S).fill(S);
+      const rowMaxX = new Int32Array(S).fill(-1);
 
-      for (let y = 0; y < STAGE_SIZE; y++) {
-        let minHeadX = STAGE_SIZE;
-        let maxHeadX = -1;
-
-        for (let x = 0; x < STAGE_SIZE; x++) {
+      // 1. Вырезаем верхнюю часть головы (100% щёк, ушей и волос/колпака, без обрезки по щеке!)
+      for (let y = 0; y < S; y++) {
+        for (let x = 0; x < S; x++) {
           const dx = x - mouthPx;
           const dy = y - mouthPy;
-          // Повёрнутые координаты относительно линии рта: rx вдоль рта, ry перпендикулярно (ry <= 0 — верхняя половина головы)
           const rx = dx * cosA + dy * sinA;
           const ry = -dx * sinA + dy * cosA;
-          if (ry > 1) continue;
+          if (ry > 0.5) continue;
 
-          // Сужаем допустимую ширину у самого рта (челюсть), расширяем к ушам и колпаку
           const upFrac = Math.min(1, Math.max(0, -ry / headH));
-          const allowedHalfW = halfW * (0.64 + 0.36 * Math.sin(upFrac * Math.PI * 0.72));
-          if (Math.abs(rx) > allowedHalfW) continue;
+          const expand = Math.sin(upFrac * Math.PI * 0.65);
+          const halfSpan = faceWPx * 0.66 + (upperMaxHalf - faceWPx * 0.66) * expand;
+          const boundL = Math.min(faceLeftPx - faceWPx * 0.22, centerPx - halfSpan);
+          const boundR = Math.max(faceRightPx + faceWPx * 0.22, centerPx + halfSpan);
+          if (x < boundL || x > boundR) continue;
 
           let alpha = 0;
           if (personMask) {
-            const m = personMask[y * STAGE_SIZE + x];
-            if (m > 0.48) {
-              alpha = Math.min(1, (m - 0.48) / 0.25);
+            const m = personMask[y * S + x];
+            if (m > 0.42) alpha = Math.min(1, (m - 0.42) / 0.22);
+            // Страхуем внутреннюю область лица (очки, блики), чтобы внутри лица не было дыр
+            if (x >= faceLeftPx && x <= faceRightPx && ry >= -faceWPx * 0.85) {
+              alpha = Math.max(alpha, 1);
             }
           } else {
-            // Фолбэк без маски: аккуратный овал в повёрнутых координатах головы
-            const nx = rx / allowedHalfW;
-            const ny = (ry + headH * 0.45) / (headH * 0.6);
+            const nx = (x - centerPx) / Math.max(1, halfSpan);
+            const ny = (ry + headH * 0.45) / (headH * 0.62);
             const d2 = nx * nx + ny * ny;
             if (d2 <= 1) alpha = d2 > 0.85 ? (1 - d2) / 0.15 : 1;
           }
 
           if (alpha > 0.02) {
-            const idx = (y * STAGE_SIZE + x) * 4;
+            const idx = (y * S + x) * 4;
             topData[idx] = src[idx];
             topData[idx + 1] = src[idx + 1];
             topData[idx + 2] = src[idx + 2];
             topData[idx + 3] = Math.round(alpha * 255);
-            if (x < minHeadX) minHeadX = x;
-            if (x > maxHeadX) maxHeadX = x;
+            if (x < rowMinX[y]) rowMinX[y] = x;
+            if (x > rowMaxX[y]) rowMaxX[y] = x;
           }
         }
+      }
 
-        // На bottomCanvas расширяем зону очистки на +10px по краям (у рта +4px, чтобы не вылезать на плечи!)
-        if (minHeadX <= maxHeadX) {
-          const dyMouth = Math.max(0, mouthPy - y);
-          const pad = dyMouth < 36 ? 4 : 12;
-          const fillL = Math.max(0, minHeadX - pad);
-          const fillR = Math.min(STAGE_SIZE - 1, maxHeadX + pad);
-          const sampleL = Math.max(2, fillL - 10);
-          const sampleR = Math.min(STAGE_SIZE - 3, fillR + 10);
-          const idxL = (y * STAGE_SIZE + sampleL) * 4;
-          const idxR = (y * STAGE_SIZE + sampleR) * 4;
-          const span = Math.max(1, fillR - fillL);
-          for (let x = fillL; x <= fillR; x++) {
-            const dx = x - mouthPx;
-            const dy = y - mouthPy;
-            const ry = -dx * sinA + dy * cosA;
-            if (ry > 1) continue;
-            const idx = (y * STAGE_SIZE + x) * 4;
-            const t = (x - fillL) / span;
-            const edge = Math.min(1, Math.min(x - fillL, fillR - x) / 4);
-            const bgR = src[idxL] * (1 - t) + src[idxR] * t;
-            const bgG = src[idxL + 1] * (1 - t) + src[idxR + 1] * t;
-            const bgB = src[idxL + 2] * (1 - t) + src[idxR + 2] * t;
-            botData[idx] = Math.round(botData[idx] * (1 - edge) + bgR * edge);
-            botData[idx + 1] = Math.round(botData[idx + 1] * (1 - edge) + bgG * edge);
-            botData[idx + 2] = Math.round(botData[idx + 2] * (1 - edge) + bgB * edge);
-          }
+      // 2. Собираем глобальный медианный цвет чистого фона (где personMask < 0.08)
+      const gR = [], gG = [], gB = [];
+      const bgMaxY = Math.min(S - 4, Math.max(100, mouthPy));
+      for (let y = 6; y < bgMaxY; y += 6) {
+        for (let x = 6; x < S - 6; x += 6) {
+          const isBg = personMask ? personMask[y * S + x] < 0.08 : (x < S * 0.14 || x > S * 0.86);
+          if (!isBg) continue;
+          const idx = (y * S + x) * 4;
+          gR.push(src[idx]); gG.push(src[idx + 1]); gB.push(src[idx + 2]);
+        }
+      }
+      const globalBg = [medianNum(gR), medianNum(gG), medianNum(gB)];
+
+      // 3. Для каждой строки ищем ЧИСТЫЙ фон слева и справа (пропуская кожу/плечи/ореол, медиана против искр!)
+      const rowBgL = new Array(S).fill(null);
+      const rowBgR = new Array(S).fill(null);
+      const sampleCleanBg = (y, startX, step) => {
+        let x = startX;
+        // Сначала выходим за пределы силуэта человека
+        if (personMask) {
+          while (x >= 2 && x < S - 2 && personMask[y * S + x] >= 0.08) x += step;
+          x += step * 5; // отступаем от края маски, чтобы не цеплять ореол кожи/волос
+        }
+        const rs = [], gs = [], bs = [];
+        for (let tries = 0; tries < 40 && rs.length < 18 && x >= 2 && x < S - 2; tries++, x += step) {
+          if (personMask && personMask[y * S + x] >= 0.08) continue;
+          const idx = (y * S + x) * 4;
+          rs.push(src[idx]); gs.push(src[idx + 1]); bs.push(src[idx + 2]);
+        }
+        if (rs.length < 4) return null;
+        return [medianNum(rs), medianNum(gs), medianNum(bs)];
+      };
+
+      for (let y = 0; y < S; y++) {
+        if (rowMinX[y] > rowMaxX[y]) continue;
+        const l = sampleCleanBg(y, rowMinX[y] - 6, -1);
+        const r = sampleCleanBg(y, rowMaxX[y] + 6, 1);
+        rowBgL[y] = l || r;
+        rowBgR[y] = r || l;
+      }
+
+      // Заполняем возможные пропуски ближайшей валидной строкой сверху, затем снизу, затем globalBg
+      let lastL = null, lastR = null;
+      for (let y = 0; y < S; y++) {
+        if (rowBgL[y]) lastL = rowBgL[y]; else if (lastL) rowBgL[y] = lastL;
+        if (rowBgR[y]) lastR = rowBgR[y]; else if (lastR) rowBgR[y] = lastR;
+      }
+      lastL = null; lastR = null;
+      for (let y = S - 1; y >= 0; y--) {
+        if (rowBgL[y]) lastL = rowBgL[y]; else rowBgL[y] = lastL || globalBg;
+        if (rowBgR[y]) lastR = rowBgR[y]; else rowBgR[y] = lastR || globalBg;
+      }
+
+      // 4. Сглаживаем цвета фона по вертикали (убираем любые горизонтальные полосы!)
+      const smoothL = new Array(S);
+      const smoothR = new Array(S);
+      const win = 12;
+      for (let y = 0; y < S; y++) {
+        let lr = 0, lg = 0, lb = 0, rr = 0, rg = 0, rb = 0, cnt = 0;
+        const y0 = Math.max(0, y - win);
+        const y1 = Math.min(S - 1, y + win);
+        for (let yy = y0; yy <= y1; yy++) {
+          const cl = rowBgL[yy] || globalBg;
+          const cr = rowBgR[yy] || globalBg;
+          lr += cl[0]; lg += cl[1]; lb += cl[2];
+          rr += cr[0]; rg += cr[1]; rb += cr[2];
+          cnt++;
+        }
+        smoothL[y] = [lr / cnt, lg / cnt, lb / cnt];
+        smoothR[y] = [rr / cnt, rg / cnt, rb / cnt];
+      }
+
+      // 5. Закрашиваем область головы на bottomCanvas чистым сглаженным фоном
+      for (let y = 0; y < S; y++) {
+        if (rowMinX[y] > rowMaxX[y]) continue;
+        const pad = 5;
+        const fillL = Math.max(0, rowMinX[y] - pad);
+        const fillR = Math.min(S - 1, rowMaxX[y] + pad);
+        const span = Math.max(1, fillR - fillL);
+        const bgL = smoothL[y];
+        const bgR = smoothR[y];
+        for (let x = fillL; x <= fillR; x++) {
+          const dx = x - mouthPx;
+          const dy = y - mouthPy;
+          const ry = -dx * sinA + dy * cosA;
+          if (ry > 0.5) continue;
+          const idx = (y * S + x) * 4;
+          const t = (x - fillL) / span;
+          const edge = Math.min(1, Math.min(x - fillL, fillR - x) / 4);
+          const bgRCh = bgL[0] * (1 - t) + bgR[0] * t;
+          const bgGCh = bgL[1] * (1 - t) + bgR[1] * t;
+          const bgBCh = bgL[2] * (1 - t) + bgR[2] * t;
+          botData[idx] = Math.round(botData[idx] * (1 - edge) + bgRCh * edge);
+          botData[idx + 1] = Math.round(botData[idx + 1] * (1 - edge) + bgGCh * edge);
+          botData[idx + 2] = Math.round(botData[idx + 2] * (1 - edge) + bgBCh * edge);
         }
       }
 
@@ -657,11 +744,14 @@
     const mask = detected.mask || null;
     if (savedCut && Number.isFinite(savedCut.mouthY) && Number.isFinite(savedCut.angle)) {
       cutParams = {
-        mouthX: savedCut.mouthX ?? savedCut.centerX ?? 0.5,
+        mouthX: savedCut.mouthX ?? savedCut.centerX ?? detected.mouthX ?? 0.5,
         mouthY: savedCut.mouthY,
-        centerX: savedCut.centerX || 0.5,
-        headWidth: savedCut.headWidth || 0.52,
-        topY: savedCut.topY ?? 0.06,
+        centerX: savedCut.centerX ?? detected.centerX ?? 0.5,
+        faceLeft: savedCut.faceLeft ?? detected.faceLeft,
+        faceRight: savedCut.faceRight ?? detected.faceRight,
+        faceW: savedCut.faceW ?? detected.faceW,
+        headWidth: savedCut.headWidth || detected.headWidth || 0.52,
+        topY: savedCut.topY ?? detected.topY ?? 0.06,
         angle: savedCut.angle || 0
       };
     } else {
