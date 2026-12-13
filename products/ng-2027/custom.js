@@ -9,6 +9,7 @@
   const ORDER_ID = (qs.get('id') || '').toLowerCase();
   const ORDER_K = qs.get('k') || '';
   const VIEW_CARD = (qs.get('c') || '').toLowerCase();
+  const DEMO_CODE = qs.get('demo') || '';
 
   const form = $('ct-form');
   const stageBox = $('ct-stage');
@@ -1119,6 +1120,9 @@
   }
 
   // ---------- order submit ----------
+  if (DEMO_CODE && submitBtn) {
+    submitBtn.textContent = 'Сделать (демо без оплаты)';
+  }
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     showError('');
@@ -1127,11 +1131,11 @@
     const text = textInput ? textInput.value.trim() : '';
     if (MODE === 'greet' && text.length < 2) { showError('Напишите хотя бы пару слов для поздравления.'); textInput.focus(); return; }
     const email = emailInput.value.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { showError('Укажите e-mail — на него придёт чек.'); emailInput.focus(); return; }
-    if (!offerCheck.checked || !consentCheck.checked) { showError('Нужно принять оферту и согласие на обработку данных.'); return; }
+    if (!DEMO_CODE && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { showError('Укажите e-mail — на него придёт чек.'); emailInput.focus(); return; }
+    if (!DEMO_CODE && (!offerCheck.checked || !consentCheck.checked)) { showError('Нужно принять оферту и согласие на обработку данных.'); return; }
     submitBtn.disabled = true;
     const oldLabel = submitBtn.textContent;
-    submitBtn.textContent = 'Перехожу к оплате…';
+    submitBtn.textContent = DEMO_CODE ? 'Создаю демо-открытку…' : 'Перехожу к оплате…';
     const slowTimer = setTimeout(() => {
       submitBtn.textContent = 'Подключаюсь… (с VPN может быть долго)';
     }, 4000);
@@ -1140,7 +1144,11 @@
         method: 'POST',
         timeoutMs: 25000,
         body: {
-          mode: MODE, email, offer: true, consent: true,
+          mode: MODE,
+          demo: DEMO_CODE || undefined,
+          email: email || (DEMO_CODE ? 'demo@antiosov.ru' : ''),
+          offer: true,
+          consent: true,
           name: nameInput.value.trim(),
           sender: senderInput ? senderInput.value.trim() : '',
           text, voiceId: selectedVoiceId,
