@@ -42,7 +42,6 @@
     </div>
 
     <div id="ct-error" class="notice err ng-error" hidden></div>
-    <button type="button" id="ct-refund" class="ct-refund" hidden>вернуть оплату</button>
 
     <!-- Действия с готовой открыткой -->
     <section id="ct-result" class="ng-result" hidden>
@@ -53,7 +52,7 @@
       </div>
       <div class="ct-sub-actions">
         <button type="button" id="ct-regen-btn" class="ng-text-btn" hidden>Перегенерировать фото (осталось 2)</button>
-        <button type="button" id="ct-more-btn" class="ng-text-btn">Ещё одно (осталось 4)</button>
+        <button type="button" id="ct-more-btn" class="ng-text-btn">Сделать ещё одну открытку (осталось 4)</button>
       </div>
 
       <div id="ct-upsell" class="ct-upsell" hidden>
@@ -77,6 +76,10 @@
           </label>
           <button type="button" id="ct-next-submit" class="btn burgundy">Озвучить</button>
         </div>
+      </div>
+
+      <div style="text-align:center;margin-top:26px">
+        <a id="ct-support" class="ct-refund" href="mailto:dimaantiosov@yandex.ru">Что-то не так? Напишите, разберёмся</a>
       </div>
     </section>
 
@@ -146,6 +149,11 @@
           <input id="ct-name" type="text" maxlength="40" placeholder="Например: Саша" autocomplete="off" />
         </label>
 
+        <label class="field">
+          <span>От кого (необязательно)</span>
+          <input id="ct-sender" type="text" maxlength="40" placeholder="Например: Дима" autocomplete="off" />
+        </label>
+
         <label id="ct-text-wrap" class="field">
           <div class="ng-field-head">
             <span>Текст поздравления</span>
@@ -180,7 +188,7 @@
   </main>
 
   <script>window.NG_CUSTOM_MODE = "greet";</script>
-  <script src="../ng-2027/custom.js?v=7"></script>
+  <script src="../ng-2027/custom.js?v=8"></script>
   <script src="../../assets/consent.js" defer></script>
 </body>
 </html>

@@ -41,6 +41,8 @@
   const genderBtns = Array.from(document.querySelectorAll('[data-gender]'));
 
   const nameInput = $('ct-name');
+  const senderInput = $('ct-sender');
+  const supportLink = $('ct-support');
   const textWrap = $('ct-text-wrap');
   const textInput = $('ct-text');
   const counterEl = $('ct-counter');
@@ -86,6 +88,28 @@
   let topCanvas = null;
   let cutParams = { mouthY: 0.56, centerX: 0.5, headWidth: 0.52, topY: 0.06 };
   let snowOn = false;
+  let sparklerOn = false;
+  let garlandOn = false;
+
+  // Искры для бенгальского огня (простые золотые брызги)
+  const sparks = Array.from({ length: 28 }, (_, i) => ({
+    angle: (i / 28) * Math.PI * 2 + Math.random() * 0.4,
+    speed: 45 + Math.random() * 95,
+    life: Math.random(),
+    maxLife: 0.45 + Math.random() * 0.55,
+    size: 1.4 + Math.random() * 2.2
+  }));
+
+  // Мягкие огни гирлянды (боке по верхнему краю и углам)
+  const bokeh = [
+    { x: 0.10, y: 0.10, r: 34, phase: 0.0, hue: '255, 224, 150' },
+    { x: 0.24, y: 0.06, r: 22, phase: 1.1, hue: '255, 195, 120' },
+    { x: 0.42, y: 0.08, r: 28, phase: 2.3, hue: '255, 235, 180' },
+    { x: 0.64, y: 0.06, r: 24, phase: 0.7, hue: '255, 200, 130' },
+    { x: 0.82, y: 0.11, r: 36, phase: 1.9, hue: '255, 228, 160' },
+    { x: 0.92, y: 0.22, r: 26, phase: 2.8, hue: '255, 210, 140' },
+    { x: 0.07, y: 0.26, r: 24, phase: 1.5, hue: '255, 215, 145' }
+  ];
 
   const demoCache = new Map();
   let demoAudio = null;
@@ -601,6 +625,60 @@
       ctx.restore();
     }
 
+    // Живые золотые брызги бенгальского огня
+    if (sparklerOn) {
+      const ox = STAGE_SIZE * 0.24;
+      const oy = STAGE_SIZE * 0.46;
+      ctx.save();
+      const glow = ctx.createRadialGradient(ox, oy, 2, ox, oy, 46 + Math.sin(now * 0.025) * 8);
+      glow.addColorStop(0, 'rgba(255, 250, 220, 0.55)');
+      glow.addColorStop(0.45, 'rgba(255, 205, 110, 0.22)');
+      glow.addColorStop(1, 'rgba(255, 180, 80, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(ox, oy, 56, 0, Math.PI * 2);
+      ctx.fill();
+
+      for (const sp of sparks) {
+        sp.life += dt;
+        if (sp.life >= sp.maxLife) {
+          sp.life = 0;
+          sp.angle = Math.random() * Math.PI * 2;
+          sp.speed = 45 + Math.random() * 105;
+          sp.maxLife = 0.4 + Math.random() * 0.55;
+        }
+        const t = sp.life / sp.maxLife;
+        const px = ox + Math.cos(sp.angle) * sp.speed * sp.life;
+        const py = oy + Math.sin(sp.angle) * sp.speed * sp.life + 42 * sp.life * sp.life;
+        const alpha = (1 - t) * 0.92;
+        ctx.strokeStyle = `rgba(255, 232, 160, ${alpha})`;
+        ctx.lineWidth = sp.size * (1 - t * 0.5);
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(px - Math.cos(sp.angle) * 7, py - Math.sin(sp.angle) * 7);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Тёплый свет от гирлянд (когда без ИИ-оформления)
+    if (garlandOn) {
+      ctx.save();
+      for (const b of bokeh) {
+        const pulse = 0.16 + 0.16 * (0.5 + 0.5 * Math.sin(now * 0.0022 + b.phase));
+        const bx = b.x * STAGE_SIZE;
+        const by = b.y * STAGE_SIZE;
+        const g = ctx.createRadialGradient(bx, by, 1, bx, by, b.r);
+        g.addColorStop(0, `rgba(${b.hue}, ${pulse})`);
+        g.addColorStop(1, `rgba(${b.hue}, 0)`);
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(bx, by, b.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
     if (snowOn) {
       ctx.save(); ctx.fillStyle = 'rgba(255,255,255,0.82)';
       for (const s of snowflakes) {
@@ -771,13 +849,25 @@
     if (subEl) subEl.hidden = done;
   }
 
+  function applyEffectsFrom(obj) {
+    const opts = (obj && obj.options) || {};
+    const usedAi = Boolean(obj && obj.usedAiStyle);
+    sparklerOn = Boolean(opts.sparkler);
+    // Если ничего не добавлено — автоматически включаем снежок и свет как от гирлянд!
+    garlandOn = !usedAi;
+    snowOn = Boolean(obj && obj.snow) || !usedAi;
+  }
+
   function renderOwner() {
     const s = state;
-    snowOn = Boolean(s.snow);
+    applyEffectsFrom(s);
     resultBox.hidden = false;
     syncDone();
+    if (supportLink && s && s.id) {
+      supportLink.href = `mailto:dimaantiosov@yandex.ru?subject=${encodeURIComponent('Открытка NG-' + s.id)}`;
+    }
     const left = Math.max(0, s.quotaTotal - s.quotaUsed);
-    moreBtn.textContent = left > 0 ? `Ещё одно (осталось ${left})` : 'Открытки закончились';
+    moreBtn.textContent = left > 0 ? `Сделать ещё одну открытку (осталось ${left})` : 'Открытки закончились';
     moreBtn.disabled = left === 0;
     if (s.usedAiStyle && s.aiRegensLeft > 0) {
       regenBtn.hidden = false;
@@ -798,7 +888,7 @@
       }
     } else upsellBox.hidden = true;
     const nm = s.latestCard && s.latestCard.name;
-    forEl.hidden = !nm; if (nm) forEl.textContent = `Для ${nm}`;
+    forEl.hidden = !nm; if (nm) forEl.textContent = `Для вас, ${nm}`;
   }
   async function showOwnerCard(autoPlay) {
     const lc = state.latestCard;
@@ -925,13 +1015,13 @@
     setLoading(true, 'Загружаю открытку…');
     try {
       const card = await api('custom/card', { params: { id: VIEW_CARD } });
-      snowOn = Boolean(card.snow);
+      applyEffectsFrom(card);
       await Promise.all([
         applyCharacter(card.imageUrl, card.cutParams),
         loadAudio(card.audioUrl, card.text)
       ]);
       const vf = $('ct-viewer-for');
-      if (card.name && vf) { vf.hidden = false; vf.textContent = `Для ${card.name}`; }
+      if (card.name && vf) { vf.hidden = false; vf.textContent = `Для вас, ${card.name}`; }
       setLoading(false);
       viewerBox.hidden = false;
       playOverlay.hidden = false;
@@ -961,7 +1051,9 @@
         timeoutMs: 25000,
         body: {
           mode: MODE, email, offer: true, consent: true,
-          name: nameInput.value.trim(), text, voiceId: selectedVoiceId,
+          name: nameInput.value.trim(),
+          sender: senderInput ? senderInput.value.trim() : '',
+          text, voiceId: selectedVoiceId,
           options: getOptions(), snow: snowCheck.checked, imageDataUrl: uploadedDataUrl
         }
       });
