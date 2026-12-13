@@ -27,14 +27,40 @@
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "Person",
-    "name": "Дмитрий Антиосов",
-    "url": "https://antiosov.ru",
-    "image": "https://antiosov.ru/assets/avatar.jpg",
-    "sameAs": [
-      "https://t.me/antiosov",
-      "https://www.instagram.com/the.antiosov/",
-      "https://www.youtube.com/@dimastihi"
+    "@graph": [
+      {
+        "@type": "Person",
+        "@id": "https://antiosov.ru/#person",
+        "name": "Дмитрий Антиосов",
+        "alternateName": ["Дима Антиосов", "Dmitry Antiosov", "Antiosov"],
+        "jobTitle": "Поэт, автор текстов, AI-native креативный директор",
+        "description": "Российский поэт, автор художественных и нехудожественных текстов, книг стихов («ВСД», «Вторая») и AI-native креативный директор с 10-летним опытом в performance-маркетинге, e-com и EdTech.",
+        "url": "https://antiosov.ru/",
+        "image": "https://antiosov.ru/assets/avatar.jpg",
+        "sameAs": [
+          "https://t.me/antiosov",
+          "https://www.instagram.com/the.antiosov/",
+          "https://www.youtube.com/@dimastihi"
+        ],
+        "knowsAbout": [
+          "Поэзия",
+          "Копирайтинг и редактура",
+          "Креативное управление",
+          "AI-агенты и генеративный ИИ",
+          "Performance-маркетинг",
+          "Brand Voice",
+          "EdTech",
+          "E-commerce"
+        ]
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://antiosov.ru/#website",
+        "url": "https://antiosov.ru/",
+        "name": "Дмитрий Антиосов — Нахожу слова",
+        "inLanguage": "ru",
+        "publisher": { "@id": "https://antiosov.ru/#person" }
+      }
     ]
   }
   </script>
