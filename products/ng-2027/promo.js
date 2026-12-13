@@ -59,10 +59,9 @@
     }));
 
     let audioCtx = null;
-    let audioBuffer = null;
-    let audioSource = null;
-    let analyser = null;
-    let timeData = null;
+    let audioEl = null;
+    let audioBlobUrl = null;
+    let audioEnvelope = null;
     let isPlaying = false;
 
     // 4-ступенчатая канадская анимация Терренса и Филлипа (1-в-1 из ng.js)
@@ -75,15 +74,12 @@
     let lastTs = performance.now();
 
     function getLevel() {
-      if (!isPlaying || !analyser || !timeData) return 0;
-      analyser.getByteTimeDomainData(timeData);
-      let sumSq = 0;
-      for (let i = 0; i < timeData.length; i++) {
-        const v = (timeData[i] - 128) / 128;
-        sumSq += v * v;
+      if (!isPlaying || !audioEl) return 0;
+      if (audioEnvelope && audioEnvelope.length) {
+        const idx = Math.floor(audioEl.currentTime * 60);
+        if (idx >= 0 && idx < audioEnvelope.length) return audioEnvelope[idx];
       }
-      const rms = Math.sqrt(sumSq / timeData.length);
-      return Math.min(1, Math.max(0, (rms - 0.012) * 5.6));
+      return Math.abs(Math.sin(audioEl.currentTime * 15)) * 0.6;
     }
 
     function drawCatCartoonMouth(dropPx) {
@@ -250,48 +246,72 @@
     }
     requestAnimationFrame(render);
 
-    function ensureAudioCtx() {
-      if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; audioCtx = new AC(); }
-      return audioCtx;
+    function buildEnvelope(buf) {
+      if (!buf) return null;
+      const ch = buf.getChannelData(0);
+      const step = Math.max(1, Math.floor(buf.sampleRate / 60));
+      const len = Math.ceil(ch.length / step);
+      const env = new Float32Array(len);
+      for (let i = 0; i < len; i++) {
+        const start = i * step;
+        const end = Math.min(ch.length, start + step);
+        let sumSq = 0;
+        for (let j = start; j < end; j++) sumSq += ch[j] * ch[j];
+        const rms = Math.sqrt(sumSq / Math.max(1, end - start));
+        env[i] = Math.min(1, Math.max(0, (rms - 0.012) * 5.6));
+      }
+      return env;
     }
 
-    async function ensureLoaded() {
-      if (audioBuffer) return audioBuffer;
-      const res = await fetch(hero.audio);
-      const arr = await res.arrayBuffer();
-      audioBuffer = await ensureAudioCtx().decodeAudioData(arr.slice(0));
-      return audioBuffer;
+    let loadPromise = null;
+    function ensureLoaded() {
+      if (loadPromise) return loadPromise;
+      loadPromise = (async () => {
+        const res = await fetch(hero.audio);
+        const arr = await res.arrayBuffer();
+        audioBlobUrl = URL.createObjectURL(new Blob([arr], { type: 'audio/mpeg' }));
+        const el = new Audio(audioBlobUrl);
+        el.playsInline = true;
+        el.preload = 'auto';
+        el.onended = () => {
+          isPlaying = false;
+          playOverlay.hidden = false;
+        };
+        audioEl = el;
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!audioCtx && AC) audioCtx = new AC();
+          if (audioCtx) {
+            const buf = await audioCtx.decodeAudioData(arr.slice(0));
+            audioEnvelope = buildEnvelope(buf);
+          }
+        } catch {}
+        return el;
+      })();
+      return loadPromise;
     }
+
+    // Предзагружаем аудио в фоне, чтобы при клике на iPhone играло синхронно в жесте
+    ensureLoaded().catch(() => {});
 
     function stop() {
-      if (audioSource) { try { audioSource.stop(); } catch {} audioSource = null; }
+      if (audioEl) { try { audioEl.pause(); audioEl.currentTime = 0; } catch {} }
       isPlaying = false;
       playOverlay.hidden = false;
     }
 
     async function play() {
       stop();
-      const ac = ensureAudioCtx();
-      if (ac.state === 'suspended') await ac.resume();
-      const buf = await ensureLoaded();
-      const src = ac.createBufferSource();
-      src.buffer = buf;
-      analyser = ac.createAnalyser();
-      analyser.fftSize = 512;
-      timeData = new Uint8Array(analyser.fftSize);
-      src.connect(analyser);
-      analyser.connect(ac.destination);
-      audioSource = src;
+      const el = await ensureLoaded();
+      el.currentTime = 0;
       isPlaying = true;
       playOverlay.hidden = true;
-      src.onended = () => {
-        if (audioSource === src) {
-          isPlaying = false;
-          audioSource = null;
-          playOverlay.hidden = false;
-        }
-      };
-      src.start(0);
+      try {
+        await el.play();
+      } catch {
+        isPlaying = false;
+        playOverlay.hidden = false;
+      }
     }
 
     playBtn.addEventListener('click', (e) => { e.stopPropagation(); play(); });

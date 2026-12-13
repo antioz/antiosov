@@ -94,6 +94,9 @@
 
   let audioCtx = null;
   let audioBuffer = null;
+  let audioEl = null;
+  let audioBlobUrl = null;
+  let audioEnvelope = null; // 60 Гц RMS-огибающая для синхронизации рта без Web Audio вывода (работает на iPhone в Silent Mode!)
   let audioSource = null;
   let analyser = null;
   let timeData = null;
@@ -132,15 +135,28 @@
     loadingOverlay.hidden = !on;
     loadingText.textContent = text;
   }
-  async function api(action, { method = 'GET', body, params = {} } = {}) {
+  async function api(action, { method = 'GET', body, params = {}, timeoutMs = 60000 } = {}) {
     const url = new URL(API);
     url.searchParams.set('a', action);
     Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, v));
-    const res = await fetch(url.toString(), {
-      method,
-      headers: body ? { 'Content-Type': 'text/plain;charset=UTF-8' } : undefined,
-      body: body ? JSON.stringify(body) : undefined
-    });
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+    let res;
+    try {
+      res = await fetch(url.toString(), {
+        method,
+        headers: body ? { 'Content-Type': 'text/plain;charset=UTF-8' } : undefined,
+        body: body ? JSON.stringify(body) : undefined,
+        signal: ctrl.signal
+      });
+    } catch (e) {
+      clearTimeout(timer);
+      if (e && e.name === 'AbortError') {
+        throw new Error('Сервер долго не отвечает. Если включён VPN — выключите его и попробуйте ещё раз.');
+      }
+      throw new Error('Ошибка сети. Если включён VPN — выключите его и попробуйте ещё раз.');
+    }
+    clearTimeout(timer);
     let data = null;
     try { data = await res.json(); } catch {}
     if (!res.ok) {
@@ -253,7 +269,7 @@
         const img = new Image();
         img.onerror = () => reject(new Error('Не удалось открыть изображение'));
         img.onload = () => {
-          const maxSide = 720;
+          const maxSide = 640;
           let w = img.naturalWidth, h = img.naturalHeight;
           if (w > maxSide || h > maxSide) {
             const s = maxSide / Math.max(w, h);
@@ -262,7 +278,7 @@
           const c = document.createElement('canvas');
           c.width = w; c.height = h;
           c.getContext('2d').drawImage(img, 0, 0, w, h);
-          resolve(c.toDataURL('image/jpeg', 0.80));
+          resolve(c.toDataURL('image/jpeg', 0.72));
         };
         img.src = reader.result;
       };
@@ -513,15 +529,27 @@
     ctx.restore();
   }
   function speechLevel() {
-    if (!isPlaying || !analyser || !timeData) return 0;
-    analyser.getByteTimeDomainData(timeData);
-    let sumSq = 0;
-    for (let i = 0; i < timeData.length; i++) {
-      const v = (timeData[i] - 128) / 128;
-      sumSq += v * v;
+    if (!isPlaying) return 0;
+    // При записи видео читаем из analyser
+    if (isRecording && analyser && timeData) {
+      analyser.getByteTimeDomainData(timeData);
+      let sumSq = 0;
+      for (let i = 0; i < timeData.length; i++) {
+        const v = (timeData[i] - 128) / 128;
+        sumSq += v * v;
+      }
+      const rms = Math.sqrt(sumSq / timeData.length);
+      return Math.min(1, Math.max(0, (rms - 0.012) * 5.6));
     }
-    const rms = Math.sqrt(sumSq / timeData.length);
-    return Math.min(1, Math.max(0, (rms - 0.012) * 5.6));
+    // Обычное воспроизведение через <audio> (работает на iPhone даже в беззвучном режиме!)
+    if (audioEl && audioEnvelope && audioEnvelope.length) {
+      const idx = Math.floor(audioEl.currentTime * 60);
+      if (idx >= 0 && idx < audioEnvelope.length) return audioEnvelope[idx];
+    }
+    if (audioEl && !audioEl.paused) {
+      return Math.abs(Math.sin(audioEl.currentTime * 15)) * 0.6;
+    }
+    return 0;
   }
   function renderFrame(now) {
     requestAnimationFrame(renderFrame);
@@ -584,49 +612,96 @@
       }
       ctx.restore();
     }
-    if (isPlaying && playDuration > 0 && phrases.length && audioCtx) {
-      const p = Math.min(1, Math.max(0, (audioCtx.currentTime - playStartedAt) / playDuration));
+    if (isPlaying && playDuration > 0 && phrases.length) {
+      const elapsed = isRecording && audioCtx
+        ? (audioCtx.currentTime - playStartedAt)
+        : (audioEl ? audioEl.currentTime : 0);
+      const p = Math.min(1, Math.max(0, elapsed / playDuration));
       const cur = phrases.find((x) => p >= x.start && p <= x.end) || phrases[phrases.length - 1];
       if (cur) drawBubble(cur.text);
     }
   }
   requestAnimationFrame(renderFrame);
 
-  // ---------- audio ----------
+  // ---------- audio (нативный <audio> для iPhone + предрасчитанная RMS-огибающая) ----------
   function ensureAudioCtx() {
     if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; audioCtx = new AC(); }
     return audioCtx;
   }
+  function buildEnvelope(buf) {
+    if (!buf) return null;
+    const ch = buf.getChannelData(0);
+    const step = Math.max(1, Math.floor(buf.sampleRate / 60));
+    const len = Math.ceil(ch.length / step);
+    const env = new Float32Array(len);
+    for (let i = 0; i < len; i++) {
+      const start = i * step;
+      const end = Math.min(ch.length, start + step);
+      let sumSq = 0;
+      for (let j = start; j < end; j++) sumSq += ch[j] * ch[j];
+      const rms = Math.sqrt(sumSq / Math.max(1, end - start));
+      env[i] = Math.min(1, Math.max(0, (rms - 0.012) * 5.6));
+    }
+    return env;
+  }
   function stopAudio() {
+    if (audioEl) {
+      try { audioEl.pause(); audioEl.currentTime = 0; } catch {}
+    }
     if (audioSource) { try { audioSource.stop(); } catch {} audioSource = null; }
     isPlaying = false;
-    if (audioBuffer) playOverlay.hidden = false;
+    if (audioEl || audioBuffer) playOverlay.hidden = false;
   }
   async function playAudio() {
-    if (!audioBuffer) return;
+    if (!audioEl) return;
     stopVoiceDemo(); stopAudio();
-    const ac = ensureAudioCtx();
-    if (ac.state === 'suspended') await ac.resume();
-    const src = ac.createBufferSource();
-    src.buffer = audioBuffer;
-    analyser = ac.createAnalyser(); analyser.fftSize = 512;
-    timeData = new Uint8Array(analyser.fftSize);
-    src.connect(analyser); analyser.connect(ac.destination);
-    audioSource = src; playStartedAt = ac.currentTime; playDuration = audioBuffer.duration;
-    isPlaying = true; playOverlay.hidden = true;
-    src.onended = () => { if (audioSource === src) { isPlaying = false; audioSource = null; playOverlay.hidden = false; } };
-    src.start(0);
+    audioEl.currentTime = 0;
+    isPlaying = true;
+    playOverlay.hidden = true;
+    try {
+      await audioEl.play();
+    } catch {
+      isPlaying = false;
+      playOverlay.hidden = false;
+    }
   }
   async function loadAudio(url, text) {
+    stopAudio();
     const res = await fetch(url);
     if (!res.ok) throw new Error('Не удалось загрузить озвучку');
     const arr = await res.arrayBuffer();
-    audioBuffer = await ensureAudioCtx().decodeAudioData(arr.slice(0));
+    if (audioBlobUrl) { URL.revokeObjectURL(audioBlobUrl); audioBlobUrl = null; }
+    const blob = new Blob([arr], { type: 'audio/mpeg' });
+    audioBlobUrl = URL.createObjectURL(blob);
+
+    const el = new Audio(audioBlobUrl);
+    el.playsInline = true;
+    el.preload = 'auto';
+    el.onloadedmetadata = () => {
+      if (Number.isFinite(el.duration) && el.duration > 0) playDuration = el.duration;
+    };
+    el.onended = () => {
+      if (audioEl === el) {
+        isPlaying = false;
+        playOverlay.hidden = false;
+      }
+    };
+    audioEl = el;
     phrases = splitPhrases(text);
+
+    // Декодируем для точной 60 Гц огибающей рта и для записи видео
+    try {
+      audioBuffer = await ensureAudioCtx().decodeAudioData(arr.slice(0));
+      audioEnvelope = buildEnvelope(audioBuffer);
+      if (audioBuffer && audioBuffer.duration) playDuration = audioBuffer.duration;
+    } catch {
+      audioBuffer = null;
+      audioEnvelope = null;
+    }
   }
   playBtn.addEventListener('click', (e) => { e.stopPropagation(); playAudio(); });
   stageBox.addEventListener('click', () => {
-    if (!audioBuffer || isRecording) return;
+    if ((!audioEl && !audioBuffer) || isRecording) return;
     if (isPlaying) stopAudio(); else playAudio();
   });
 
@@ -708,6 +783,8 @@
   }
   async function showOwnerCard(autoPlay) {
     const lc = state.latestCard;
+    showError('');
+    if (refundBtn) refundBtn.hidden = true;
     setLoading(true, 'Загружаю открытку…');
     await Promise.all([
       applyCharacter(state.charUrl, state.cutParams),
@@ -856,17 +933,23 @@
     submitBtn.disabled = true;
     const oldLabel = submitBtn.textContent;
     submitBtn.textContent = 'Перехожу к оплате…';
+    const slowTimer = setTimeout(() => {
+      submitBtn.textContent = 'Подключаюсь… (с VPN может быть долго)';
+    }, 4000);
     try {
       const r = await api('custom/order', {
         method: 'POST',
+        timeoutMs: 25000,
         body: {
           mode: MODE, email, offer: true, consent: true,
           name: nameInput.value.trim(), text, voiceId: selectedVoiceId,
           options: getOptions(), snow: snowCheck.checked, imageDataUrl: uploadedDataUrl
         }
       });
+      clearTimeout(slowTimer);
       window.location.href = r.paymentUrl;
     } catch (err) {
+      clearTimeout(slowTimer);
       showError(err.message);
       submitBtn.disabled = false; submitBtn.textContent = oldLabel;
     }
