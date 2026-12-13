@@ -23,6 +23,7 @@
   <main class="ng-main">
     <h1 id="ct-title">Своя предсказалка</h1>
     <p id="ct-sub" class="ng-sub">Загрузи фото и выбери голос — будет новогоднее предсказание на 2027 год.</p>
+    <h1 id="ct-done" hidden>Сделано</h1>
 
     <!-- Сцена результата (появляется только после нажатия «Сделать») -->
     <div id="ct-stage" class="ng-stage is-clickable" hidden>
@@ -45,23 +46,11 @@
       <h2 id="ct-for" class="ng-for" hidden></h2>
       <div class="ng-bar">
         <button type="button" id="ct-download-btn" class="ng-bar-btn">Скачать видео</button>
-        <button type="button" id="ct-more-btn" class="ng-bar-btn">Ещё одно (осталось 4)</button>
+        <button type="button" id="ct-copy-btn" class="ng-bar-btn">Скопировать ссылку</button>
       </div>
       <div class="ct-sub-actions">
         <button type="button" id="ct-regen-btn" class="ng-text-btn" hidden>Перегенерировать фото (осталось 2)</button>
-        <button type="button" id="ct-tune-toggle" class="ng-text-btn">Подправить рот</button>
-        <button type="button" id="ct-copy-btn" class="ng-text-btn">Скопировать ссылку</button>
-      </div>
-
-      <div id="ct-tune" class="ct-tune" hidden>
-        <div class="ct-slider">
-          <label><span>Линия рта</span><span id="ct-mouth-val">57%</span></label>
-          <input type="range" id="ct-mouth-y" min="30" max="80" value="57" step="0.5" />
-        </div>
-        <div class="ct-slider">
-          <label><span>Ширина головы</span><span id="ct-width-val">54%</span></label>
-          <input type="range" id="ct-head-w" min="25" max="90" value="54" step="1" />
-        </div>
+        <button type="button" id="ct-more-btn" class="ng-text-btn">Ещё одно (осталось 4)</button>
       </div>
 
       <div id="ct-upsell" class="ct-upsell" hidden>
@@ -185,14 +174,10 @@
       <button type="button" id="ct-retry-raw" class="btn">Сделать без оформления</button>
     </div>
 
-    <footer class="ng-footer">
-      <a href="/products/pozdravlyalka-2027/">← Поздравлялка-2027</a>
-      <a href="/products/predskazalka-2027/">Предсказалка-2027 →</a>
-    </footer>
   </main>
 
   <script>window.NG_CUSTOM_MODE = "predict";</script>
-  <script src="../ng-2027/custom.js?v=2"></script>
+  <script src="../ng-2027/custom.js?v=3"></script>
   <script src="../../assets/consent.js" defer></script>
 </body>
 </html>

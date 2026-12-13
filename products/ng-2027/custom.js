@@ -50,6 +50,9 @@
   const submitBtn = $('ct-submit');
 
   const resultBox = $('ct-result');
+  const titleEl = $('ct-title');
+  const subEl = $('ct-sub');
+  const doneEl = $('ct-done');
   const forEl = $('ct-for');
   const downloadBtn = $('ct-download-btn');
   const moreBtn = $('ct-more-btn');
@@ -323,6 +326,7 @@
     bottomCanvas = bot; topCanvas = top;
   }
   function syncSliders() {
+    if (!mouthYSlider) return;
     mouthYSlider.value = String((cutParams.mouthY * 100).toFixed(1));
     headWSlider.value = String(Math.round(cutParams.headWidth * 100));
     mouthValEl.textContent = `${Math.round(cutParams.mouthY * 100)}%`;
@@ -377,22 +381,24 @@
       api('custom/cut', { method: 'POST', body: { id: ORDER_ID, k: ORDER_K, cutParams } }).catch(() => {});
     }, 700);
   }
-  mouthYSlider.addEventListener('input', () => {
-    cutParams.mouthY = Number(mouthYSlider.value) / 100;
-    mouthValEl.textContent = `${Math.round(cutParams.mouthY * 100)}%`;
-    showGuideUntil = performance.now() + 1400;
-    buildLayers(); scheduleCutSave();
-  });
-  headWSlider.addEventListener('input', () => {
-    cutParams.headWidth = Number(headWSlider.value) / 100;
-    widthValEl.textContent = `${Math.round(cutParams.headWidth * 100)}%`;
-    showGuideUntil = performance.now() + 1400;
-    buildLayers(); scheduleCutSave();
-  });
-  tuneToggleBtn.addEventListener('click', () => {
-    tuneBox.hidden = !tuneBox.hidden;
-    if (!tuneBox.hidden) showGuideUntil = performance.now() + 2000;
-  });
+  if (tuneToggleBtn) {
+    mouthYSlider.addEventListener('input', () => {
+      cutParams.mouthY = Number(mouthYSlider.value) / 100;
+      mouthValEl.textContent = `${Math.round(cutParams.mouthY * 100)}%`;
+      showGuideUntil = performance.now() + 1400;
+      buildLayers(); scheduleCutSave();
+    });
+    headWSlider.addEventListener('input', () => {
+      cutParams.headWidth = Number(headWSlider.value) / 100;
+      widthValEl.textContent = `${Math.round(cutParams.headWidth * 100)}%`;
+      showGuideUntil = performance.now() + 1400;
+      buildLayers(); scheduleCutSave();
+    });
+    tuneToggleBtn.addEventListener('click', () => {
+      tuneBox.hidden = !tuneBox.hidden;
+      if (!tuneBox.hidden) showGuideUntil = performance.now() + 2000;
+    });
+  }
 
   // ---------- render ----------
   function splitPhrases(raw) {
@@ -555,10 +561,18 @@
   });
 
   // ---------- owner result ----------
+  function syncDone() {
+    const done = !!(state && state.latestCard);
+    doneEl.hidden = !done;
+    titleEl.hidden = done;
+    subEl.hidden = done;
+  }
+
   function renderOwner() {
     const s = state;
     snowOn = Boolean(s.snow);
     resultBox.hidden = false;
+    syncDone();
     const left = Math.max(0, s.quotaTotal - s.quotaUsed);
     moreBtn.textContent = left > 0 ? `Ещё одно (осталось ${left})` : 'Открытки закончились';
     moreBtn.disabled = left === 0;
