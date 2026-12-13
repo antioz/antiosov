@@ -90,6 +90,9 @@
   let snowOn = false;
   let sparklerOn = false;
   let garlandOn = false;
+  let champagneOn = false;
+  let sausageOn = false;
+  let twinkleOn = false;
 
   // Искры для бенгальского огня (простые золотые брызги)
   const sparks = Array.from({ length: 28 }, (_, i) => ({
@@ -98,6 +101,29 @@
     life: Math.random(),
     maxLife: 0.45 + Math.random() * 0.55,
     size: 1.4 + Math.random() * 2.2
+  }));
+
+  // Пузырьки шампанского (поднимаются вверх из левой-нижней зоны бокала)
+  const bubbles = Array.from({ length: 18 }, () => ({
+    x: STAGE_SIZE * (0.15 + Math.random() * 0.16),
+    y: STAGE_SIZE * (0.45 + Math.random() * 0.35),
+    r: 1.8 + Math.random() * 3.4,
+    vy: 28 + Math.random() * 38,
+    phase: Math.random() * Math.PI * 2
+  }));
+
+  // Лёгкий тёплый пар от сосиски на вилке
+  const steam = Array.from({ length: 7 }, (_, i) => ({
+    phase: i * 1.1,
+    progress: i / 7
+  }));
+
+  // Мерцающие звёздочки-блики (для колпака / свитера)
+  const twinkles = Array.from({ length: 14 }, (_, i) => ({
+    x: STAGE_SIZE * (0.08 + ((i * 37) % 84) / 100),
+    y: STAGE_SIZE * (0.08 + ((i * 53) % 72) / 100),
+    r: 4 + (i % 4) * 2.5,
+    phase: i * 0.9
   }));
 
   // Мягкие огни гирлянды (боке по верхнему краю и углам)
@@ -661,7 +687,69 @@
       ctx.restore();
     }
 
-    // Тёплый свет от гирлянд (когда без ИИ-оформления)
+    // Пузырьки шампанского
+    if (champagneOn) {
+      ctx.save();
+      for (const b of bubbles) {
+        b.y -= b.vy * dt;
+        b.x += Math.sin(now * 0.004 + b.phase) * 14 * dt;
+        if (b.y < STAGE_SIZE * 0.18) {
+          b.y = STAGE_SIZE * (0.68 + Math.random() * 0.15);
+          b.x = STAGE_SIZE * (0.14 + Math.random() * 0.16);
+        }
+        const alpha = Math.min(0.75, Math.max(0.15, (b.y - STAGE_SIZE * 0.18) / (STAGE_SIZE * 0.45)));
+        ctx.strokeStyle = `rgba(255, 240, 190, ${alpha})`;
+        ctx.fillStyle = `rgba(255, 248, 220, ${alpha * 0.35})`;
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Лёгкий тёплый пар от сосиски на вилке
+    if (sausageOn) {
+      ctx.save();
+      const sx = STAGE_SIZE * 0.22;
+      const sy = STAGE_SIZE * 0.56;
+      for (const st of steam) {
+        st.progress = (st.progress + dt * 0.35) % 1;
+        const p = st.progress;
+        const px = sx + Math.sin(p * 6 + st.phase) * 14;
+        const py = sy - p * 120;
+        const alpha = Math.sin(p * Math.PI) * 0.28;
+        const rad = 10 + p * 22;
+        const g = ctx.createRadialGradient(px, py, 1, px, py, rad);
+        g.addColorStop(0, `rgba(255, 255, 255, ${alpha})`);
+        g.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(px, py, rad, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // Мягкие мерцающие звёздочки-блики (для колпака / свитера)
+    if (twinkleOn) {
+      ctx.save();
+      for (const tw of twinkles) {
+        const a = 0.12 + 0.45 * Math.pow(0.5 + 0.5 * Math.sin(now * 0.003 + tw.phase), 3);
+        ctx.strokeStyle = `rgba(255, 246, 210, ${a})`;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(tw.x - tw.r, tw.y);
+        ctx.lineTo(tw.x + tw.r, tw.y);
+        ctx.moveTo(tw.x, tw.y - tw.r);
+        ctx.lineTo(tw.x, tw.y + tw.r);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Тёплый свет от гирлянд
     if (garlandOn) {
       ctx.save();
       for (const b of bokeh) {
@@ -853,9 +941,11 @@
     const opts = (obj && obj.options) || {};
     const usedAi = Boolean(obj && obj.usedAiStyle);
     sparklerOn = Boolean(opts.sparkler);
-    // Если ничего не добавлено — автоматически включаем снежок и свет как от гирлянд!
-    garlandOn = !usedAi;
-    snowOn = Boolean(obj && obj.snow) || !usedAi;
+    champagneOn = Boolean(opts.champagne);
+    sausageOn = Boolean(opts.sausage);
+    twinkleOn = Boolean(opts.hat || opts.sweater);
+    garlandOn = Boolean(opts.bg) || !usedAi;
+    snowOn = Boolean(obj && obj.snow) || !usedAi || Boolean(opts.hat);
   }
 
   function renderOwner() {
