@@ -59,6 +59,7 @@
         <div class="t">${c.title}</div>
         <div class="p">бесплатно</div></a>`).join('');
       g.innerHTML = staticCards;
+      if (typeof showAll === 'function') showAll();
       const cardHtml = (p, i) => {
         const soon = p.kind === 'digital' && p.has_file === false, ev = p.kind === 'event', left = shownLeft(p);
         return `<a class="card r${ev && !p.sales_open ? ' out' : ''}" style="--i:${i}" href="/products/${encodeURIComponent(p.id)}/">
