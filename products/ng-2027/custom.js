@@ -6,10 +6,11 @@
   const MODE = window.NG_CUSTOM_MODE === 'predict' ? 'predict' : 'greet';
   const $ = (id) => document.getElementById(id);
   const qs = new URLSearchParams(window.location.search);
-  const ORDER_ID = (qs.get('id') || '').toLowerCase();
-  const ORDER_K = qs.get('k') || '';
+  let ORDER_ID = (qs.get('id') || '').toLowerCase();
+  let ORDER_K = qs.get('k') || '';
   const VIEW_CARD = (qs.get('c') || '').toLowerCase();
   const DEMO_CODE = qs.get('demo') || '';
+  const IS_DESKTOP = !/Android|iPhone|iPad|iPod|Mobile|Opera Mini|IEMobile/i.test(navigator.userAgent) && window.innerWidth >= 768;
 
   const form = $('ct-form');
   const stageBox = $('ct-stage');
@@ -71,6 +72,12 @@
   const nextCounterEl = $('ct-next-counter');
   const nextSubmitBtn = $('ct-next-submit');
   const viewerBox = $('ct-viewer');
+  const qrBox = $('ct-qr-box');
+  const qrSvgWrap = $('ct-qr-svg');
+  const qrStatusEl = $('ct-qr-status');
+  const qrCardLink = $('ct-qr-card-link');
+  const qrCancelBtn = $('ct-qr-cancel');
+  let qrPollActive = false;
 
   if (MODE === 'predict') {
     if (textWrap) textWrap.hidden = true;
@@ -1313,6 +1320,69 @@
     } catch { setLoading(false); showError('Открытка не найдена.'); }
   }
 
+  function buildPaymentQrSvg(url) {
+    if (typeof window.qrcode !== 'function' || !url) return null;
+    try {
+      const qr = window.qrcode(0, 'M');
+      qr.addData(url);
+      qr.make();
+      return qr.createSvgTag({ scalable: true, margin: 2 });
+    } catch {
+      return null;
+    }
+  }
+
+  async function showDesktopQrPayment({ id, k, paymentUrl, qrSvg }) {
+    const svg = qrSvg || buildPaymentQrSvg(paymentUrl);
+    if (!qrBox || !qrSvgWrap || !svg) {
+      window.location.href = paymentUrl;
+      return;
+    }
+    form.hidden = true;
+    qrBox.hidden = false;
+    qrSvgWrap.innerHTML = svg;
+    if (qrCardLink) qrCardLink.href = paymentUrl;
+    if (qrStatusEl) qrStatusEl.textContent = 'Ждём оплату…';
+    qrPollActive = true;
+
+    const myId = id;
+    const myK = k;
+    let tries = 0;
+    while (qrPollActive && tries < 300) {
+      await sleep(2000);
+      if (!qrPollActive) return;
+      tries += 1;
+      try {
+        const st = await api('custom/state', { params: { id: myId, k: myK }, timeoutMs: 12000 });
+        if (st && st.status === 'paid') {
+          qrPollActive = false;
+          qrBox.hidden = true;
+          ORDER_ID = myId;
+          ORDER_K = myK;
+          const nextUrl = `${window.location.pathname}?id=${encodeURIComponent(myId)}&k=${encodeURIComponent(myK)}`;
+          window.history.replaceState({}, '', nextUrl);
+          startOwnerFlow();
+          return;
+        }
+      } catch {
+        // Продолжаем ждать оплату
+      }
+    }
+    if (qrPollActive && qrStatusEl) {
+      qrStatusEl.textContent = 'Время ожидания истекло — обновите страницу или оплатите по ссылке ниже';
+    }
+  }
+
+  if (qrCancelBtn) {
+    qrCancelBtn.addEventListener('click', () => {
+      qrPollActive = false;
+      qrBox.hidden = true;
+      form.hidden = false;
+      submitBtn.disabled = false;
+      submitBtn.textContent = DEMO_CODE ? 'Сделать (демо без оплаты)' : 'Сделать за 107 ₽';
+    });
+  }
+
   // ---------- order submit ----------
   if (DEMO_CODE && submitBtn) {
     submitBtn.textContent = 'Сделать (демо без оплаты)';
@@ -1329,7 +1399,7 @@
     if (!DEMO_CODE && (!offerCheck.checked || !consentCheck.checked)) { showError('Нужно принять оферту и согласие на обработку данных.'); return; }
     submitBtn.disabled = true;
     const oldLabel = submitBtn.textContent;
-    submitBtn.textContent = DEMO_CODE ? 'Создаю демо-открытку…' : 'Перехожу к оплате…';
+    submitBtn.textContent = DEMO_CODE ? 'Создаю демо-открытку…' : (IS_DESKTOP ? 'Готовлю QR для оплаты…' : 'Перехожу к оплате…');
     const slowTimer = setTimeout(() => {
       submitBtn.textContent = 'Подключаюсь… (с VPN может быть долго)';
     }, 4000);
@@ -1340,6 +1410,7 @@
         body: {
           mode: MODE,
           demo: DEMO_CODE || undefined,
+          wantQr: !DEMO_CODE && IS_DESKTOP,
           email: email || (DEMO_CODE ? 'demo@antiosov.ru' : ''),
           offer: true,
           consent: true,
@@ -1350,7 +1421,13 @@
         }
       });
       clearTimeout(slowTimer);
-      window.location.href = r.paymentUrl;
+      if (!DEMO_CODE && IS_DESKTOP && (r.qrSvg || typeof window.qrcode === 'function')) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = oldLabel;
+        showDesktopQrPayment(r);
+      } else {
+        window.location.href = r.paymentUrl;
+      }
     } catch (err) {
       clearTimeout(slowTimer);
       showError(err.message);

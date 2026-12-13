@@ -4,8 +4,61 @@
     .ct-tune[hidden],
     .ct-upsell[hidden],
     .ct-next-form[hidden],
-    .ct-decor-body[hidden] {
+    .ct-decor-body[hidden],
+    .ct-qr-box[hidden] {
       display: none !important;
+    }
+
+    /* Блок оплаты по QR СБП на десктопе */
+    .ct-qr-box {
+      border: 1px solid var(--line);
+      background: #fff;
+      padding: 28px 20px;
+      text-align: center;
+      margin: 0 0 24px;
+    }
+    .ct-qr-title {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 28px;
+      line-height: 1.15;
+      margin: 0 0 10px;
+      color: var(--ink);
+    }
+    .ct-qr-sub {
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--dim);
+      margin: 0 0 18px;
+    }
+    .ct-qr-svg {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 224px;
+      height: 224px;
+      padding: 10px;
+      border: 1px solid var(--line);
+      background: #fff;
+      margin: 0 auto 16px;
+    }
+    .ct-qr-svg svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .ct-qr-status {
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--burgundy);
+      margin: 0 0 16px;
+    }
+    .ct-qr-alt {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
     }
 
     .ct-block {

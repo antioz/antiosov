@@ -20,7 +20,7 @@
 
   <link rel="stylesheet" href="../../merch/merch.css?v=8" />
   <link rel="stylesheet" href="../ng-2027/ng.css?v=9" />
-  <link rel="stylesheet" href="../ng-2027/custom.css?v=2" />
+  <link rel="stylesheet" href="../ng-2027/custom.css?v=3" />
 </head>
 <body>
   <main class="ng-main">
@@ -42,6 +42,18 @@
     </div>
 
     <div id="ct-error" class="notice err ng-error" hidden></div>
+
+    <!-- Оплата по QR (только на десктопе) -->
+    <section id="ct-qr-box" class="ct-qr-box" hidden>
+      <h2 class="ct-qr-title">Оплата — 107 ₽</h2>
+      <p class="ct-qr-sub">Наведите камеру телефона, чтобы оплатить. Открытка начнёт делаться на этом экране сразу после оплаты.</p>
+      <div id="ct-qr-svg" class="ct-qr-svg"></div>
+      <p id="ct-qr-status" class="ct-qr-status">Ждём оплату…</p>
+      <div class="ct-qr-alt">
+        <a id="ct-qr-card-link" class="ng-text-btn" href="#">Оплатить в этом браузере</a>
+        <button type="button" id="ct-qr-cancel" class="ng-text-btn">Вернуться к форме</button>
+      </div>
+    </section>
 
     <!-- Действия с готовой открыткой -->
     <section id="ct-result" class="ng-result" hidden>
@@ -188,7 +200,8 @@
   </main>
 
   <script>window.NG_CUSTOM_MODE = "greet";</script>
-  <script src="../ng-2027/custom.js?v=17"></script>
+  <script src="../vendor/qrcode.js"></script>
+  <script src="../ng-2027/custom.js?v=18"></script>
   <script src="../../assets/consent.js" defer></script>
 </body>
 </html>
