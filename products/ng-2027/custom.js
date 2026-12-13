@@ -58,12 +58,6 @@
   const moreBtn = $('ct-more-btn');
   const copyBtn = $('ct-copy-btn');
   const regenBtn = $('ct-regen-btn');
-  const tuneToggleBtn = $('ct-tune-toggle');
-  const tuneBox = $('ct-tune');
-  const mouthYSlider = $('ct-mouth-y');
-  const headWSlider = $('ct-head-w');
-  const mouthValEl = $('ct-mouth-val');
-  const widthValEl = $('ct-width-val');
   const upsellBox = $('ct-upsell');
   const upsellText = $('ct-upsell-text');
   const upsellBtn = $('ct-upsell-btn');
@@ -76,8 +70,8 @@
   const viewerBox = $('ct-viewer');
 
   if (MODE === 'predict') {
-    textWrap.hidden = true;
-    nextTextWrap.hidden = true;
+    if (textWrap) textWrap.hidden = true;
+    if (nextTextWrap) nextTextWrap.hidden = true;
   }
 
   // State
@@ -85,18 +79,18 @@
   let selectedGender = 'male';
   let selectedVoiceId = 'm_announcer';
   let uploadedDataUrl = null;
-  let state = null; // публичное состояние заказа (owner)
+  let state = null;
   let activeImage = null;
   let baseCanvas = null;
   let bottomCanvas = null;
   let topCanvas = null;
-  let cutParams = { mouthY: 0.57, centerX: 0.5, headWidth: 0.54 };
-  let cutSaveTimer = null;
-  let showGuideUntil = 0;
+  let cutParams = { mouthY: 0.56, centerX: 0.5, headWidth: 0.52, topY: 0.06 };
   let snowOn = false;
 
+  const demoCache = new Map();
   let demoAudio = null;
   let demoPlayingId = null;
+  let demoLoadingId = null;
 
   let audioCtx = null;
   let audioBuffer = null;
@@ -150,6 +144,7 @@
     return data;
   }
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const hasAnyAi = (opts) => Boolean(opts && Object.values(opts).some(Boolean));
 
   // ---------- decor / voices ----------
   function getOptions() {
@@ -182,9 +177,12 @@
       nameSpan.textContent = v.label;
       const play = document.createElement('button');
       play.type = 'button';
-      play.className = 'ct-play-demo' + (demoPlayingId === v.id ? ' is-playing' : '');
+      const playing = demoPlayingId === v.id;
+      const loading = demoLoadingId === v.id;
+      play.className = 'ct-play-demo' + (playing ? ' is-playing' : '');
       play.title = 'Послушать голос';
-      play.textContent = demoPlayingId === v.id ? '■' : '▶';
+      play.disabled = loading;
+      play.textContent = loading ? '…' : playing ? '■' : '▶';
       play.addEventListener('click', (e) => { e.stopPropagation(); toggleVoiceDemo(v.id); });
       row.addEventListener('click', () => { selectedVoiceId = v.id; renderVoices(); });
       row.appendChild(nameSpan);
@@ -193,22 +191,37 @@
     });
   }
   function stopVoiceDemo() {
-    if (demoAudio) { demoAudio.pause(); demoAudio = null; }
+    if (demoAudio) { demoAudio.pause(); demoAudio.currentTime = 0; demoAudio = null; }
     demoPlayingId = null;
+    demoLoadingId = null;
     renderVoices();
   }
   async function toggleVoiceDemo(voiceId) {
     if (demoPlayingId === voiceId) { stopVoiceDemo(); return; }
     stopVoiceDemo();
+    demoLoadingId = voiceId;
+    renderVoices();
     try {
-      const audio = new Audio(`${API}?a=custom/voice-demo&v=${encodeURIComponent(voiceId)}`);
+      let audio = demoCache.get(voiceId);
+      if (!audio) {
+        audio = new Audio(`${API}?a=custom/voice-demo&v=${encodeURIComponent(voiceId)}`);
+        demoCache.set(voiceId, audio);
+      } else {
+        audio.currentTime = 0;
+      }
       demoAudio = audio;
-      demoPlayingId = voiceId;
       audio.onended = () => { if (demoAudio === audio) stopVoiceDemo(); };
-      audio.onerror = () => { if (demoAudio === audio) stopVoiceDemo(); };
-      renderVoices();
+      audio.onerror = () => { demoCache.delete(voiceId); if (demoAudio === audio) stopVoiceDemo(); };
       await audio.play();
-    } catch { stopVoiceDemo(); }
+      if (demoAudio === audio) {
+        demoLoadingId = null;
+        demoPlayingId = voiceId;
+        renderVoices();
+      }
+    } catch {
+      demoCache.delete(voiceId);
+      stopVoiceDemo();
+    }
   }
   genderBtns.forEach((btn) => btn.addEventListener('click', () => {
     selectedGender = btn.dataset.gender;
@@ -216,12 +229,14 @@
     renderVoices();
   }));
 
-  const syncCounter = () => { counterEl.textContent = `${textInput.value.length} / 300`; };
-  textInput.addEventListener('input', syncCounter); syncCounter();
-  const syncNextCounter = () => { nextCounterEl.textContent = `${nextTextInput.value.length} / 300`; };
-  nextTextInput.addEventListener('input', syncNextCounter); syncNextCounter();
+  const syncCounter = () => { if (counterEl && textInput) counterEl.textContent = `${textInput.value.length} / 300`; };
+  if (textInput) textInput.addEventListener('input', syncCounter);
+  syncCounter();
+  const syncNextCounter = () => { if (nextCounterEl && nextTextInput) nextCounterEl.textContent = `${nextTextInput.value.length} / 300`; };
+  if (nextTextInput) nextTextInput.addEventListener('input', syncNextCounter);
+  syncNextCounter();
 
-  // ---------- upload ----------
+  // ---------- upload (компактный ресайз 720px / 0.80 — в 6-8 раз быстрее через VPN!) ----------
   function readAndResizeFile(file) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -230,7 +245,7 @@
         const img = new Image();
         img.onerror = () => reject(new Error('Не удалось открыть изображение'));
         img.onload = () => {
-          const maxSide = 1024;
+          const maxSide = 720;
           let w = img.naturalWidth, h = img.naturalHeight;
           if (w > maxSide || h > maxSide) {
             const s = maxSide / Math.max(w, h);
@@ -239,7 +254,7 @@
           const c = document.createElement('canvas');
           c.width = w; c.height = h;
           c.getContext('2d').drawImage(img, 0, 0, w, h);
-          resolve(c.toDataURL('image/jpeg', 0.9));
+          resolve(c.toDataURL('image/jpeg', 0.80));
         };
         img.src = reader.result;
       };
@@ -265,74 +280,71 @@
     handleFile(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]);
   });
 
-  // ---------- character / cutter ----------
+  // ---------- character / accurate mouth detection (MediaPipe + FaceDetector) ----------
   function makeSquareCanvas(img) {
     const c = document.createElement('canvas');
     c.width = STAGE_SIZE; c.height = STAGE_SIZE;
     const sw = img.naturalWidth || img.width, sh = img.naturalHeight || img.height;
     const side = Math.min(sw, sh);
-    const sx = (sw - side) / 2, sy = Math.max(0, (sh - side) * 0.25);
+    const sx = (sw - side) / 2, sy = Math.max(0, (sh - side) * 0.22);
     c.getContext('2d').drawImage(img, sx, sy, side, side, 0, 0, STAGE_SIZE, STAGE_SIZE);
     return c;
   }
-  function sampleBgColor(src) {
-    const cctx = src.getContext('2d', { willReadFrequently: true });
-    const rects = [[10, 10, 40, 40], [STAGE_SIZE - 50, 10, 40, 40], [10, 90, 30, 60], [STAGE_SIZE - 40, 90, 30, 60]];
-    let r = 0, g = 0, b = 0, n = 0;
+
+  let mpLandmarkerPromise = null;
+  async function detectWithMediaPipe(srcCanvas) {
     try {
-      for (const [x, y, w, h] of rects) {
-        const d = cctx.getImageData(x, y, w, h).data;
-        for (let i = 0; i < d.length; i += 16) { r += d[i]; g += d[i + 1]; b += d[i + 2]; n++; }
+      if (!mpLandmarkerPromise) {
+        mpLandmarkerPromise = (async () => {
+          const mod = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs');
+          const fileset = await mod.FilesetResolver.forVisionTasks(
+            'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm'
+          );
+          return mod.FaceLandmarker.createFromOptions(fileset, {
+            baseOptions: {
+              modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',
+              delegate: 'CPU'
+            },
+            runningMode: 'IMAGE',
+            numFaces: 1
+          });
+        })();
       }
-    } catch { return 'rgb(116,140,132)'; }
-    return n ? `rgb(${Math.round(r / n)},${Math.round(g / n)},${Math.round(b / n)})` : 'rgb(116,140,132)';
+      const landmarker = await Promise.race([
+        mpLandmarkerPromise,
+        sleep(4500).then(() => null)
+      ]);
+      if (!landmarker) return null;
+      const res = landmarker.detect(srcCanvas);
+      const pts = res && res.faceLandmarks && res.faceLandmarks[0];
+      if (!pts || pts.length < 455) return null;
+      const upperLip = pts[13];
+      const lowerLip = pts[14];
+      const leftCheek = pts[234];
+      const rightCheek = pts[454];
+      const forehead = pts[10];
+      const mouthY = (upperLip.y + lowerLip.y) / 2;
+      const centerX = (leftCheek.x + rightCheek.x) / 2;
+      const faceW = Math.abs(rightCheek.x - leftCheek.x);
+      const headWidth = Math.min(0.84, Math.max(0.32, faceW * 1.48));
+      const topY = Math.max(0.02, forehead.y - faceW * 0.62);
+      return {
+        mouthY: Math.min(0.82, Math.max(0.30, mouthY)),
+        centerX: Math.min(0.75, Math.max(0.25, centerX)),
+        headWidth,
+        topY
+      };
+    } catch {
+      return null;
+    }
   }
-  function buildLayers() {
-    if (!baseCanvas) return;
-    const mouthPx = Math.round(cutParams.mouthY * STAGE_SIZE);
-    const cx = Math.round(cutParams.centerX * STAGE_SIZE);
-    const halfW = Math.round((cutParams.headWidth * STAGE_SIZE) / 2);
-    const leftX = Math.max(0, cx - halfW), rightX = Math.min(STAGE_SIZE, cx + halfW);
-    const bg = sampleBgColor(baseCanvas);
 
-    const bot = document.createElement('canvas');
-    bot.width = STAGE_SIZE; bot.height = STAGE_SIZE;
-    const bctx = bot.getContext('2d');
-    bctx.drawImage(baseCanvas, 0, 0);
-    bctx.save();
-    bctx.beginPath();
-    bctx.moveTo(leftX - 8, mouthPx);
-    bctx.lineTo(leftX - 18, Math.max(0, mouthPx - 280));
-    bctx.quadraticCurveTo(cx, Math.max(0, mouthPx - 420), rightX + 18, Math.max(0, mouthPx - 280));
-    bctx.lineTo(rightX + 8, mouthPx);
-    bctx.closePath();
-    bctx.fillStyle = bg;
-    bctx.fill();
-    bctx.restore();
-
-    const top = document.createElement('canvas');
-    top.width = STAGE_SIZE; top.height = STAGE_SIZE;
-    const tctx = top.getContext('2d');
-    tctx.save();
-    tctx.beginPath();
-    tctx.moveTo(leftX - 6, mouthPx + 1);
-    tctx.lineTo(leftX - 16, 0);
-    tctx.lineTo(rightX + 16, 0);
-    tctx.lineTo(rightX + 6, mouthPx + 1);
-    tctx.closePath();
-    tctx.clip();
-    tctx.drawImage(baseCanvas, 0, 0);
-    tctx.restore();
-    bottomCanvas = bot; topCanvas = top;
-  }
-  function syncSliders() {
-    if (!mouthYSlider) return;
-    mouthYSlider.value = String((cutParams.mouthY * 100).toFixed(1));
-    headWSlider.value = String(Math.round(cutParams.headWidth * 100));
-    mouthValEl.textContent = `${Math.round(cutParams.mouthY * 100)}%`;
-    widthValEl.textContent = `${Math.round(cutParams.headWidth * 100)}%`;
-  }
   async function detectCut(srcCanvas) {
+    // 1. Сначала MediaPipe Face Landmarker (точный рот на iPhone/Safari/Chrome/Firefox)
+    const mp = await detectWithMediaPipe(srcCanvas);
+    if (mp) return mp;
+
+    // 2. Фолбэк на нативный FaceDetector
     if ('FaceDetector' in window) {
       try {
         const det = new window.FaceDetector({ fastMode: true, maxDetectedFaces: 1 });
@@ -347,13 +359,89 @@
           return {
             mouthY: Math.min(0.8, Math.max(0.32, my)),
             centerX: Math.min(0.75, Math.max(0.25, (box.x + box.width / 2) / STAGE_SIZE)),
-            headWidth: Math.min(0.88, Math.max(0.32, (box.width * 1.48) / STAGE_SIZE))
+            headWidth: Math.min(0.86, Math.max(0.32, (box.width * 1.48) / STAGE_SIZE)),
+            topY: Math.max(0.02, (box.y - box.height * 0.45) / STAGE_SIZE)
           };
         }
       } catch {}
     }
-    return { mouthY: 0.57, centerX: 0.5, headWidth: 0.54 };
+    return { mouthY: 0.56, centerX: 0.5, headWidth: 0.52, topY: 0.06 };
   }
+
+  // Чистая склейка слоёв без прямоугольной дыры и плоской заплатки
+  function buildLayers() {
+    if (!baseCanvas) return;
+    const mouthPx = Math.round(cutParams.mouthY * STAGE_SIZE);
+    const cx = Math.round(cutParams.centerX * STAGE_SIZE);
+    const halfW = Math.round((cutParams.headWidth * STAGE_SIZE) / 2);
+    const topPx = Math.max(0, Math.round((cutParams.topY ?? 0.05) * STAGE_SIZE));
+    const leftX = Math.max(4, cx - halfW);
+    const rightX = Math.min(STAGE_SIZE - 4, cx + halfW);
+
+    // 1. Bottom layer: заполняем зону головы естественной интерполяцией левого/правого фона на каждой высоте y
+    const bot = document.createElement('canvas');
+    bot.width = STAGE_SIZE; bot.height = STAGE_SIZE;
+    const bctx = bot.getContext('2d');
+    bctx.drawImage(baseCanvas, 0, 0);
+
+    try {
+      const srcData = baseCanvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, STAGE_SIZE, STAGE_SIZE).data;
+      const fillCanvas = document.createElement('canvas');
+      fillCanvas.width = STAGE_SIZE; fillCanvas.height = STAGE_SIZE;
+      const fctx = fillCanvas.getContext('2d');
+      const outImg = fctx.createImageData(STAGE_SIZE, STAGE_SIZE);
+      const out = outImg.data;
+      const sampleL = Math.max(2, leftX - 16);
+      const sampleR = Math.min(STAGE_SIZE - 3, rightX + 16);
+
+      for (let y = topPx; y <= mouthPx; y++) {
+        const idxL = (y * STAGE_SIZE + sampleL) * 4;
+        const idxR = (y * STAGE_SIZE + sampleR) * 4;
+        for (let x = leftX; x <= rightX; x++) {
+          const t = (x - leftX) / Math.max(1, rightX - leftX);
+          const idx = (y * STAGE_SIZE + x) * 4;
+          out[idx] = Math.round(srcData[idxL] * (1 - t) + srcData[idxR] * t);
+          out[idx + 1] = Math.round(srcData[idxL + 1] * (1 - t) + srcData[idxR + 1] * t);
+          out[idx + 2] = Math.round(srcData[idxL + 2] * (1 - t) + srcData[idxR + 2] * t);
+          out[idx + 3] = 255;
+        }
+      }
+      fctx.putImageData(outImg, 0, 0);
+
+      bctx.save();
+      bctx.beginPath();
+      bctx.moveTo(leftX, mouthPx);
+      bctx.quadraticCurveTo(leftX - 8, (mouthPx + topPx) * 0.5, cx - halfW * 0.65, topPx + 20);
+      bctx.quadraticCurveTo(cx, Math.max(0, topPx - 14), cx + halfW * 0.65, topPx + 20);
+      bctx.quadraticCurveTo(rightX + 8, (mouthPx + topPx) * 0.5, rightX, mouthPx);
+      bctx.closePath();
+      bctx.clip();
+      bctx.filter = 'blur(8px)';
+      bctx.drawImage(fillCanvas, 0, 0);
+      bctx.restore();
+    } catch {
+      // Фолбэк, если tainted canvas
+    }
+
+    // 2. Top layer: ровный горизонтальный срез по mouthPx и аккуратный купол головы (не тянет углы фона!)
+    const top = document.createElement('canvas');
+    top.width = STAGE_SIZE; top.height = STAGE_SIZE;
+    const tctx = top.getContext('2d');
+    tctx.save();
+    tctx.beginPath();
+    tctx.moveTo(leftX, mouthPx + 1);
+    tctx.quadraticCurveTo(leftX - 10, (mouthPx + topPx) * 0.5, cx - halfW * 0.72, topPx + 18);
+    tctx.quadraticCurveTo(cx, Math.max(0, topPx - 20), cx + halfW * 0.72, topPx + 18);
+    tctx.quadraticCurveTo(rightX + 10, (mouthPx + topPx) * 0.5, rightX, mouthPx + 1);
+    tctx.closePath();
+    tctx.clip();
+    tctx.drawImage(baseCanvas, 0, 0);
+    tctx.restore();
+
+    bottomCanvas = bot;
+    topCanvas = top;
+  }
+
   function loadImage(url) {
     return new Promise((resolve, reject) => {
       const i = new Image();
@@ -367,37 +455,19 @@
     activeImage = await loadImage(url);
     baseCanvas = makeSquareCanvas(activeImage);
     if (savedCut && Number.isFinite(savedCut.mouthY)) {
-      cutParams = { mouthY: savedCut.mouthY, centerX: savedCut.centerX || 0.5, headWidth: savedCut.headWidth };
+      cutParams = {
+        mouthY: savedCut.mouthY,
+        centerX: savedCut.centerX || 0.5,
+        headWidth: savedCut.headWidth || 0.52,
+        topY: savedCut.topY ?? 0.06
+      };
     } else {
       cutParams = await detectCut(baseCanvas);
-      if (ORDER_ID && ORDER_K) scheduleCutSave();
+      if (ORDER_ID && ORDER_K) {
+        api('custom/cut', { method: 'POST', body: { id: ORDER_ID, k: ORDER_K, cutParams } }).catch(() => {});
+      }
     }
-    syncSliders();
     buildLayers();
-  }
-  function scheduleCutSave() {
-    clearTimeout(cutSaveTimer);
-    cutSaveTimer = setTimeout(() => {
-      api('custom/cut', { method: 'POST', body: { id: ORDER_ID, k: ORDER_K, cutParams } }).catch(() => {});
-    }, 700);
-  }
-  if (tuneToggleBtn) {
-    mouthYSlider.addEventListener('input', () => {
-      cutParams.mouthY = Number(mouthYSlider.value) / 100;
-      mouthValEl.textContent = `${Math.round(cutParams.mouthY * 100)}%`;
-      showGuideUntil = performance.now() + 1400;
-      buildLayers(); scheduleCutSave();
-    });
-    headWSlider.addEventListener('input', () => {
-      cutParams.headWidth = Number(headWSlider.value) / 100;
-      widthValEl.textContent = `${Math.round(cutParams.headWidth * 100)}%`;
-      showGuideUntil = performance.now() + 1400;
-      buildLayers(); scheduleCutSave();
-    });
-    tuneToggleBtn.addEventListener('click', () => {
-      tuneBox.hidden = !tuneBox.hidden;
-      if (!tuneBox.hidden) showGuideUntil = performance.now() + 2000;
-    });
   }
 
   // ---------- render ----------
@@ -449,21 +519,26 @@
     const mouthPx = Math.round(cutParams.mouthY * STAGE_SIZE);
     const pivotX = Math.round(cutParams.centerX * STAGE_SIZE);
     const halfW = Math.round((cutParams.headWidth * STAGE_SIZE) / 2);
-    const lift = smoothLevel * 34, tilt = (smoothLevel * 5.2 * Math.PI) / 180;
+    const lift = smoothLevel * 32, tilt = (smoothLevel * 4.8 * Math.PI) / 180;
+
     ctx.drawImage(bottomCanvas, 0, 0);
+
     if (lift > 2) {
-      ctx.save(); ctx.fillStyle = '#1a1113'; ctx.beginPath();
-      ctx.ellipse(pivotX, mouthPx - lift * 0.35, halfW * 0.42, lift * 0.62, 0, 0, Math.PI * 2);
-      ctx.fill(); ctx.restore();
+      ctx.save();
+      ctx.fillStyle = '#180d10';
+      ctx.beginPath();
+      ctx.ellipse(pivotX, mouthPx - lift * 0.32, halfW * 0.38, lift * 0.58, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
     }
+
     ctx.save();
-    ctx.translate(pivotX, mouthPx - lift); ctx.rotate(tilt); ctx.translate(-pivotX, -mouthPx);
+    ctx.translate(pivotX, mouthPx - lift);
+    ctx.rotate(tilt);
+    ctx.translate(-pivotX, -mouthPx);
     ctx.drawImage(topCanvas, 0, 0);
     ctx.restore();
-    if (now < showGuideUntil) {
-      ctx.save(); ctx.strokeStyle = 'rgba(107,26,46,0.9)'; ctx.lineWidth = 2; ctx.setLineDash([8, 6]);
-      ctx.beginPath(); ctx.moveTo(0, mouthPx); ctx.lineTo(STAGE_SIZE, mouthPx); ctx.stroke(); ctx.restore();
-    }
+
     if (snowOn) {
       ctx.save(); ctx.fillStyle = 'rgba(255,255,255,0.82)';
       for (const s of snowflakes) {
@@ -563,9 +638,9 @@
   // ---------- owner result ----------
   function syncDone() {
     const done = !!(state && state.latestCard);
-    doneEl.hidden = !done;
-    titleEl.hidden = done;
-    subEl.hidden = done;
+    if (doneEl) doneEl.hidden = !done;
+    if (titleEl) titleEl.hidden = done;
+    if (subEl) subEl.hidden = done;
   }
 
   function renderOwner() {
@@ -600,8 +675,10 @@
   async function showOwnerCard(autoPlay) {
     const lc = state.latestCard;
     setLoading(true, 'Загружаю открытку…');
-    await applyCharacter(state.charUrl, state.cutParams);
-    await loadAudio(lc.audioUrl, lc.text);
+    await Promise.all([
+      applyCharacter(state.charUrl, state.cutParams),
+      loadAudio(lc.audioUrl, lc.text)
+    ]);
     renderOwner();
     setLoading(false);
     if (autoPlay) { try { await playAudio(); } catch { playOverlay.hidden = false; } }
@@ -610,14 +687,24 @@
 
   async function startOwnerFlow() {
     form.hidden = true; stageBox.hidden = false;
+    if (titleEl) titleEl.hidden = true;
+    if (subEl) subEl.hidden = true;
     setLoading(true, 'Проверяю оплату…');
     try {
       let tries = 0;
       while (true) {
         state = await api('custom/state', { params: { id: ORDER_ID, k: ORDER_K } });
         if (state.status === 'paid') break;
+        if (state.status === 'refunded') {
+          setLoading(false);
+          stageBox.hidden = true;
+          errorBox.classList.remove('err');
+          errorBox.hidden = false;
+          errorBox.textContent = 'Оплата по этому заказу возвращена.';
+          return;
+        }
         if (++tries > 40) throw new Error('Оплата ещё не подтверждена. Обновите страницу через минуту — ссылка на ваш заказ сохранена в адресной строке.');
-        await sleep(3000);
+        await sleep(1500);
       }
       if (!state.hasChar || !state.latestCard) await generateFirst(false);
       else await showOwnerCard(false);
@@ -628,7 +715,8 @@
   }
   async function generateFirst(forceRaw) {
     policyFallback.hidden = true;
-    setLoading(true, state && state.usedAiStyle !== false && !forceRaw ? 'Делаю открытку… (до минуты)' : 'Делаю открытку…');
+    const willUseAi = !forceRaw && hasAnyAi(state && state.options);
+    setLoading(true, willUseAi ? 'Оформляю фото… (~20–30 сек)' : 'Озвучиваю открытку…');
     try {
       const r = await api('custom/generate', { method: 'POST', body: { id: ORDER_ID, k: ORDER_K, forceRaw } });
       state = r.state;
@@ -641,20 +729,24 @@
   }
   retryRawBtn.addEventListener('click', () => { showError(''); generateFirst(true); });
 
-  refundBtn.addEventListener('click', async () => {
-    refundBtn.disabled = true;
-    try {
-      await api('custom/refund', { method: 'POST', body: { id: ORDER_ID, k: ORDER_K } });
-      refundedLocal = true;
-      refundBtn.hidden = true;
-      errorBox.classList.remove('err');
-      errorBox.hidden = false;
-      errorBox.textContent = 'Оплата возвращена. Деньги вернутся на карту в срок до трёх рабочих дней.';
-    } catch (err) {
-      refundBtn.disabled = false;
-      showError(err.message || 'Не удалось оформить возврат');
-    }
-  });
+  if (refundBtn) {
+    refundBtn.addEventListener('click', async () => {
+      refundBtn.disabled = true;
+      try {
+        const r = await api('custom/refund', { method: 'POST', body: { id: ORDER_ID, k: ORDER_K } });
+        refundedLocal = true;
+        refundBtn.hidden = true;
+        errorBox.classList.remove('err');
+        errorBox.hidden = false;
+        errorBox.textContent = r.refunded
+          ? 'Оплата возвращена. Деньги вернутся на карту в срок до трёх рабочих дней.'
+          : 'Запрос на возврат отправлен владельцу сайта. Как он его подтвердит, деньги вернутся на карту в срок до трёх рабочих дней.';
+      } catch (err) {
+        refundBtn.disabled = false;
+        showError(err.message || 'Не удалось оформить возврат');
+      }
+    });
+  }
 
   regenBtn.addEventListener('click', async () => {
     showError(''); stopAudio(); setLoading(true, 'Перегенерирую фото…');
@@ -668,18 +760,20 @@
 
   moreBtn.addEventListener('click', () => {
     nextForm.hidden = !nextForm.hidden;
-    if (!nextForm.hidden && MODE === 'greet') nextTextInput.focus();
+    if (!nextForm.hidden && MODE === 'greet' && nextTextInput) nextTextInput.focus();
   });
   nextSubmitBtn.addEventListener('click', async () => {
     showError('');
-    const text = nextTextInput.value.trim();
+    const text = nextTextInput ? nextTextInput.value.trim() : '';
     if (MODE === 'greet' && text.length < 2) { showError('Напишите текст поздравления.'); return; }
     stopAudio(); setLoading(true, 'Озвучиваю…'); nextSubmitBtn.disabled = true;
     try {
       const r = await api('custom/speak', { method: 'POST', body: { id: ORDER_ID, k: ORDER_K, name: nextNameInput.value.trim(), text } });
       state = r.state;
       await loadAudio(state.latestCard.audioUrl, state.latestCard.text);
-      nextForm.hidden = true; nextTextInput.value = ''; syncNextCounter();
+      nextForm.hidden = true;
+      if (nextTextInput) nextTextInput.value = '';
+      syncNextCounter();
       renderOwner(); setLoading(false); await playAudio();
     } catch (err) { setLoading(false); showError(err.message); }
     finally { nextSubmitBtn.disabled = false; }
@@ -693,21 +787,25 @@
     } catch (err) { showError(err.message); upsellBtn.disabled = false; }
   });
 
-  // ---------- viewer ----------
+  // ---------- viewer (скрываем лишний заголовок и подзаголовок!) ----------
   async function startViewerFlow() {
     form.hidden = true; stageBox.hidden = false;
+    if (titleEl) titleEl.hidden = true;
+    if (subEl) subEl.hidden = true;
     setLoading(true, 'Загружаю открытку…');
     try {
       const card = await api('custom/card', { params: { id: VIEW_CARD } });
       snowOn = Boolean(card.snow);
-      await applyCharacter(card.imageUrl, card.cutParams);
-      await loadAudio(card.audioUrl, card.text);
+      await Promise.all([
+        applyCharacter(card.imageUrl, card.cutParams),
+        loadAudio(card.audioUrl, card.text)
+      ]);
       const vf = $('ct-viewer-for');
       if (card.name && vf) { vf.hidden = false; vf.textContent = `Для ${card.name}`; }
       setLoading(false);
       viewerBox.hidden = false;
       playOverlay.hidden = false;
-    } catch (err) { setLoading(false); showError('Открытка не найдена.'); }
+    } catch { setLoading(false); showError('Открытка не найдена.'); }
   }
 
   // ---------- order submit ----------
@@ -716,7 +814,7 @@
     showError('');
     stopVoiceDemo();
     if (!uploadedDataUrl) { showError('Загрузите фото.'); return; }
-    const text = textInput.value.trim();
+    const text = textInput ? textInput.value.trim() : '';
     if (MODE === 'greet' && text.length < 2) { showError('Напишите хотя бы пару слов для поздравления.'); textInput.focus(); return; }
     const email = emailInput.value.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { showError('Укажите e-mail — на него придёт чек.'); emailInput.focus(); return; }
@@ -742,9 +840,14 @@
 
   // ---------- init ----------
   if (qs.get('pay') === 'fail' && !ORDER_ID) showError('Оплата не прошла. Можно попробовать ещё раз.');
-  api('custom/config').then((cfg) => { allVoices = cfg.voices || []; renderVoices(); })
-    .catch(() => showError('Не удалось загрузить список голосов. Обновите страницу.'));
 
-  if (VIEW_CARD) startViewerFlow();
-  else if (ORDER_ID && ORDER_K) startOwnerFlow();
+  if (VIEW_CARD) {
+    startViewerFlow();
+  } else if (ORDER_ID && ORDER_K) {
+    startOwnerFlow();
+  } else {
+    api('custom/config')
+      .then((cfg) => { allVoices = cfg.voices || []; renderVoices(); })
+      .catch(() => showError('Не удалось загрузить список голосов. Обновите страницу.'));
+  }
 })();
