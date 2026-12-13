@@ -718,20 +718,39 @@
       timeData = new Uint8Array(analyser.fftSize);
       src.connect(analyser); analyser.connect(dest); analyser.connect(ac.destination);
       const combined = new MediaStream([...canvas.captureStream(30).getVideoTracks(), ...dest.stream.getAudioTracks()]);
-      const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus') ? 'video/webm;codecs=vp9,opus' : 'video/webm';
-      const rec = new MediaRecorder(combined, { mimeType: mime });
+      const candidates = [
+        'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+        'video/mp4',
+        'video/webm;codecs=vp9,opus',
+        'video/webm;codecs=vp8,opus',
+        'video/webm'
+      ];
+      const mime = (typeof MediaRecorder.isTypeSupported === 'function')
+        ? (candidates.find((m) => MediaRecorder.isTypeSupported(m)) || '')
+        : '';
+      const rec = mime ? new MediaRecorder(combined, { mimeType: mime }) : new MediaRecorder(combined);
       const chunks = [];
       rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
-      const done = new Promise((r) => { rec.onstop = () => r(new Blob(chunks, { type: mime })); });
+      const done = new Promise((r) => {
+        rec.onstop = () => r(new Blob(chunks, { type: rec.mimeType || mime || 'video/mp4' }));
+      });
       rec.start();
       audioSource = src; playStartedAt = ac.currentTime; playDuration = audioBuffer.duration;
       isPlaying = true; playOverlay.hidden = true;
       src.onended = () => { isPlaying = false; audioSource = null; setTimeout(() => { if (rec.state !== 'inactive') rec.stop(); }, 250); };
       src.start(0);
       const blob = await done;
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob); a.download = 'otkrytka-2027.webm'; a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      const isMp4 = (blob.type || mime).includes('mp4');
+      const fileName = isMp4 ? 'otkrytka-2027.mp4' : 'otkrytka-2027.webm';
+      const file = new File([blob], fileName, { type: blob.type || (isMp4 ? 'video/mp4' : 'video/webm') });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try { await navigator.share({ files: [file] }); }
+        catch (se) { if (se && se.name !== 'AbortError') { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fileName; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); } }
+      } else {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob); a.download = fileName; a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      }
     } catch (err) { showError('Не удалось записать видео: ' + err.message); }
     finally { isRecording = false; recBadge.hidden = true; downloadBtn.disabled = false; playOverlay.hidden = false; }
   });
