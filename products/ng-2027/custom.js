@@ -77,8 +77,15 @@
     if (nextTextWrap) nextTextWrap.hidden = true;
   }
 
-  // State
-  let allVoices = [];
+  // State — все 6 голосов вшиты локально, чтобы список работал мгновенно на мобилке даже без ответа API
+  let allVoices = [
+    { id: 'm_announcer', gender: 'male', label: 'Первый' },
+    { id: 'm_cringe', gender: 'male', label: 'Второй' },
+    { id: 'm_plain', gender: 'male', label: 'Третий' },
+    { id: 'f_announcer', gender: 'female', label: 'Первый' },
+    { id: 'f_cringe', gender: 'female', label: 'Второй' },
+    { id: 'f_plain', gender: 'female', label: 'Третий' }
+  ];
   let selectedGender = 'male';
   let selectedVoiceId = 'm_announcer';
   let uploadedDataUrl = null;
@@ -279,7 +286,8 @@
     try {
       let audio = demoCache.get(voiceId);
       if (!audio) {
-        audio = new Audio(`${API}?a=custom/voice-demo&v=${encodeURIComponent(voiceId)}`);
+        audio = new Audio(`/products/ng-2027/voice-demos/${encodeURIComponent(voiceId)}.mp3`);
+        audio.playsInline = true;
         demoCache.set(voiceId, audio);
       } else {
         audio.currentTime = 0;
@@ -1353,13 +1361,11 @@
   // ---------- init ----------
   if (qs.get('pay') === 'fail' && !ORDER_ID) showError('Оплата не прошла. Можно попробовать ещё раз.');
 
+  renderVoices();
+
   if (VIEW_CARD) {
     startViewerFlow();
   } else if (ORDER_ID && ORDER_K) {
     startOwnerFlow();
-  } else {
-    api('custom/config')
-      .then((cfg) => { allVoices = cfg.voices || []; renderVoices(); })
-      .catch(() => showError('Не удалось загрузить список голосов. Обновите страницу.'));
   }
 })();
