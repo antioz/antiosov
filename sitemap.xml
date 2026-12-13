@@ -36,6 +36,11 @@
     <changefreq>monthly</changefreq>
   </url>
   <url>
+    <loc>https://antiosov.ru/texts/stihi/all/</loc>
+    <priority>0.9</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
     <loc>https://antiosov.ru/texts/vsd/</loc>
     <priority>0.8</priority>
     <changefreq>monthly</changefreq>

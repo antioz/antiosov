@@ -17,6 +17,23 @@
   <meta property="og:site_name" content="Антиосов" />
   <meta name="twitter:card" content="summary_large_image" />
 
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "name": "Стихи — Дмитрий Антиосов",
+    "description": "Стихи Дмитрия Антиосова: 122 стихотворения. При каждом открытии — случайное стихотворение.",
+    "url": "https://antiosov.ru/texts/stihi/",
+    "inLanguage": "ru",
+    "author": {
+      "@type": "Person",
+      "@id": "https://antiosov.ru/#person",
+      "name": "Дмитрий Антиосов",
+      "url": "https://antiosov.ru/"
+    }
+  }
+  </script>
+
   <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png" />
 
@@ -64,7 +81,7 @@
     }
     @media (hover: hover) { .more:hover { color: var(--dim); border-color: var(--dim); } }
     .more:active { color: var(--dim); border-color: var(--dim); }
-    footer { display: flex; justify-content: center; padding: 24px 16px 56px; }
+    footer { display: flex; justify-content: center; gap: 28px; flex-wrap: wrap; padding: 24px 16px 56px; }
     footer a {
       font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase;
       color: var(--dim); text-decoration: none; transition: color .2s ease;
@@ -86,7 +103,7 @@
       <button class="more" id="more" type="button">ещё →</button>
       </div>
     </div>
-    <footer><a href="/texts/">← художественные тексты</a></footer>
+    <footer><a href="/texts/">← художественные тексты</a><a href="/texts/stihi/all/">все стихи</a></footer>
   </main>
 
   <script>
