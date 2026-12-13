@@ -558,8 +558,8 @@
           let alpha = 0;
           if (personMask) {
             const m = personMask[y * STAGE_SIZE + x];
-            if (m > 0.35) {
-              alpha = Math.min(1, (m - 0.35) / 0.3);
+            if (m > 0.48) {
+              alpha = Math.min(1, (m - 0.48) / 0.25);
             }
           } else {
             // Фолбэк без маски: аккуратный овал в повёрнутых координатах головы
@@ -581,24 +581,32 @@
           }
         }
 
-        // На bottomCanvas аккуратно заполняем ТОЛЬКО пиксели вырезанной головы фоном слева/справа от неё
+        // На bottomCanvas расширяем зону очистки на +14px по краям, чтобы не оставалось «контуров-призраков» от ушей и волос!
         if (minHeadX <= maxHeadX) {
-          const sampleL = Math.max(2, minHeadX - 10);
-          const sampleR = Math.min(STAGE_SIZE - 3, maxHeadX + 10);
+          const pad = 14;
+          const fillL = Math.max(0, minHeadX - pad);
+          const fillR = Math.min(STAGE_SIZE - 1, maxHeadX + pad);
+          const sampleL = Math.max(2, fillL - 12);
+          const sampleR = Math.min(STAGE_SIZE - 3, fillR + 12);
           const idxL = (y * STAGE_SIZE + sampleL) * 4;
           const idxR = (y * STAGE_SIZE + sampleR) * 4;
-          const span = Math.max(1, maxHeadX - minHeadX);
-          for (let x = minHeadX; x <= maxHeadX; x++) {
+          const span = Math.max(1, fillR - fillL);
+          for (let x = fillL; x <= fillR; x++) {
+            // Не залезаем ниже линии рта на нижнюю губу/подбородок
+            const dx = x - mouthPx;
+            const dy = y - mouthPy;
+            const ry = -dx * sinA + dy * cosA;
+            if (ry > 1) continue;
             const idx = (y * STAGE_SIZE + x) * 4;
-            const a = topData[idx + 3] / 255;
-            if (a <= 0.02) continue;
-            const t = (x - minHeadX) / span;
+            const t = (x - fillL) / span;
+            // Плавный переход только на самых крайних 5px, внутри — 100% чистый фон
+            const edge = Math.min(1, Math.min(x - fillL, fillR - x) / 5);
             const bgR = src[idxL] * (1 - t) + src[idxR] * t;
             const bgG = src[idxL + 1] * (1 - t) + src[idxR + 1] * t;
             const bgB = src[idxL + 2] * (1 - t) + src[idxR + 2] * t;
-            botData[idx] = Math.round(botData[idx] * (1 - a) + bgR * a);
-            botData[idx + 1] = Math.round(botData[idx + 1] * (1 - a) + bgG * a);
-            botData[idx + 2] = Math.round(botData[idx + 2] * (1 - a) + bgB * a);
+            botData[idx] = Math.round(botData[idx] * (1 - edge) + bgR * edge);
+            botData[idx + 1] = Math.round(botData[idx + 1] * (1 - edge) + bgG * edge);
+            botData[idx + 2] = Math.round(botData[idx + 2] * (1 - edge) + bgB * edge);
           }
         }
       }
