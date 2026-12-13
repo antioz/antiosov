@@ -22,6 +22,8 @@
   const errorBox = $('ct-error');
   const policyFallback = $('ct-policy-fallback');
   const retryRawBtn = $('ct-retry-raw');
+  const refundBtn = $('ct-refund');
+  let refundedLocal = false;
 
   const uploadBox = $('ct-upload');
   const fileInput = $('ct-file');
@@ -118,6 +120,8 @@
   function showError(msg) {
     errorBox.hidden = !msg;
     errorBox.textContent = msg || '';
+    if (msg) errorBox.classList.add('err');
+    if (refundBtn) refundBtn.hidden = !(msg && state && state.status === 'paid' && !refundedLocal);
   }
   function setLoading(on, text = 'Делаю открытку…') {
     loadingOverlay.hidden = !on;
@@ -622,6 +626,21 @@
     }
   }
   retryRawBtn.addEventListener('click', () => { showError(''); generateFirst(true); });
+
+  refundBtn.addEventListener('click', async () => {
+    refundBtn.disabled = true;
+    try {
+      await api('custom/refund', { method: 'POST', body: { id: ORDER_ID, k: ORDER_K } });
+      refundedLocal = true;
+      refundBtn.hidden = true;
+      errorBox.classList.remove('err');
+      errorBox.hidden = false;
+      errorBox.textContent = 'Оплата возвращена. Деньги вернутся на карту в срок до трёх рабочих дней.';
+    } catch (err) {
+      refundBtn.disabled = false;
+      showError(err.message || 'Не удалось оформить возврат');
+    }
+  });
 
   regenBtn.addEventListener('click', async () => {
     showError(''); stopAudio(); setLoading(true, 'Перегенерирую фото…');
