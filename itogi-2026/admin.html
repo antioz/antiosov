@@ -74,9 +74,10 @@
       showErr('');
       loginBtn.disabled = true;
       try {
-        const [res, ngRes] = await Promise.all([
+        const [res, ngRes, customRes] = await Promise.all([
           fetch(`${API_BASE}?a=admin_stats`, { headers: { 'X-Admin-Token': token } }),
-          fetch(`${NG_API_BASE}/api/admin/stats`, { headers: { 'X-Admin-Token': token } }).catch(() => null)
+          fetch(`${NG_API_BASE}/api/admin/stats`, { headers: { 'X-Admin-Token': token } }).catch(() => null),
+          fetch('https://functions.yandexcloud.net/d4e4jvlnemvp9ft3r5dv?a=custom/admin-stats', { headers: { 'X-Admin-Token': token } }).catch(() => null)
         ]);
         if (res.status === 403) {
           sessionStorage.removeItem(STORAGE_KEY);
@@ -92,6 +93,7 @@
         }
         const d = await res.json();
         const ng = ngRes && ngRes.ok ? await ngRes.json().catch(() => null) : null;
+        const cs = customRes && customRes.ok ? await customRes.json().catch(() => null) : null;
         sessionStorage.setItem(STORAGE_KEY, token);
         authForm.style.display = 'none';
         toolbar.classList.add('is-visible');
@@ -134,7 +136,18 @@
               <div class="kpi-val">${ng.customCtaClicks ?? 0}</div>
               <div class="kpi-note">Сегодня: ${ng.today?.customCtaClicks ?? 0} · Поздр: ${ng.customCtaByMode?.greet ?? 0} / Предск: ${ng.customCtaByMode?.predict ?? 0}</div>
             </div>
+            ${cs ? `
+            <div class="kpi">
+              <div class="kpi-label">Оплачено «Своих открыток»</div>
+              <div class="kpi-val">${cs.paidOrders ?? 0}</div>
+              <div class="kpi-note">Выручка: ${(cs.revenueRub ?? 0).toLocaleString('ru-RU')} ₽ · Апсейлов: ${cs.upsells ?? 0}</div>
+            </div>` : ''}
           </div>
+          ${cs && cs.recent && cs.recent.length ? `
+          <table>
+            <thead><tr><th>Время (UTC)</th><th>Заказ</th><th>Тип</th><th class="num">Сумма</th></tr></thead>
+            <tbody>${cs.recent.map((o) => `<tr><td>${String(o.ts || '').slice(0, 19).replace('T', ' ')}</td><td><b>${o.orderId}</b></td><td>${o.kind === 'upsell' ? 'Апсейл' : (o.mode === 'predict' ? 'Предсказалка' : 'Поздравлялка')}</td><td class="num"><b>${o.amountRub} ₽</b></td></tr>`).join('')}</tbody>
+          </table>` : ''}
         ` : '';
 
         content.innerHTML = `

@@ -555,8 +555,9 @@
       const botImg = bctx.getImageData(0, 0, STAGE_SIZE, STAGE_SIZE);
       const botData = botImg.data;
 
-      // Порог маски человека + запас по ширине, чтобы не задеть плечи/других людей
-      const maxDx = halfW * 1.35;
+      // Ограничиваем ширину по реальной геометрии головы (у рта — ширина челюсти, выше — до ушей/волос),
+      // чтобы плечо или воротник на уровне рта НИКОГДА не попадали в вырез головы!
+      const headH = Math.max(120, mouthPy - topPx);
 
       for (let y = 0; y < STAGE_SIZE; y++) {
         let minHeadX = STAGE_SIZE;
@@ -568,7 +569,12 @@
           // Повёрнутые координаты относительно линии рта: rx вдоль рта, ry перпендикулярно (ry <= 0 — верхняя половина головы)
           const rx = dx * cosA + dy * sinA;
           const ry = -dx * sinA + dy * cosA;
-          if (ry > 1 || Math.abs(rx) > maxDx) continue;
+          if (ry > 1) continue;
+
+          // Сужаем допустимую ширину у самого рта (челюсть), расширяем к ушам и колпаку
+          const upFrac = Math.min(1, Math.max(0, -ry / headH));
+          const allowedHalfW = halfW * (0.64 + 0.36 * Math.sin(upFrac * Math.PI * 0.72));
+          if (Math.abs(rx) > allowedHalfW) continue;
 
           let alpha = 0;
           if (personMask) {
@@ -578,9 +584,8 @@
             }
           } else {
             // Фолбэк без маски: аккуратный овал в повёрнутых координатах головы
-            const hHead = Math.max(120, mouthPy - topPx);
-            const nx = rx / halfW;
-            const ny = (ry + hHead * 0.45) / (hHead * 0.6);
+            const nx = rx / allowedHalfW;
+            const ny = (ry + headH * 0.45) / (headH * 0.6);
             const d2 = nx * nx + ny * ny;
             if (d2 <= 1) alpha = d2 > 0.85 ? (1 - d2) / 0.15 : 1;
           }
@@ -596,26 +601,25 @@
           }
         }
 
-        // На bottomCanvas расширяем зону очистки на +14px по краям, чтобы не оставалось «контуров-призраков» от ушей и волос!
+        // На bottomCanvas расширяем зону очистки на +10px по краям (у рта +4px, чтобы не вылезать на плечи!)
         if (minHeadX <= maxHeadX) {
-          const pad = 14;
+          const dyMouth = Math.max(0, mouthPy - y);
+          const pad = dyMouth < 36 ? 4 : 12;
           const fillL = Math.max(0, minHeadX - pad);
           const fillR = Math.min(STAGE_SIZE - 1, maxHeadX + pad);
-          const sampleL = Math.max(2, fillL - 12);
-          const sampleR = Math.min(STAGE_SIZE - 3, fillR + 12);
+          const sampleL = Math.max(2, fillL - 10);
+          const sampleR = Math.min(STAGE_SIZE - 3, fillR + 10);
           const idxL = (y * STAGE_SIZE + sampleL) * 4;
           const idxR = (y * STAGE_SIZE + sampleR) * 4;
           const span = Math.max(1, fillR - fillL);
           for (let x = fillL; x <= fillR; x++) {
-            // Не залезаем ниже линии рта на нижнюю губу/подбородок
             const dx = x - mouthPx;
             const dy = y - mouthPy;
             const ry = -dx * sinA + dy * cosA;
             if (ry > 1) continue;
             const idx = (y * STAGE_SIZE + x) * 4;
             const t = (x - fillL) / span;
-            // Плавный переход только на самых крайних 5px, внутри — 100% чистый фон
-            const edge = Math.min(1, Math.min(x - fillL, fillR - x) / 5);
+            const edge = Math.min(1, Math.min(x - fillL, fillR - x) / 4);
             const bgR = src[idxL] * (1 - t) + src[idxR] * t;
             const bgG = src[idxL + 1] * (1 - t) + src[idxR + 1] * t;
             const bgB = src[idxL + 2] * (1 - t) + src[idxR + 2] * t;
