@@ -140,14 +140,6 @@
         }
         ctx.restore();
       }
-
-      if (isPlaying && playDuration > 0 && audioCtx) {
-        const p = Math.min(1, Math.max(0, (audioCtx.currentTime - playStartedAt) / playDuration));
-        const cur = phrases.find((x) => p >= x.start && p <= x.end) || phrases[phrases.length - 1];
-        if (cur) drawBubble(cur.text);
-      } else {
-        drawBubble(PROMO_TEXT);
-      }
     }
     requestAnimationFrame(render);
 
