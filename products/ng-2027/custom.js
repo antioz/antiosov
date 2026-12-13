@@ -669,24 +669,89 @@
     let acc = 0;
     return out.map((t) => { const start = acc / total; acc += t.length; return { text: t, start, end: acc / total }; });
   }
-  function drawBubble(text) {
+  let lastPhraseIdx = -1;
+  let phraseShownAt = 0;
+
+  function drawBubble(text, ageMs) {
+    if (!text) return;
+    const pop = Math.min(1, Math.max(0.75, 0.78 + (ageMs / 130) * 0.22));
+
     ctx.save();
-    ctx.font = '500 22px Inter, -apple-system, sans-serif';
-    const maxW = 540, words = text.split(' '), lines = [];
+    ctx.font = '600 22px Inter, system-ui, -apple-system, sans-serif';
+    const maxTextW = 360;
+    const words = text.split(' ');
+    const lines = [];
     let cur = '';
     for (const w of words) {
-      const t = cur ? cur + ' ' + w : w;
-      if (ctx.measureText(t).width > maxW - 36 && cur) { lines.push(cur); cur = w; } else cur = t;
+      const t = cur ? `${cur} ${w}` : w;
+      if (ctx.measureText(t).width > maxTextW && cur) { lines.push(cur); cur = w; } else cur = t;
     }
     if (cur) lines.push(cur);
-    const lineH = 29, padX = 20, padY = 14;
-    const bw = Math.min(maxW, Math.max(...lines.map((l) => ctx.measureText(l).width)) + padX * 2);
+
+    const lineH = 29, padX = 22, padY = 15, r = 18;
+    let textW = 0;
+    for (const l of lines) textW = Math.max(textW, ctx.measureText(l).width);
+    const bw = Math.min(STAGE_SIZE - 48, Math.max(150, textW + padX * 2));
     const bh = lines.length * lineH + padY * 2;
-    const bx = Math.max(24, Math.min(STAGE_SIZE - bw - 24, STAGE_SIZE / 2 - bw / 2)), by = 22;
-    ctx.fillStyle = 'rgba(255,255,255,0.96)'; ctx.strokeStyle = '#111'; ctx.lineWidth = 2;
-    ctx.fillRect(bx, by, bw, bh); ctx.strokeRect(bx, by, bw, bh);
-    ctx.fillStyle = '#111'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    lines.forEach((line, i) => ctx.fillText(line, bx + bw / 2, by + padY + lineH * (i + 0.5)));
+
+    // Ставим бабл чуть левее/выше (как у Антиосова в ng.js), хвостик тянется к голове говорящего
+    const anchorX = 0.34 * STAGE_SIZE;
+    const anchorY = 0.04 * STAGE_SIZE;
+    const bx = Math.max(24, Math.min(STAGE_SIZE - bw - 24, anchorX - bw * 0.5));
+    const by = Math.max(20, anchorY);
+
+    const cx = bx + bw * 0.5;
+    const cy = by + bh * 0.5;
+    ctx.translate(cx, cy);
+    ctx.scale(pop, pop);
+    ctx.translate(-cx, -cy);
+
+    const tailX = (cutParams.mouthX ?? cutParams.centerX ?? 0.5) * STAGE_SIZE;
+    const tailY = Math.max(by + bh + 18, Math.min(by + bh + 54, (cutParams.topY ?? 0.08) * STAGE_SIZE + 90));
+    const baseLeft = Math.max(bx + r + 10, Math.min(bx + bw - r - 34, tailX - 18));
+    const baseRight = baseLeft + 24;
+
+    function traceBubblePath(ox, oy) {
+      const x = bx + ox;
+      const y = by + oy;
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + bw - r, y);
+      ctx.quadraticCurveTo(x + bw, y, x + bw, y + r);
+      ctx.lineTo(x + bw, y + bh - r);
+      ctx.quadraticCurveTo(x + bw, y + bh, x + bw - r, y + bh);
+      ctx.lineTo(baseRight + ox, y + bh);
+      ctx.lineTo(tailX + ox, tailY + oy);
+      ctx.lineTo(baseLeft + ox, y + bh);
+      ctx.lineTo(x + r, y + bh);
+      ctx.quadraticCurveTo(x, y + bh, x, y + bh - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    // Жёсткая комиксная тень
+    traceBubblePath(5, 6);
+    ctx.fillStyle = 'rgba(10, 10, 10, 0.28)';
+    ctx.fill();
+
+    // Белый бабл с чётким чёрным контуром
+    traceBubblePath(0, 0);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.97)';
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#0a0a0a';
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+
+    // Текст внутри бабла
+    ctx.fillStyle = '#0a0a0a';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const startY = by + padY + lineH * 0.5;
+    for (let i = 0; i < lines.length; i++) {
+      ctx.fillText(lines[i], bx + bw * 0.5, startY + i * lineH);
+    }
     ctx.restore();
   }
   function speechLevel() {
@@ -897,8 +962,15 @@
         ? (audioCtx.currentTime - playStartedAt)
         : (audioEl ? audioEl.currentTime : 0);
       const p = Math.min(1, Math.max(0, elapsed / playDuration));
-      const cur = phrases.find((x) => p >= x.start && p <= x.end) || phrases[phrases.length - 1];
-      if (cur) drawBubble(cur.text);
+      let idx = phrases.findIndex((x) => p >= x.start && p <= x.end);
+      if (idx === -1) idx = phrases.length - 1;
+      if (idx !== lastPhraseIdx) {
+        lastPhraseIdx = idx;
+        phraseShownAt = now;
+      }
+      drawBubble(phrases[idx].text, now - phraseShownAt);
+    } else {
+      lastPhraseIdx = -1;
     }
   }
   requestAnimationFrame(renderFrame);
