@@ -1104,5 +1104,23 @@
     } else {
       updatePlayUI();
     }
+
+    // Счётчик нажатий на кнопку «Хочу так же со своим фото»
+    document.querySelectorAll('[data-ng-cta="custom_photo"]').forEach((el) => {
+      el.addEventListener('click', () => {
+        const apiBase = String(window.NG_API_BASE || '').replace(/\/$/, '');
+        if (!apiBase) return;
+        const payload = JSON.stringify({ type: 'cta_click', target: 'custom_photo', mode });
+        const url = `${apiBase}/api/event`;
+        try {
+          if (navigator.sendBeacon) {
+            const blob = new Blob([payload], { type: 'text/plain;charset=UTF-8' });
+            navigator.sendBeacon(url, blob);
+          } else {
+            fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: payload, keepalive: true }).catch(() => {});
+          }
+        } catch {}
+      });
+    });
   };
 })();

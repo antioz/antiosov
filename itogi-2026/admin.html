@@ -128,6 +128,11 @@
               <div class="kpi-label">Сделано предсказаний</div>
               <div class="kpi-val">${ng.predictCount ?? 0}</div>
             </div>
+            <div class="kpi">
+              <div class="kpi-label">Кликов «Хочу со своим фото»</div>
+              <div class="kpi-val">${ng.customCtaClicks ?? 0}</div>
+              <div class="kpi-note">Сегодня: ${ng.today?.customCtaClicks ?? 0} · Поздр: ${ng.customCtaByMode?.greet ?? 0} / Предск: ${ng.customCtaByMode?.predict ?? 0}</div>
+            </div>
           </div>
         ` : '';
 
