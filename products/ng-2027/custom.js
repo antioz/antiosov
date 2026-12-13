@@ -694,11 +694,12 @@
     const bw = Math.min(STAGE_SIZE - 48, Math.max(150, textW + padX * 2));
     const bh = lines.length * lineH + padY * 2;
 
-    // Ставим бабл чуть левее/выше (как у Антиосова в ng.js), хвостик тянется к голове говорящего
-    const anchorX = 0.34 * STAGE_SIZE;
-    const anchorY = 0.04 * STAGE_SIZE;
+    // Ставим бабл по центру над головой, хвостик короткий и аккуратный на любой длине текста
+    const headX = (cutParams.mouthX ?? cutParams.centerX ?? 0.5) * STAGE_SIZE;
+    const anchorX = headX;
+    const anchorY = 0.03 * STAGE_SIZE;
     const bx = Math.max(24, Math.min(STAGE_SIZE - bw - 24, anchorX - bw * 0.5));
-    const by = Math.max(20, anchorY);
+    const by = Math.max(18, anchorY);
 
     const cx = bx + bw * 0.5;
     const cy = by + bh * 0.5;
@@ -706,10 +707,10 @@
     ctx.scale(pop, pop);
     ctx.translate(-cx, -cy);
 
-    const tailX = (cutParams.mouthX ?? cutParams.centerX ?? 0.5) * STAGE_SIZE;
-    const tailY = Math.max(by + bh + 18, Math.min(by + bh + 54, (cutParams.topY ?? 0.08) * STAGE_SIZE + 90));
-    const baseLeft = Math.max(bx + r + 10, Math.min(bx + bw - r - 34, tailX - 18));
+    const baseLeft = Math.max(bx + r + 10, Math.min(bx + bw - r - 34, headX - 12));
     const baseRight = baseLeft + 24;
+    const tailX = Math.max(baseLeft - 14, Math.min(baseRight + 14, headX));
+    const tailY = by + bh + 20;
 
     function traceBubblePath(ox, oy) {
       const x = bx + ox;
