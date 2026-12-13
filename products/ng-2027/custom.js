@@ -399,30 +399,43 @@
     return Promise.race([mpTasksPromise, sleep(6000).then(() => null)]);
   }
 
-  function extractPersonMask(segmenter, srcCanvas) {
+  function extractPersonMask(segmenter, srcCanvas, nosePt) {
     if (!segmenter) return null;
     try {
       const seg = segmenter.segment(srcCanvas);
       const masks = seg && seg.confidenceMasks;
       if (!masks || !masks.length) return null;
-      // У selfie_segmenter маска [0] (или [1] если 2 класса) — вероятность человека
-      const m = masks.length > 1 ? masks[1] : masks[0];
-      const arr = m.getAsFloat32Array();
-      const mw = m.width, mh = m.height;
-      let out;
-      if (mw === STAGE_SIZE && mh === STAGE_SIZE) {
-        out = new Float32Array(arr);
-      } else {
-        out = new Float32Array(STAGE_SIZE * STAGE_SIZE);
-        for (let y = 0; y < STAGE_SIZE; y++) {
-          const sy = Math.min(mh - 1, Math.floor((y * mh) / STAGE_SIZE));
-          for (let x = 0; x < STAGE_SIZE; x++) {
-            const sx = Math.min(mw - 1, Math.floor((x * mw) / STAGE_SIZE));
-            out[y * STAGE_SIZE + x] = arr[sy * mw + sx];
-          }
+      const nx = nosePt ? Math.min(STAGE_SIZE - 1, Math.max(0, Math.round(nosePt.x * STAGE_SIZE))) : Math.floor(STAGE_SIZE / 2);
+      const ny = nosePt ? Math.min(STAGE_SIZE - 1, Math.max(0, Math.round(nosePt.y * STAGE_SIZE))) : Math.floor(STAGE_SIZE / 2);
+
+      // Выбираем маску (и при необходимости инвертируем), у которой в точке носа значение выше, чем в углах кадра
+      let best = null;
+      let bestScore = -2;
+      for (let i = 0; i < masks.length; i++) {
+        const m = masks[i];
+        const arr = m.getAsFloat32Array();
+        const mw = m.width, mh = m.height;
+        const at = (px, py) => arr[Math.min(mh - 1, Math.floor((py * mh) / STAGE_SIZE)) * mw + Math.min(mw - 1, Math.floor((px * mw) / STAGE_SIZE))];
+        const noseVal = at(nx, ny);
+        const bgVal = (at(6, 6) + at(STAGE_SIZE - 7, 6) + at(6, Math.floor(STAGE_SIZE * 0.25)) + at(STAGE_SIZE - 7, Math.floor(STAGE_SIZE * 0.25))) / 4;
+        const score = noseVal - bgVal;
+        if (Math.abs(score) > bestScore) {
+          bestScore = Math.abs(score);
+          best = { arr: new Float32Array(arr), mw, mh, invert: score < 0 };
         }
       }
       if (typeof seg.close === 'function') seg.close();
+      if (!best || bestScore < 0.15) return null;
+
+      const out = new Float32Array(STAGE_SIZE * STAGE_SIZE);
+      for (let y = 0; y < STAGE_SIZE; y++) {
+        const sy = Math.min(best.mh - 1, Math.floor((y * best.mh) / STAGE_SIZE));
+        for (let x = 0; x < STAGE_SIZE; x++) {
+          const sx = Math.min(best.mw - 1, Math.floor((x * best.mw) / STAGE_SIZE));
+          const v = best.arr[sy * best.mw + sx];
+          out[y * STAGE_SIZE + x] = best.invert ? (1 - v) : v;
+        }
+      }
       return out;
     } catch {
       return null;
@@ -453,7 +466,7 @@
       let angle = Math.atan2(rightMouth.y - leftMouth.y, rightMouth.x - leftMouth.x);
       if (angle > 0.6) angle = 0.6;
       if (angle < -0.6) angle = -0.6;
-      const mask = extractPersonMask(mp.segmenter, srcCanvas);
+      const mask = extractPersonMask(mp.segmenter, srcCanvas, pts[1]);
       return {
         mouthX: Math.min(0.80, Math.max(0.20, mouthX)),
         mouthY: Math.min(0.82, Math.max(0.30, mouthY)),
