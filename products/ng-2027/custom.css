@@ -1,0 +1,310 @@
+.ng-stage[hidden],
+    .ct-upload-empty[hidden],
+    .ct-upload-filled[hidden],
+    .ct-tune[hidden],
+    .ct-upsell[hidden],
+    .ct-next-form[hidden],
+    .ct-decor-body[hidden] {
+      display: none !important;
+    }
+
+    .ct-block {
+      margin: 0 0 22px;
+    }
+    .ct-label {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--dim);
+      margin: 0 0 10px;
+    }
+
+    /* Зона загрузки фото */
+    .ct-upload {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 112px;
+      padding: 20px;
+      border: 1px dashed var(--line);
+      background: #fff;
+      cursor: pointer;
+      transition: border-color 0.18s ease, background 0.18s ease;
+    }
+    .ct-upload:hover, .ct-upload.is-drag {
+      border-color: var(--ink);
+      background: #fafafa;
+    }
+    .ct-upload input { display: none; }
+    .ct-upload-empty {
+      text-align: center;
+    }
+    .ct-upload-title {
+      font-size: 13px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+    .ct-upload-sub {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--dim);
+    }
+    .ct-upload-filled {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      width: 100%;
+    }
+    .ct-upload-filled img {
+      width: 72px;
+      height: 72px;
+      object-fit: cover;
+      border: 1px solid var(--line);
+      flex: 0 0 72px;
+      display: block;
+    }
+    .ct-upload-info {
+      min-width: 0;
+      flex: 1;
+    }
+    .ct-upload-name {
+      font-size: 14px;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ct-upload-replace {
+      margin-top: 4px;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--dim);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    /* Свёрнутый спокойный блок «Добавить оформление» */
+    .ct-decor {
+      border: 1px solid var(--line);
+      background: #fff;
+    }
+    .ct-decor-toggle {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 14px;
+      border: 0;
+      background: none;
+      color: var(--ink);
+      font: inherit;
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      cursor: pointer;
+      text-align: left;
+    }
+    .ct-decor-toggle:hover { background: #fafafa; }
+    .ct-decor-meta {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: none;
+      color: var(--dim);
+    }
+    .ct-decor-body {
+      padding: 4px 14px 14px;
+      border-top: 1px solid var(--line);
+    }
+    .ct-checks {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 14px;
+      padding-top: 10px;
+    }
+    @media (max-width: 480px) {
+      .ct-checks { grid-template-columns: 1fr; }
+    }
+    .ct-check {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 13px;
+      color: var(--ink);
+      cursor: pointer;
+      user-select: none;
+    }
+    .ct-check input {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--burgundy);
+      cursor: pointer;
+    }
+
+    /* Переключатель пола голоса */
+    .ct-seg {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .ct-seg-btn {
+      height: 40px;
+      border: 1px solid var(--line);
+      border-radius: 0;
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      cursor: pointer;
+      outline: none;
+      transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease;
+    }
+    .ct-seg-btn:hover { border-color: #888; }
+    .ct-seg-btn.is-on {
+      border-color: var(--ink);
+      background: var(--ink);
+      color: #fff;
+    }
+
+    /* Список голосов: Первый / Второй / Третий + кнопка плей */
+    .ct-voices {
+      display: flex;
+      flex-direction: column;
+      border-top: 1px solid var(--line);
+    }
+    .ct-voice-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      border-left: 2px solid transparent;
+      background: #fff;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .ct-voice-row:hover { background: #fafafa; }
+    .ct-voice-row.is-on {
+      border-left-color: var(--burgundy);
+      background: #faf6f7;
+    }
+    .ct-voice-name {
+      font-size: 14px;
+      color: var(--ink);
+    }
+    .ct-voice-row.is-on .ct-voice-name { font-weight: 500; }
+    .ct-play-demo {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border: 1px solid var(--line);
+      border-radius: 0;
+      background: #fff;
+      color: var(--ink);
+      font-size: 11px;
+      cursor: pointer;
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+    }
+    .ct-play-demo:hover {
+      border-color: var(--ink);
+      background: var(--ink);
+      color: #fff;
+    }
+    .ct-play-demo.is-playing {
+      border-color: var(--burgundy);
+      background: var(--burgundy);
+      color: #fff;
+    }
+    .ct-play-demo:disabled {
+      opacity: 0.45;
+      cursor: wait;
+    }
+
+    .ct-note {
+      margin: 10px 0 0;
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--dim);
+    }
+
+    /* Чекбокс согласия */
+    .ct-consent {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin: 0 0 18px;
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--dim);
+      cursor: pointer;
+    }
+    .ct-consent input {
+      margin-top: 3px;
+      accent-color: var(--burgundy);
+      flex: 0 0 auto;
+    }
+
+    /* Подстройка рта */
+    .ct-tune {
+      margin: 14px 0 0;
+      padding: 14px 0 0;
+      border-top: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 480px) {
+      .ct-tune { grid-template-columns: 1fr; }
+    }
+    .ct-slider label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--dim);
+      margin-bottom: 6px;
+    }
+    .ct-slider input[type="range"] {
+      width: 100%;
+      accent-color: var(--burgundy);
+    }
+
+    .ct-sub-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px 20px;
+      margin-top: 12px;
+    }
+
+    .ct-upsell {
+      margin-top: 18px;
+      padding: 18px;
+      border: 1px solid var(--ink);
+      text-align: center;
+    }
+    .ct-upsell p {
+      margin: 0 0 14px;
+      font-size: 14px;
+      color: var(--ink);
+    }
+
+    .ct-next-form {
+      margin-top: 22px;
+      padding-top: 20px;
+      border-top: 1px solid var(--line);
+    }
