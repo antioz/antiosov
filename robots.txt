@@ -1,4 +1,15 @@
 User-agent: *
 Allow: /
+Disallow: /merch/admin/
+Disallow: /merch/order/
+Disallow: /merch/p/
+Disallow: /merch/shop.html
+Disallow: /products/order/
+Disallow: /products/p/
+Disallow: /products/diploma-preview.html
+Disallow: /products/ng-2027/custom-test.html
+Disallow: /products/obnimemsya-6be75605/
+Disallow: /itogi-2026/admin.html
+Disallow: /texts/vsd/full/
 
 Sitemap: https://antiosov.ru/sitemap.xml

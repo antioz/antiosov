@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400&family=Cormorant+Garamond:ital,wght@1,300;1,400&display=swap">
 
-  <link rel="stylesheet" href="../merch.css?v=9" />
+  <link rel="stylesheet" href="../merch.css?v=10" />
   <link rel="stylesheet" href="../../assets/reveal.css" />
 <script src="/assets/consent.js" defer></script>
 </head>
@@ -93,7 +93,7 @@
   root.innerHTML = `${P.preorder_until ? '<div class="countdown" id="cd"></div>' : ''}<div class="product">
     ${galleryHtml(P.image_urls, P.title)}
     <div>
-      <h2>${esc(P.title)}</h2><div class="price">${rub(P.price)}</div>
+      <h1>${esc(P.title)}</h1><div class="price">${rub(P.price)}</div>
       <div class="desc">${md(P.description_md)}</div>
       ${hasChart() ? `<button type="button" class="chart-link" id="chartOpen">Размерная сетка</button>
       <dialog class="chart" id="chart"><div class="chart-h"><h3>Размерная сетка</h3><button type="button" id="chartClose" aria-label="закрыть">×</button></div>

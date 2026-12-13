@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400&family=Cormorant+Garamond:ital,wght@1,300;1,400&display=swap">
 
-  <link rel="stylesheet" href="../../merch/merch.css?v=8" />
+  <link rel="stylesheet" href="../../merch/merch.css?v=10" />
   <link rel="stylesheet" href="../products.css?v=20261003a" />
   <link rel="stylesheet" href="../../assets/reveal.css" />
 <script src="/assets/consent.js" defer></script>
@@ -67,7 +67,7 @@
     root.innerHTML = `<div class="product">
     ${galleryHtml(P.image_urls || [], P.title)}
     <div>
-      <h2>${esc(P.title)}</h2><div class="price">${rub(P.price)}</div>
+      <h1>${esc(P.title)}</h1><div class="price">${rub(P.price)}</div>
       ${canPre ? `<p class="pretag meta">предзаказ${P.preorder_ship_by ? ' · отправка до ' + esc(P.preorder_ship_by) : ''}</p>` : ''}
       <div class="desc">${md(P.description_md)}</div>
       <form id="f" novalidate>
@@ -186,7 +186,7 @@
     root.innerHTML = `<div class="product">
     <div class="gallery full">${(P.image_urls || []).map(u => `<img src="${esc(u)}" alt="${esc(P.title)}">`).join('') || '<img alt="">'}</div>
     <div>
-      <h2>${esc(P.title)}</h2>
+      <h1>${esc(P.title)}</h1>
       <p class="ev"><b>когда</b>${esc(evWhen(P.event_at, true))}</p>
       ${P.venue ? `<p class="ev"><b>где</b>${esc(P.venue)}</p>` : ''}
       ${P.age_mark ? `<p class="ev"><span class="age">${esc(P.age_mark)}</span></p>` : ''}
@@ -254,7 +254,7 @@
     root.innerHTML = `<div class="product">
     <div class="gallery">${(P.image_urls || []).map(u => `<img src="${esc(u)}" alt="${esc(P.title)}">`).join('') || '<img alt="">'}</div>
     <div>
-      <h2>${esc(P.title)}</h2><div class="price">${rub(P.price)}</div>
+      <h1>${esc(P.title)}</h1><div class="price">${rub(P.price)}</div>
       <div class="desc">${md(P.description_md)}</div>
       <form id="f" novalidate>
         <label class="field" data-f="name"><span>Имя</span><input name="name" type="text" autocomplete="name" maxlength="60" required></label>
@@ -301,7 +301,7 @@
   root.innerHTML = `<div class="product">
     <div class="gallery">${(P.image_urls || []).map(u => `<img src="${esc(u)}" alt="${esc(P.title)}">`).join('') || '<img alt="">'}</div>
     <div>
-      <h2>${esc(P.title)}</h2>${P.free_active ? '' : `<div class="price">${rub(P.price)}</div>`}${P.downloads ? `<div class="dls">${P.downloads.toLocaleString('ru-RU')} ${plural(P.downloads, 'скачивание', 'скачивания', 'скачиваний')}</div>` : ''}
+      <h1>${esc(P.title)}</h1>${P.free_active ? '' : `<div class="price">${rub(P.price)}</div>`}${P.downloads ? `<div class="dls">${P.downloads.toLocaleString('ru-RU')} ${plural(P.downloads, 'скачивание', 'скачивания', 'скачиваний')}</div>` : ''}
       <div class="desc">${md(P.description_md)}</div>
       ${P.free_active ? `<div class="free"><span class="meta">бесплатно ещё</span><div class="timer" id="timer">${countdown(P.free_until, skew).text}</div>
         <a class="btn" href="${MERCH_API}?a=free&s=${encodeURIComponent(P.id)}">Скачать бесплатно</a></div>` : ''}

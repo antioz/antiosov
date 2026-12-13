@@ -4,15 +4,48 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Coutégier — Дмитрий Антиосов</title>
-  <meta name="description" content="Футболка стильная, оверсайз, унисекс." />
-  <meta property="og:type" content="website" />
+  <meta name="description" content="Футболка стильная, оверсайз, унисекс. Coutégier° — манифест русского гедонизма, переведённый на язык парижского дома моды. Футболка с дроп-шолдер и свободной…" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://antiosov.ru/merch/coutegier/" />
+  <meta property="og:type" content="product" />
   <meta property="og:url" content="https://antiosov.ru/merch/coutegier/" />
   <meta property="og:title" content="Coutégier" />
-  <meta property="og:description" content="Футболка стильная, оверсайз, унисекс." />
+  <meta property="og:description" content="Футболка стильная, оверсайз, унисекс. Coutégier° — манифест русского гедонизма, переведённый на язык парижского дома моды. Футболка с дроп-шолдер и свободной…" />
   <meta property="og:image" content="https://storage.yandexcloud.net/antiosov-merch/p/coutegier/ff7223b68610.jpg" />
   <meta property="og:locale" content="ru_RU" />
   <meta property="og:site_name" content="Антиосов" />
   <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Product",
+  "name": "Coutégier",
+  "description": "Футболка стильная, оверсайз, унисекс. Coutégier° — манифест русского гедонизма, переведённый на язык парижского дома моды. Футболка с дроп-шолдер и свободной…",
+  "image": [
+    "https://storage.yandexcloud.net/antiosov-merch/p/coutegier/ff7223b68610.jpg",
+    "https://storage.yandexcloud.net/antiosov-merch/p/coutegier/a861b638b611.jpg",
+    "https://storage.yandexcloud.net/antiosov-merch/p/coutegier/cde8158b403d.jpg"
+  ],
+  "url": "https://antiosov.ru/merch/coutegier/",
+  "brand": {
+    "@type": "Person",
+    "@id": "https://antiosov.ru/#person",
+    "name": "Дмитрий Антиосов"
+  },
+  "offers": {
+    "@type": "Offer",
+    "url": "https://antiosov.ru/merch/coutegier/",
+    "priceCurrency": "RUB",
+    "price": 3535,
+    "availability": "https://schema.org/OutOfStock",
+    "seller": {
+      "@type": "Person",
+      "@id": "https://antiosov.ru/#person",
+      "name": "Дмитрий Антиосов"
+    }
+  }
+}
+  </script>
 
   <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png" />
@@ -21,14 +54,14 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400&family=Cormorant+Garamond:ital,wght@1,300;1,400&display=swap">
 
-  <link rel="stylesheet" href="../merch.css?v=9" />
+  <link rel="stylesheet" href="../merch.css?v=10" />
   <link rel="stylesheet" href="../../assets/reveal.css" />
 <script src="/assets/consent.js" defer></script>
 </head>
 <body>
 <main>
   <p class="name r in"><a href="/">Дмитрий Антиосов</a></p>
-  <div id="root"><p class="meta" style="text-align:center">загружаю…</p></div>
+  <div id="root"><div class="product"><div class="gallery"><img src="https://storage.yandexcloud.net/antiosov-merch/p/coutegier/ff7223b68610.jpg" alt="Coutégier" /></div><div><h1>Coutégier</h1><div class="price">3 535 ₽</div><div class="desc"><p>Футболка стильная, оверсайз, унисекс.</p><blockquote>Coutégier° — манифест русского гедонизма, переведённый на язык парижского дома моды. Футболка с дроп-шолдер и свободной посадкой нарочито базовая: весь смысл перенесён в типографический жест. Неравномерный кернинг ломает модернистскую дисциплину гротеска и вводит в чистую графику телесность, ритм и лёгкое опьянение. Градус в верхнем индексе работает как многозначный маркер: крепость, фокус, нивелир. Сноска «*кутежье» служит деконструктивистским ключом и снимает французскую маску, показывая под ней кутящего Русича. Бордовая и графитовая колорвэй-версии задают дуальность капсулы: винная насыщенность праздника и холодная сталь похмельного минимализма.</blockquote></div><p class="meta">загружаю форму заказа…</p></div></div></div>
   <footer><a href="/merch/">← все вещи</a><a href="/merch/privacy/">персональные данные</a></footer>
 </main>
 <script src="../api.js"></script>
@@ -101,7 +134,7 @@
   root.innerHTML = `${P.preorder_until ? '<div class="countdown" id="cd"></div>' : ''}<div class="product">
     ${galleryHtml(P.image_urls, P.title)}
     <div>
-      <h2>${esc(P.title)}</h2><div class="price">${rub(P.price)}</div>
+      <h1>${esc(P.title)}</h1><div class="price">${rub(P.price)}</div>
       <div class="desc">${md(P.description_md)}</div>
       ${hasChart() ? `<button type="button" class="chart-link" id="chartOpen">Размерная сетка</button>
       <dialog class="chart" id="chart"><div class="chart-h"><h3>Размерная сетка</h3><button type="button" id="chartClose" aria-label="закрыть">×</button></div>

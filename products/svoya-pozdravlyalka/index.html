@@ -4,8 +4,11 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Своя поздравлялка — Дмитрий Антиосов</title>
+  <meta name="description" content="Загрузи фото, выбери голос и напиши текст — будет новогодняя говорящая открытка с тобой в главной роли." />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://antiosov.ru/products/svoya-pozdravlyalka/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://antiosov.ru/products/svoya-pozdravlyalka/" />
   <meta property="og:title" content="Своя поздравлялка — Дмитрий Антиосов" />
   <meta property="og:description" content="Загрузи фото, выбери голос и напиши текст — будет новогодняя говорящая открытка с тобой в главной роли." />
   <meta property="og:image" content="https://antiosov.ru/products/ng-2027/hero-ny.jpg" />
@@ -16,14 +19,14 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Cormorant+Garamond:ital,wght@1,300;1,400&display=swap">
 
   <link rel="stylesheet" href="../../merch/merch.css?v=8" />
-  <link rel="stylesheet" href="../ng-2027/ng.css?v=8" />
+  <link rel="stylesheet" href="../ng-2027/ng.css?v=9" />
   <link rel="stylesheet" href="../ng-2027/custom.css?v=2" />
 </head>
 <body>
   <main class="ng-main">
     <h1 id="ct-title">Своя поздравлялка</h1>
     <p id="ct-sub" class="ng-sub">Загрузи фото, выбери голос и напиши текст — будет новогодняя говорящая открытка.</p>
-    <h1 id="ct-done" hidden>Сделано</h1>
+    <p id="ct-done" class="ng-done-h" hidden>Сделано</p>
 
     <!-- Сцена результата (появляется только после нажатия «Сделать») -->
     <div id="ct-stage" class="ng-stage is-clickable" hidden>
@@ -96,7 +99,7 @@
             <div class="ct-upload-sub">Портрет анфас · JPG, PNG или WebP</div>
           </div>
           <div id="ct-upload-filled" class="ct-upload-filled" hidden>
-            <img id="ct-thumb" alt="" />
+            <img id="ct-thumb" alt="Превью загруженного фото" />
             <div class="ct-upload-info">
               <div id="ct-filename" class="ct-upload-name"></div>
               <div class="ct-upload-replace">Заменить фото</div>

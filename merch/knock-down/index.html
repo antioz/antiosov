@@ -4,15 +4,48 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Knock-down — Дмитрий Антиосов</title>
-  <meta name="description" content="Футболка приятная, оверсайз, унисекс." />
-  <meta property="og:type" content="website" />
+  <meta name="description" content="Футболка приятная, оверсайз, унисекс. Лучший выбор для командных кутежей. Благодаря тактическому принту, в глазах кутящего сотоварища шрифт читается ярко и…" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://antiosov.ru/merch/knock-down/" />
+  <meta property="og:type" content="product" />
   <meta property="og:url" content="https://antiosov.ru/merch/knock-down/" />
   <meta property="og:title" content="Knock-down" />
-  <meta property="og:description" content="Футболка приятная, оверсайз, унисекс." />
+  <meta property="og:description" content="Футболка приятная, оверсайз, унисекс. Лучший выбор для командных кутежей. Благодаря тактическому принту, в глазах кутящего сотоварища шрифт читается ярко и…" />
   <meta property="og:image" content="https://storage.yandexcloud.net/antiosov-merch/p/knock-down/d0a1ec2321a3.jpg" />
   <meta property="og:locale" content="ru_RU" />
   <meta property="og:site_name" content="Антиосов" />
   <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Product",
+  "name": "Knock-down",
+  "description": "Футболка приятная, оверсайз, унисекс. Лучший выбор для командных кутежей. Благодаря тактическому принту, в глазах кутящего сотоварища шрифт читается ярко и…",
+  "image": [
+    "https://storage.yandexcloud.net/antiosov-merch/p/knock-down/d0a1ec2321a3.jpg",
+    "https://storage.yandexcloud.net/antiosov-merch/p/knock-down/1b6b6c0adbd7.jpg",
+    "https://storage.yandexcloud.net/antiosov-merch/p/knock-down/fa62bc7064dc.jpg"
+  ],
+  "url": "https://antiosov.ru/merch/knock-down/",
+  "brand": {
+    "@type": "Person",
+    "@id": "https://antiosov.ru/#person",
+    "name": "Дмитрий Антиосов"
+  },
+  "offers": {
+    "@type": "Offer",
+    "url": "https://antiosov.ru/merch/knock-down/",
+    "priceCurrency": "RUB",
+    "price": 3553,
+    "availability": "https://schema.org/OutOfStock",
+    "seller": {
+      "@type": "Person",
+      "@id": "https://antiosov.ru/#person",
+      "name": "Дмитрий Антиосов"
+    }
+  }
+}
+  </script>
 
   <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png" />
@@ -21,14 +54,14 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400&family=Cormorant+Garamond:ital,wght@1,300;1,400&display=swap">
 
-  <link rel="stylesheet" href="../merch.css?v=9" />
+  <link rel="stylesheet" href="../merch.css?v=10" />
   <link rel="stylesheet" href="../../assets/reveal.css" />
 <script src="/assets/consent.js" defer></script>
 </head>
 <body>
 <main>
   <p class="name r in"><a href="/">Дмитрий Антиосов</a></p>
-  <div id="root"><p class="meta" style="text-align:center">загружаю…</p></div>
+  <div id="root"><div class="product"><div class="gallery"><img src="https://storage.yandexcloud.net/antiosov-merch/p/knock-down/d0a1ec2321a3.jpg" alt="Knock-down" /></div><div><h1>Knock-down</h1><div class="price">3 553 ₽</div><div class="desc"><p>Футболка приятная, оверсайз, унисекс.</p><p>Лучший выбор для командных кутежей. Благодаря тактическому принту, в глазах кутящего сотоварища шрифт читается ярко и отчетливо (по системе &quot;минус на минус&quot;). Французский флёр, русский дух, коромыслом дым.</p></div><p class="meta">загружаю форму заказа…</p></div></div></div>
   <footer><a href="/merch/">← все вещи</a><a href="/merch/privacy/">персональные данные</a></footer>
 </main>
 <script src="../api.js"></script>
@@ -101,7 +134,7 @@
   root.innerHTML = `${P.preorder_until ? '<div class="countdown" id="cd"></div>' : ''}<div class="product">
     ${galleryHtml(P.image_urls, P.title)}
     <div>
-      <h2>${esc(P.title)}</h2><div class="price">${rub(P.price)}</div>
+      <h1>${esc(P.title)}</h1><div class="price">${rub(P.price)}</div>
       <div class="desc">${md(P.description_md)}</div>
       ${hasChart() ? `<button type="button" class="chart-link" id="chartOpen">Размерная сетка</button>
       <dialog class="chart" id="chart"><div class="chart-h"><h3>Размерная сетка</h3><button type="button" id="chartClose" aria-label="закрыть">×</button></div>

@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Стихи 12/12 — Дмитрий Антиосов</title>
   <meta name="description" content="В субботу 12 декабря состоится максимально камерная вечеринка." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://antiosov.ru/products/stihi-12-12/" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://antiosov.ru/products/stihi-12-12/" />
   <meta property="og:title" content="Стихи 12/12" />
@@ -13,7 +15,49 @@
   <meta property="og:locale" content="ru_RU" />
   <meta property="og:site_name" content="Антиосов" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="robots" content="noindex" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Event",
+  "name": "Стихи 12/12",
+  "description": "В субботу 12 декабря состоится максимально камерная вечеринка.",
+  "image": [
+    "https://storage.yandexcloud.net/antiosov-merch/p/stihi-12-12/e6c4eda3570e.jpg"
+  ],
+  "url": "https://antiosov.ru/products/stihi-12-12/",
+  "performer": {
+    "@type": "Person",
+    "@id": "https://antiosov.ru/#person",
+    "name": "Дмитрий Антиосов",
+    "url": "https://antiosov.ru/"
+  },
+  "organizer": {
+    "@type": "Person",
+    "@id": "https://antiosov.ru/#person",
+    "name": "Дмитрий Антиосов",
+    "url": "https://antiosov.ru/"
+  },
+  "offers": {
+    "@type": "Offer",
+    "url": "https://antiosov.ru/products/stihi-12-12/",
+    "priceCurrency": "RUB",
+    "price": 2026,
+    "seller": {
+      "@type": "Person",
+      "@id": "https://antiosov.ru/#person",
+      "name": "Дмитрий Антиосов",
+      "url": "https://antiosov.ru/"
+    },
+    "availability": "https://schema.org/SoldOut"
+  },
+  "startDate": "2026-12-12T15:00:00.000Z",
+  "location": {
+    "@type": "Place",
+    "name": "Салон BON HI-FI, Москва, Басманный тупик, 6А",
+    "address": "Салон BON HI-FI, Москва, Басманный тупик, 6А"
+  }
+}
+  </script>
 
   <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png" />
@@ -22,7 +66,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400&family=Cormorant+Garamond:ital,wght@1,300;1,400&display=swap">
 
-  <link rel="stylesheet" href="../../merch/merch.css?v=8" />
+  <link rel="stylesheet" href="../../merch/merch.css?v=10" />
   <link rel="stylesheet" href="../products.css?v=20261003a" />
   <link rel="stylesheet" href="../../assets/reveal.css" />
 <script src="/assets/consent.js" defer></script>
@@ -30,7 +74,7 @@
 <body>
 <main>
   <p class="name r in"><a href="/">Дмитрий Антиосов</a></p>
-  <div id="root"><p class="meta" style="text-align:center">загружаю…</p></div>
+  <div id="root"><div class="product"><div class="gallery"><img src="https://storage.yandexcloud.net/antiosov-merch/p/stihi-12-12/e6c4eda3570e.jpg" alt="Стихи 12/12" /></div><div><h1>Стихи 12/12</h1><p class="ev"><b>когда</b>2026-12-12T15:00:00.000Z</p><p class="ev"><b>где</b>Салон BON HI-FI, Москва, Басманный тупик, 6А</p><div class="price">2 026 ₽</div><div class="desc"><p>В субботу 12 декабря состоится максимально камерная вечеринка.</p><p>Во-первых, она пройдет в салоне дорогущих аудио-систем BON HI-FI. Это очень атмосферное и стильное место моих друзей. С диванами, картинами, пластинками и барной стойкой.</p><p>Специально для вечеринки я приготовлю литров 5 легендарной Антибехеровки, и буду угощать ей всех желающих. В виде шотов или коктейлей.</p><p>Обязательно будет викторина с призами.</p><p>С собой можно приносить любимые закуски и напитки — все максимально френдли.</p><p>После стихов можно задержаться на час-другой и умеренно (с полным уважением к локации и хозяевам) поафтарпартить. Танцевать не возбраняется.</p><p>Прийти нарядными в прямом, а не переносном смысле — моя к вам нижайшая просьба.</p><p>Словом, приглашаю вас на совместные проводы года. Эдакий корпоратив имени нашей дружбы и совместного творчества.</p></div><p class="meta">загружаю форму заказа…</p></div></div></div>
   <footer><a href="/products/">← все продукты</a></footer>
 </main>
 <script src="../../merch/api.js"></script>
@@ -70,7 +114,7 @@
     root.innerHTML = `<div class="product">
     ${galleryHtml(P.image_urls || [], P.title)}
     <div>
-      <h2>${esc(P.title)}</h2><div class="price">${rub(P.price)}</div>
+      <h1>${esc(P.title)}</h1><div class="price">${rub(P.price)}</div>
       ${canPre ? `<p class="pretag meta">предзаказ${P.preorder_ship_by ? ' · отправка до ' + esc(P.preorder_ship_by) : ''}</p>` : ''}
       <div class="desc">${md(P.description_md)}</div>
       <form id="f" novalidate>
@@ -189,7 +233,7 @@
     root.innerHTML = `<div class="product">
     <div class="gallery full">${(P.image_urls || []).map(u => `<img src="${esc(u)}" alt="${esc(P.title)}">`).join('') || '<img alt="">'}</div>
     <div>
-      <h2>${esc(P.title)}</h2>
+      <h1>${esc(P.title)}</h1>
       <p class="ev"><b>когда</b>${esc(evWhen(P.event_at, true))}</p>
       ${P.venue ? `<p class="ev"><b>где</b>${esc(P.venue)}</p>` : ''}
       ${P.age_mark ? `<p class="ev"><span class="age">${esc(P.age_mark)}</span></p>` : ''}
@@ -257,7 +301,7 @@
     root.innerHTML = `<div class="product">
     <div class="gallery">${(P.image_urls || []).map(u => `<img src="${esc(u)}" alt="${esc(P.title)}">`).join('') || '<img alt="">'}</div>
     <div>
-      <h2>${esc(P.title)}</h2><div class="price">${rub(P.price)}</div>
+      <h1>${esc(P.title)}</h1><div class="price">${rub(P.price)}</div>
       <div class="desc">${md(P.description_md)}</div>
       <form id="f" novalidate>
         <label class="field" data-f="name"><span>Имя</span><input name="name" type="text" autocomplete="name" maxlength="60" required></label>
@@ -304,7 +348,7 @@
   root.innerHTML = `<div class="product">
     <div class="gallery">${(P.image_urls || []).map(u => `<img src="${esc(u)}" alt="${esc(P.title)}">`).join('') || '<img alt="">'}</div>
     <div>
-      <h2>${esc(P.title)}</h2>${P.free_active ? '' : `<div class="price">${rub(P.price)}</div>`}${P.downloads ? `<div class="dls">${P.downloads.toLocaleString('ru-RU')} ${plural(P.downloads, 'скачивание', 'скачивания', 'скачиваний')}</div>` : ''}
+      <h1>${esc(P.title)}</h1>${P.free_active ? '' : `<div class="price">${rub(P.price)}</div>`}${P.downloads ? `<div class="dls">${P.downloads.toLocaleString('ru-RU')} ${plural(P.downloads, 'скачивание', 'скачивания', 'скачиваний')}</div>` : ''}
       <div class="desc">${md(P.description_md)}</div>
       ${P.free_active ? `<div class="free"><span class="meta">бесплатно ещё</span><div class="timer" id="timer">${countdown(P.free_until, skew).text}</div>
         <a class="btn" href="${MERCH_API}?a=free&s=${encodeURIComponent(P.id)}">Скачать бесплатно</a></div>` : ''}

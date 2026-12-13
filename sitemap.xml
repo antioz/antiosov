@@ -3,6 +3,16 @@
   <url>
     <loc>https://antiosov.ru/</loc>
     <priority>1.0</priority>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://antiosov.ru/about/</loc>
+    <priority>0.9</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://antiosov.ru/creative/</loc>
+    <priority>0.9</priority>
     <changefreq>monthly</changefreq>
   </url>
   <url>
@@ -11,9 +21,9 @@
     <changefreq>monthly</changefreq>
   </url>
   <url>
-    <loc>https://antiosov.ru/creative/</loc>
+    <loc>https://antiosov.ru/blog/</loc>
     <priority>0.8</priority>
-    <changefreq>monthly</changefreq>
+    <changefreq>weekly</changefreq>
   </url>
   <url>
     <loc>https://antiosov.ru/texts/</loc>
@@ -22,7 +32,7 @@
   </url>
   <url>
     <loc>https://antiosov.ru/texts/stihi/</loc>
-    <priority>0.8</priority>
+    <priority>0.9</priority>
     <changefreq>monthly</changefreq>
   </url>
   <url>
@@ -57,7 +67,7 @@
   </url>
   <url>
     <loc>https://antiosov.ru/nonfiction/lyubit-pisat/</loc>
-    <priority>0.8</priority>
+    <priority>0.9</priority>
     <changefreq>monthly</changefreq>
   </url>
   <url>
@@ -66,19 +76,118 @@
     <changefreq>monthly</changefreq>
   </url>
   <url>
-    <loc>https://antiosov.ru/about/</loc>
+    <loc>https://antiosov.ru/products/</loc>
+    <priority>0.9</priority>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://antiosov.ru/products/vtoraya/</loc>
+    <priority>0.9</priority>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://antiosov.ru/products/na-pero/</loc>
+    <priority>0.9</priority>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://antiosov.ru/products/kak-potratit-sotku/</loc>
+    <priority>0.8</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://antiosov.ru/products/stihi-12-12/</loc>
+    <priority>0.7</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://antiosov.ru/products/pozdravlyalka-2027/</loc>
+    <priority>0.8</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://antiosov.ru/products/predskazalka-2027/</loc>
+    <priority>0.8</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://antiosov.ru/products/svoya-pozdravlyalka/</loc>
+    <priority>0.8</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://antiosov.ru/products/svoya-predskazalka/</loc>
+    <priority>0.8</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://antiosov.ru/itogi-2026/</loc>
     <priority>0.8</priority>
     <changefreq>monthly</changefreq>
   </url>
   <url>
     <loc>https://antiosov.ru/merch/</loc>
-    <priority>0.8</priority>
-    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <changefreq>weekly</changefreq>
   </url>
-  <url><loc>https://antiosov.ru/merch/privacy/</loc></url>
   <url>
-    <loc>https://antiosov.ru/products/</loc>
+    <loc>https://antiosov.ru/merch/bashnya-kremlya/</loc>
     <priority>0.8</priority>
-    <changefreq>monthly</changefreq>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://antiosov.ru/merch/beriozy/</loc>
+    <priority>0.8</priority>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://antiosov.ru/merch/beriozy-black/</loc>
+    <priority>0.8</priority>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://antiosov.ru/merch/coutegier/</loc>
+    <priority>0.8</priority>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://antiosov.ru/merch/coutegier-black/</loc>
+    <priority>0.8</priority>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://antiosov.ru/merch/coutegier-femme/</loc>
+    <priority>0.8</priority>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://antiosov.ru/merch/dark-mitasov/</loc>
+    <priority>0.8</priority>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://antiosov.ru/merch/knock-down/</loc>
+    <priority>0.8</priority>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://antiosov.ru/merch/konets-goda/</loc>
+    <priority>0.8</priority>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://antiosov.ru/merch/mitasov/</loc>
+    <priority>0.8</priority>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://antiosov.ru/merch/novogodnyaya/</loc>
+    <priority>0.8</priority>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://antiosov.ru/merch/pupok/</loc>
+    <priority>0.8</priority>
+    <changefreq>weekly</changefreq>
   </url>
 </urlset>
