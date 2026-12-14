@@ -483,6 +483,9 @@
       let angle = Math.atan2(rightMouth.y - leftMouth.y, rightMouth.x - leftMouth.x);
       if (angle > 0.6) angle = 0.6;
       if (angle < -0.6) angle = -0.6;
+      const leftContour = [127, 234, 93, 132, 58, 172].map((i) => [pts[i].x, pts[i].y]);
+      const rightContour = [356, 454, 323, 361, 288, 397].map((i) => [pts[i].x, pts[i].y]);
+      const earY = Math.min(pts[234].y, pts[454].y);
       const mask = extractPersonMask(mp.segmenter, srcCanvas, pts[1]);
       return {
         mouthX: Math.min(0.80, Math.max(0.20, mouthX)),
@@ -493,6 +496,9 @@
         faceW,
         headWidth,
         topY,
+        earY,
+        leftContour,
+        rightContour,
         angle,
         mask
       };
@@ -538,7 +544,22 @@
     return arr[arr.length >> 1];
   }
 
-  // Попиксельный вырез головы по реальному силуэту (Selfie Segmenter) + наклонный срез ровно по рту!
+  function interpContourX(pts, yNorm, fallbackX) {
+    if (!Array.isArray(pts) || pts.length < 2) return fallbackX;
+    if (yNorm <= pts[0][1]) return pts[0][0];
+    for (let i = 0; i < pts.length - 1; i++) {
+      const [x0, y0] = pts[i];
+      const [x1, y1] = pts[i + 1];
+      if (yNorm >= y0 && yNorm <= y1) {
+        const dy = y1 - y0;
+        if (Math.abs(dy) < 1e-5) return (x0 + x1) / 2;
+        return x0 + ((yNorm - y0) / dy) * (x1 - x0);
+      }
+    }
+    return pts[pts.length - 1][0];
+  }
+
+  // Попиксельный вырез головы: ниже ушей — строго по овалу лица MediaPipe (воротник и плечи не попадают!), выше — по силуэту Selfie Segmenter
   function buildLayers(personMask) {
     if (!baseCanvas) return;
     const S = STAGE_SIZE;
@@ -553,6 +574,9 @@
     const faceLeftPx = Math.round((cutParams.faceLeft ?? (centerPx / S - (faceWPx / S) * 0.5)) * S);
     const faceRightPx = Math.round((cutParams.faceRight ?? (centerPx / S + (faceWPx / S) * 0.5)) * S);
     const topPx = Math.max(0, Math.round((cutParams.topY ?? 0.05) * S));
+    const earPx = Math.round((cutParams.earY ?? Math.max(0.1, cutParams.mouthY - (cutParams.faceW || 0.35) * 0.45)) * S);
+    const hasContour = Array.isArray(cutParams.leftContour) && cutParams.leftContour.length >= 2
+      && Array.isArray(cutParams.rightContour) && cutParams.rightContour.length >= 2;
 
     const bot = document.createElement('canvas');
     bot.width = S; bot.height = S;
@@ -576,35 +600,56 @@
       const rowMinX = new Int32Array(S).fill(S);
       const rowMaxX = new Int32Array(S).fill(-1);
 
-      // 1. Вырезаем верхнюю часть головы (100% щёк, ушей и волос/колпака, без обрезки по щеке!)
+      // 1. Вырезаем верхнюю часть головы: ниже ушей — строго по овалу лица (без воротника и плеч!), выше — полный силуэт с волосами/колпаком
       for (let y = 0; y < S; y++) {
+        const yNorm = y / S;
+        const cLeftPx = hasContour ? interpContourX(cutParams.leftContour, yNorm, faceLeftPx / S) * S : faceLeftPx;
+        const cRightPx = hasContour ? interpContourX(cutParams.rightContour, yNorm, faceRightPx / S) * S : faceRightPx;
+
         for (let x = 0; x < S; x++) {
           const dx = x - mouthPx;
           const dy = y - mouthPy;
-          const rx = dx * cosA + dy * sinA;
           const ry = -dx * sinA + dy * cosA;
           if (ry > 0.5) continue;
 
-          const upFrac = Math.min(1, Math.max(0, -ry / headH));
-          const expand = Math.sin(upFrac * Math.PI * 0.65);
-          const halfSpan = faceWPx * 0.66 + (upperMaxHalf - faceWPx * 0.66) * expand;
-          const boundL = Math.min(faceLeftPx - faceWPx * 0.22, centerPx - halfSpan);
-          const boundR = Math.max(faceRightPx + faceWPx * 0.22, centerPx + halfSpan);
+          let boundL, boundR;
+          if (y >= earPx) {
+            // От ушей до рта: строго овал лица + небольшой запас на бороду (4.5% у рта → 13% у ушей)
+            const earFrac = Math.min(1, Math.max(0, (mouthPy - y) / Math.max(1, mouthPy - earPx)));
+            const jawPad = faceWPx * (0.045 + 0.085 * earFrac);
+            boundL = cLeftPx - jawPad;
+            boundR = cRightPx + jawPad;
+          } else {
+            // Выше ушей (виски, волосы, колпак): плеч и воротника тут нет
+            const upFrac = Math.min(1, Math.max(0, -ry / headH));
+            const expand = Math.sin(upFrac * Math.PI * 0.65);
+            const halfSpan = faceWPx * 0.66 + (upperMaxHalf - faceWPx * 0.66) * expand;
+            boundL = Math.min(faceLeftPx - faceWPx * 0.16, centerPx - halfSpan);
+            boundR = Math.max(faceRightPx + faceWPx * 0.16, centerPx + halfSpan);
+          }
           if (x < boundL || x > boundR) continue;
 
           let alpha = 0;
           if (personMask) {
             const m = personMask[y * S + x];
             if (m > 0.42) alpha = Math.min(1, (m - 0.42) / 0.22);
-            // Страхуем внутреннюю область лица (очки, блики), чтобы внутри лица не было дыр
-            if (x >= faceLeftPx && x <= faceRightPx && ry >= -faceWPx * 0.85) {
+            // Внутри самого овала лица страхуем от дыр (очки, блики)
+            if (x >= cLeftPx && x <= cRightPx && ry >= -faceWPx * 0.85) {
               alpha = Math.max(alpha, 1);
             }
           } else {
-            const nx = (x - centerPx) / Math.max(1, halfSpan);
+            const halfSpan = Math.max(1, (boundR - boundL) / 2);
+            const midX = (boundL + boundR) / 2;
+            const nx = (x - midX) / halfSpan;
             const ny = (ry + headH * 0.45) / (headH * 0.62);
             const d2 = nx * nx + ny * ny;
             if (d2 <= 1) alpha = d2 > 0.85 ? (1 - d2) / 0.15 : 1;
+          }
+
+          // Мягкий 2px край по границе овала челюсти (чтобы срез рядом с воротником был аккуратным)
+          if (y >= earPx && alpha > 0) {
+            const distEdge = Math.min(x - boundL, boundR - x);
+            if (distEdge < 2) alpha *= Math.max(0, distEdge / 2);
           }
 
           if (alpha > 0.02) {
@@ -691,10 +736,11 @@
         smoothR[y] = [rr / cnt, rg / cnt, rb / cnt];
       }
 
-      // 5. Закрашиваем область головы на bottomCanvas чистым сглаженным фоном
+      // 5. Закрашиваем область головы на bottomCanvas чистым сглаженным фоном (у челюсти pad=1, чтобы не залезать на воротник!)
       for (let y = 0; y < S; y++) {
         if (rowMinX[y] > rowMaxX[y]) continue;
-        const pad = 5;
+        const pad = y >= earPx ? 1 : 5;
+        const edgeW = y >= earPx ? 2 : 4;
         const fillL = Math.max(0, rowMinX[y] - pad);
         const fillR = Math.min(S - 1, rowMaxX[y] + pad);
         const span = Math.max(1, fillR - fillL);
@@ -707,7 +753,7 @@
           if (ry > 0.5) continue;
           const idx = (y * S + x) * 4;
           const t = (x - fillL) / span;
-          const edge = Math.min(1, Math.min(x - fillL, fillR - x) / 4);
+          const edge = Math.min(1, Math.min(x - fillL, fillR - x) / edgeW);
           const bgRCh = bgL[0] * (1 - t) + bgR[0] * t;
           const bgGCh = bgL[1] * (1 - t) + bgR[1] * t;
           const bgBCh = bgL[2] * (1 - t) + bgR[2] * t;
@@ -752,6 +798,9 @@
         faceW: savedCut.faceW ?? detected.faceW,
         headWidth: savedCut.headWidth || detected.headWidth || 0.52,
         topY: savedCut.topY ?? detected.topY ?? 0.06,
+        earY: detected.earY,
+        leftContour: detected.leftContour,
+        rightContour: detected.rightContour,
         angle: savedCut.angle || 0
       };
     } else {
