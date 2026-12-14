@@ -93,7 +93,8 @@
         }
         const d = await res.json();
         const ng = ngRes && ngRes.ok ? await ngRes.json().catch(() => null) : null;
-        const cs = customRes && customRes.ok ? await customRes.json().catch(() => null) : null;
+        const csYc = customRes && customRes.ok ? await customRes.json().catch(() => null) : null;
+        const cs = (ng && ng.custom) || csYc || null;
         sessionStorage.setItem(STORAGE_KEY, token);
         authForm.style.display = 'none';
         toolbar.classList.add('is-visible');
@@ -139,9 +140,17 @@
             </div>` : ''}
             ${cs ? `
             <div class="kpi">
-              <div class="kpi-label">Оплачено «Своих открыток»</div>
-              <div class="kpi-val">${cs.paidOrders ?? 0}</div>
-              <div class="kpi-note">Выручка: ${(cs.revenueRub ?? 0).toLocaleString('ru-RU')} ₽ · Апсейлов: ${cs.upsells ?? 0}</div>
+              <div class="kpi-label">Продано поздравлялок</div>
+              <div class="kpi-val">${cs.greetOrders ?? 0}</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Продано предсказалок</div>
+              <div class="kpi-val">${cs.predictOrders ?? 0}</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Выручка «Своих открыток»</div>
+              <div class="kpi-val">${(cs.revenueRub ?? 0).toLocaleString('ru-RU')} ₽</div>
+              <div class="kpi-note">Заказов: ${cs.paidOrders ?? 0} · Апсейлов: ${cs.upsells ?? 0}</div>
             </div>` : ''}
           </div>
           ${cs && cs.recent && cs.recent.length ? `
