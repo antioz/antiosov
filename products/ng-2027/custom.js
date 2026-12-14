@@ -614,9 +614,9 @@
 
           let boundL, boundR;
           if (y >= earPx) {
-            // От ушей до рта: строго овал лица + небольшой запас на бороду (4.5% у рта → 13% у ушей)
+            // От ушей до рта: строго овал лица + запас на бороду (7% у рта → 14% у ушей)
             const earFrac = Math.min(1, Math.max(0, (mouthPy - y) / Math.max(1, mouthPy - earPx)));
-            const jawPad = faceWPx * (0.045 + 0.085 * earFrac);
+            const jawPad = faceWPx * (0.07 + 0.07 * earFrac);
             boundL = cLeftPx - jawPad;
             boundR = cRightPx + jawPad;
           } else {
@@ -688,7 +688,7 @@
           x += step * 5; // отступаем от края маски, чтобы не цеплять ореол кожи/волос
         }
         const rs = [], gs = [], bs = [];
-        for (let tries = 0; tries < 40 && rs.length < 18 && x >= 2 && x < S - 2; tries++, x += step) {
+        for (let tries = 0; tries < 70 && rs.length < 28 && x >= 2 && x < S - 2; tries++, x += step) {
           if (personMask && personMask[y * S + x] >= 0.08) continue;
           const idx = (y * S + x) * 4;
           rs.push(src[idx]); gs.push(src[idx + 1]); bs.push(src[idx + 2]);
@@ -736,13 +736,17 @@
         smoothR[y] = [rr / cnt, rg / cnt, rb / cnt];
       }
 
-      // 5. Закрашиваем область головы на bottomCanvas чистым сглаженным фоном (у челюсти pad=1, чтобы не залезать на воротник!)
+      // 5. Закрашиваем область головы на bottomCanvas чистым сглаженным фоном:
+      // если снаружи от выреза — чистый фон, расширяем на 7px (убираем ореол бороды/волос);
+      // если снаружи — воротник/плечо (personMask >= 0.45), не вылезаем на одежду (pad = 1px)!
       for (let y = 0; y < S; y++) {
         if (rowMinX[y] > rowMaxX[y]) continue;
-        const pad = y >= earPx ? 1 : 5;
-        const edgeW = y >= earPx ? 2 : 4;
-        const fillL = Math.max(0, rowMinX[y] - pad);
-        const fillR = Math.min(S - 1, rowMaxX[y] + pad);
+        const leftIsBg = !personMask || rowMinX[y] < 10 || personMask[y * S + Math.max(0, rowMinX[y] - 8)] < 0.45;
+        const rightIsBg = !personMask || rowMaxX[y] > S - 11 || personMask[y * S + Math.min(S - 1, rowMaxX[y] + 8)] < 0.45;
+        const padL = (y >= earPx && !leftIsBg) ? 1 : 7;
+        const padR = (y >= earPx && !rightIsBg) ? 1 : 7;
+        const fillL = Math.max(0, rowMinX[y] - padL);
+        const fillR = Math.min(S - 1, rowMaxX[y] + padR);
         const span = Math.max(1, fillR - fillL);
         const bgL = smoothL[y];
         const bgR = smoothR[y];
@@ -753,7 +757,9 @@
           if (ry > 0.5) continue;
           const idx = (y * S + x) * 4;
           const t = (x - fillL) / span;
-          const edge = Math.min(1, Math.min(x - fillL, fillR - x) / edgeW);
+          const edgeL = (x - fillL) / (padL > 2 ? 3 : 1);
+          const edgeR = (fillR - x) / (padR > 2 ? 3 : 1);
+          const edge = Math.min(1, edgeL, edgeR);
           const bgRCh = bgL[0] * (1 - t) + bgR[0] * t;
           const bgGCh = bgL[1] * (1 - t) + bgR[1] * t;
           const bgBCh = bgL[2] * (1 - t) + bgR[2] * t;
