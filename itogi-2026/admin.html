@@ -120,9 +120,10 @@
           </tr>
         `).join('');
 
-        const ngBlock = ng ? `
+        const ngBlock = (ng || cs) ? `
           <h2>Поздравлялка-2027 и Предсказалка-2027</h2>
           <div class="grid">
+            ${ng ? `
             <div class="kpi">
               <div class="kpi-label">Сделано поздравлялок</div>
               <div class="kpi-val">${ng.greetCount ?? 0}</div>
@@ -135,7 +136,7 @@
               <div class="kpi-label">Кликов «Хочу со своим фото»</div>
               <div class="kpi-val">${ng.customCtaClicks ?? 0}</div>
               <div class="kpi-note">Сегодня: ${ng.today?.customCtaClicks ?? 0} · Поздр: ${ng.customCtaByMode?.greet ?? 0} / Предск: ${ng.customCtaByMode?.predict ?? 0}</div>
-            </div>
+            </div>` : ''}
             ${cs ? `
             <div class="kpi">
               <div class="kpi-label">Оплачено «Своих открыток»</div>

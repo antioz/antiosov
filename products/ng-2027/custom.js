@@ -1168,7 +1168,8 @@
   });
 
   downloadBtn.addEventListener('click', async () => {
-    if (!audioBuffer || isRecording) return;
+    if (isRecording) return;
+    if (!audioBuffer) { showError('Озвучка ещё загружается или не поддерживается в этом браузере. Попробуйте обновить страницу.'); return; }
     if (typeof MediaRecorder === 'undefined') { showError('Запись видео не поддерживается в этом браузере.'); return; }
     stopAudio(); isRecording = true; recBadge.hidden = false; downloadBtn.disabled = true;
     try {
