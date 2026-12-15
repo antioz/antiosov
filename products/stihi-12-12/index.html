@@ -45,8 +45,8 @@
     .sheet { max-width: 1240px; margin: 0 auto; padding: 0 40px 40px; }
 
     header.hero {
-      display: grid; grid-template-columns: repeat(12, 1fr); gap: 24px;
-      align-items: end; padding: 88px 0 56px;
+      display: grid; grid-template-columns: repeat(12, 1fr); gap: 20px;
+      align-items: end; padding: 72px 0 40px;
     }
     header.hero h1 {
       grid-column: 1 / 8; margin: 0;
@@ -60,26 +60,25 @@
     }
     .rule { grid-column: 1 / 13; height: 1px; background: var(--line); margin-top: 28px; }
 
-    .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 24px 24px; }
-    .row { margin-bottom: 72px; }
+    .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 20px; }
+    .row { margin-bottom: 32px; }
 
     figure { margin: 0; }
     figure img { display: block; width: 100%; height: auto; }
 
     /* расстановка по сетке */
     .c1-4  { grid-column: 1 / 4; }
-    .c1-5  { grid-column: 1 / 5; }
+    .c1-6  { grid-column: 1 / 6; }
     .c1-7  { grid-column: 1 / 8; }
     .c1-13 { grid-column: 1 / 13; }
-    .c2-7  { grid-column: 2 / 7; }
-    .c4-7  { grid-column: 4 / 7; }
-    .c6-12 { grid-column: 6 / 12; }
+    .c4-8  { grid-column: 4 / 8; }
+    .c6-13 { grid-column: 6 / 13; }
+    .c7-13 { grid-column: 7 / 13; }
     .c8-13 { grid-column: 8 / 13; }
-    .c9-13 { grid-column: 9 / 13; }
 
-    .pad-top    { padding-top: 56px; }
-    .pad-top-md { padding-top: 72px; }
-    .pad-top-lg { padding-top: 120px; }
+    .pad-top    { padding-top: 28px; }
+    .pad-top-md { padding-top: 36px; }
+    .pad-top-lg { padding-top: 52px; }
     .align-end  { align-self: end; }
 
     .end {
@@ -95,22 +94,22 @@
       .rule { margin-top: 20px; }
 
       /* шестиколоночная рваная сетка на мобильном, как в «Обо мне» */
-      .grid { grid-template-columns: repeat(6, 1fr); gap: 14px; }
-      .row { margin-bottom: 40px; }
+      .grid { grid-template-columns: repeat(6, 1fr); gap: 12px; }
+      .row { margin-bottom: 20px; }
       .pad-top, .pad-top-md, .pad-top-lg { padding-top: 0; }
       .align-end { align-self: start; }
 
       .f1  { grid-column: 1 / 6; }
-      .f2  { grid-column: 2 / 7; padding-top: 20px; }
+      .f2  { grid-column: 2 / 7; padding-top: 10px; }
 
       .f3  { grid-column: 1 / 4; }
-      .f4  { grid-column: 4 / 7; padding-top: 32px; }
-      .f5  { grid-column: 2 / 7; padding-top: 20px; }
+      .f4  { grid-column: 4 / 7; padding-top: 16px; }
+      .f5  { grid-column: 2 / 7; padding-top: 10px; }
 
       .f6  { grid-column: 1 / 5; }
-      .f7  { grid-column: 3 / 7; padding-top: 24px; }
+      .f7  { grid-column: 3 / 7; padding-top: 12px; }
 
-      .f8  { grid-column: 1 / 4; padding-top: 28px; }
+      .f8  { grid-column: 1 / 4; padding-top: 14px; }
       .f9  { grid-column: 4 / 7; }
 
       .f10 { grid-column: 1 / 7; }
@@ -128,45 +127,45 @@
       <div class="rule r" style="--i:3"></div>
     </header>
 
-    <!-- 1: крупный кадр слева, небольшой справа со сдвигом вниз -->
+    <!-- 1: крупный кадр слева, средний справа со сдвигом вниз -->
     <section class="grid row">
       <figure class="f1 c1-7 r">
         <img data-slot="0" src="img/01.jpg" alt="Дмитрий Антиосов на вечере «Стихи 12/12» в BON HI-FI" width="1400" height="1205" loading="eager" decoding="async" />
       </figure>
-      <figure class="f2 c9-13 pad-top-lg r" style="--i:1">
+      <figure class="f2 c8-13 pad-top-lg r" style="--i:1">
         <img data-slot="1" src="img/04.jpg" alt="Гости вечера «Стихи 12/12» за столиком" width="933" height="1400" loading="eager" decoding="async" />
       </figure>
     </section>
 
-    <!-- 2: два узких кадра со ступенькой и кадр справа по низу -->
+    <!-- 2: три кадра разной ширины со ступенькой -->
     <section class="grid row">
       <figure class="f3 c1-4 r">
         <img data-slot="2" src="img/03.jpg" alt="Дмитрий Антиосов читает стихи" width="1127" height="1400" loading="lazy" decoding="async" />
       </figure>
-      <figure class="f4 c4-7 pad-top r" style="--i:1">
+      <figure class="f4 c4-8 pad-top r" style="--i:1">
         <img data-slot="3" src="img/08.jpg" alt="Гости вечера у кирпичной стены" width="1017" height="1400" loading="lazy" decoding="async" />
       </figure>
-      <figure class="f5 c9-13 align-end r" style="--i:2">
+      <figure class="f5 c8-13 align-end r" style="--i:2">
         <img data-slot="4" src="img/02.jpg" alt="Гости слушают стихи в полумраке" width="1400" height="933" loading="lazy" decoding="async" />
       </figure>
     </section>
 
     <!-- 3: асимметричная пара -->
     <section class="grid row">
-      <figure class="f6 c2-7 pad-top-md r">
+      <figure class="f6 c1-6 pad-top-md r">
         <img data-slot="5" src="img/06.jpg" alt="Гости за барной стойкой BON HI-FI" width="1400" height="806" loading="lazy" decoding="async" />
       </figure>
-      <figure class="f7 c8-13 r" style="--i:1">
+      <figure class="f7 c7-13 r" style="--i:1">
         <img data-slot="6" src="img/05.jpg" alt="Дмитрий Антиосов с микрофоном" width="1400" height="1032" loading="lazy" decoding="async" />
       </figure>
     </section>
 
     <!-- 4: кадр слева по низу и широкий справа -->
     <section class="grid row">
-      <figure class="f8 c1-5 align-end r">
+      <figure class="f8 c1-6 align-end r">
         <img data-slot="7" src="img/07.jpg" alt="Гости в футболках Coutégier" width="1258" height="1400" loading="lazy" decoding="async" />
       </figure>
-      <figure class="f9 c6-12 r" style="--i:1">
+      <figure class="f9 c6-13 r" style="--i:1">
         <img data-slot="8" src="img/09.jpg" alt="Вечер «Стихи 12/12» за баром" width="1400" height="811" loading="lazy" decoding="async" />
       </figure>
     </section>
