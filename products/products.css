@@ -10,8 +10,8 @@ main.empty{min-height:100vh;min-height:100svh;display:flex;flex-direction:column
 main.empty .hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px 0}
 main.empty .name{display:none} main.empty h1{margin-bottom:64px} main.empty footer{padding:24px 0 48px}
 /* Товаров пока мало — сетка по центру, а не прижата влево */
-#grid{grid-template-columns:repeat(auto-fit,minmax(240px,300px));justify-content:center}
-@media(max-width:560px){#grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}}
+#grid,#archive-grid{grid-template-columns:repeat(auto-fit,minmax(240px,300px));justify-content:center}
+@media(max-width:560px){#grid,#archive-grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}}
 /* Бесплатный период: таймер и кнопка бесплатного скачивания */
 .free{margin:24px 0;padding:22px 20px;border:1px solid var(--ink);text-align:center}
 .free .meta{display:block;margin-bottom:6px} .free .timer{font-family:var(--serif);font-style:italic;font-size:44px;line-height:1.1;margin:0 0 16px;font-variant-numeric:tabular-nums}

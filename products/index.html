@@ -28,7 +28,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400&family=Cormorant+Garamond:ital,wght@1,300;1,400&display=swap">
 
   <link rel="stylesheet" href="../merch/merch.css?v=8" />
-  <link rel="stylesheet" href="products.css?v=20261003a" />
+  <link rel="stylesheet" href="products.css?v=20261215a" />
   <link rel="stylesheet" href="../assets/reveal.css" />
 <script src="/assets/consent.js" defer></script>
 </head>
@@ -70,13 +70,14 @@
       try {
         const { products, now } = await api('catalog', { q: { kind: 'digital' } }); const skew = now ? Date.parse(now) - Date.now() : 0;
         const closed = p => p.kind === 'event' && !p.sales_open;
-        const live = products.filter(p => !closed(p)), arch = products.filter(closed);
+        const live = products.filter(p => !closed(p)), arch = products.filter(closed).sort((a, b) => (b.event_at || '').localeCompare(a.event_at || ''));
         g.innerHTML = staticCards + live.map((p, i) => cardHtml(p, i + 4)).join('');
         if (arch.length) {
           const sec = document.getElementById('archive'), link = document.getElementById('archive-link');
           document.getElementById('archive-grid').innerHTML = arch.map((p, i) => cardHtml(p, i)).join('');
           link.hidden = false;
           link.onclick = e => { e.preventDefault(); sec.hidden = !sec.hidden; if (!sec.hidden) showAll(); };
+          if (location.hash === '#archive') { sec.hidden = false; showAll(); }
         }
       } catch (e) { /* статические карточки уже показаны */ }
       showAll();
