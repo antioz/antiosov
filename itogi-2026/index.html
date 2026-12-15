@@ -969,17 +969,27 @@
           <div class="summary-tag">сводка 2026</div>
         </div>
 
-        <div class="archetype-pill" id="summaryArchetypeWrap" style="display:none;">
-          <span class="archetype-kicker">Типаж года</span>
-          <span class="archetype-name" id="summaryArchetype"></span>
-        </div>
-
         <div class="summary-hero">
           <div>
             <div class="summary-hero-num" id="summaryPosts">0 постов</div>
             <div class="summary-hero-sub" id="summaryVolume"></div>
           </div>
           <img class="summary-hero-art" id="summaryAvatar" src="" alt="" referrerpolicy="no-referrer" onerror="this.style.display='none'">
+        </div>
+
+        <div id="summaryHighlights" style="display:none; background:#141416; color:#f6f2e9; padding:18px 20px; margin:16px 0; border-radius:4px;">
+          <div style="margin-bottom:13px;">
+            <div style="font-family:'Inter',sans-serif; font-size:9.5px; font-weight:600; letter-spacing:0.18em; text-transform:uppercase; color:#b7d48b; margin-bottom:3px;">Если бы канал был местом</div>
+            <div id="summaryPlace" style="font-family:'Cormorant Garamond',Georgia,serif; font-style:italic; font-size:24px; line-height:1.12; color:#ffffff;"></div>
+          </div>
+          <div style="margin-bottom:13px; padding-top:11px; border-top:1px solid rgba(255,255,255,0.12);">
+            <div style="font-family:'Inter',sans-serif; font-size:9.5px; font-weight:600; letter-spacing:0.18em; text-transform:uppercase; color:#f3b7a6; margin-bottom:3px;">Твой напиток 2026</div>
+            <div id="summaryDrink" style="font-family:'Cormorant Garamond',Georgia,serif; font-style:italic; font-size:24px; line-height:1.12; color:#ffffff;"></div>
+          </div>
+          <div style="padding-top:11px; border-top:1px solid rgba(255,255,255,0.12);">
+            <div style="font-family:'Inter',sans-serif; font-size:9.5px; font-weight:600; letter-spacing:0.18em; text-transform:uppercase; color:rgba(255,255,255,0.62); margin-bottom:3px;">Твоя главная суперсила</div>
+            <div id="summarySuperpower" style="font-family:'Cormorant Garamond',Georgia,serif; font-style:italic; font-size:24px; line-height:1.12; color:#ffffff;"></div>
+          </div>
         </div>
 
         <div class="summary-grid">
@@ -998,20 +1008,6 @@
           <div>
             <div class="summary-cell-val" id="summaryLetters">0</div>
             <div class="summary-cell-lbl">букв за весь 2026 год</div>
-          </div>
-        </div>
-
-        <div class="pole-box" id="summaryPoleBox" style="display:none;">
-          <div class="pole-labels">
-            <span class="pole-side pole-side--left" id="poleLeft"></span>
-            <span class="pole-side pole-side--right" id="poleRight"></span>
-          </div>
-          <div class="pole-track">
-            <div class="pole-marker" id="poleMarker" style="left: 50%;"></div>
-          </div>
-          <div class="pole-pct">
-            <span id="polePctLeft">50%</span>
-            <span id="polePctRight">50%</span>
           </div>
         </div>
 
@@ -1517,12 +1513,14 @@
       const chName = getChannelName(currentPack);
       document.getElementById('summaryTitle').textContent = chName;
 
-      const archWrap = document.getElementById('summaryArchetypeWrap');
-      if (s.archetype) {
-        document.getElementById('summaryArchetype').textContent = s.archetype;
-        archWrap.style.display = 'inline-flex';
+      const hlBox = document.getElementById('summaryHighlights');
+      if (s.place || s.drink || s.superpower) {
+        document.getElementById('summaryPlace').textContent = s.place || '—';
+        document.getElementById('summaryDrink').textContent = s.drink || '—';
+        document.getElementById('summarySuperpower').textContent = s.superpower || '—';
+        hlBox.style.display = 'block';
       } else {
-        archWrap.style.display = 'none';
+        hlBox.style.display = 'none';
       }
 
       const avEl = document.getElementById('summaryAvatar');
@@ -1547,20 +1545,6 @@
         ? `написано ночью (${s.nightPosts} шт.)`
         : 'написано ночью (00:00–05:00)';
       document.getElementById('summaryLetters').textContent = fmtInt(s.letters || 0);
-
-      const poleBox = document.getElementById('summaryPoleBox');
-      if (s.poleLeft && s.poleRight && s.poleScore !== undefined && s.poleScore !== null && !Number.isNaN(Number(s.poleScore))) {
-        const pctRight = Math.max(0, Math.min(100, Math.round(Number(s.poleScore))));
-        const pctLeft = 100 - pctRight;
-        document.getElementById('poleLeft').textContent = s.poleLeft;
-        document.getElementById('poleRight').textContent = s.poleRight;
-        document.getElementById('polePctLeft').textContent = `${pctLeft}%`;
-        document.getElementById('polePctRight').textContent = `${pctRight}%`;
-        document.getElementById('poleMarker').style.left = `${Math.max(4, Math.min(96, pctRight))}%`;
-        poleBox.style.display = 'block';
-      } else {
-        poleBox.style.display = 'none';
-      }
 
       const wordsWrap = document.getElementById('summaryWords');
       const words = Array.isArray(s.topWords) && s.topWords.length ? s.topWords.slice(0, 3) : ['жизнь', 'время', 'люди'];
