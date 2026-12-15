@@ -30,6 +30,7 @@
       --dim: #888888;
       --line: #e6e6e6;
       --soft: #fafafa;
+      --pink: #ec1d82;
       --ambient: rgba(10, 10, 10, 0.045);
     }
 
@@ -113,10 +114,48 @@
       z-index: 2;
       flex: 1;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
       padding: 24px 20px 56px;
     }
+
+    /* Плашка для чужой ссылки (?pack=...) */
+    .guest-banner {
+      display: none;
+      width: 100%;
+      max-width: 520px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #0a0a0a;
+      color: #ffffff;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 12px;
+      line-height: 1.35;
+    }
+    .guest-banner.is-visible { display: flex; }
+    .guest-banner span { color: #cccccc; min-width: 0; }
+    .guest-banner strong { color: #ffffff; font-weight: 600; }
+    .guest-banner-btn {
+      appearance: none;
+      border: none;
+      background: var(--pink);
+      color: #ffffff;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      padding: 8px 12px;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.2s ease;
+    }
+    .guest-banner-btn:hover { background: #cc166f; }
 
     .screen {
       display: none;
@@ -181,10 +220,12 @@
       font-family: 'Inter', system-ui, sans-serif; font-size: 11px; font-weight: 500;
       letter-spacing: 0.22em; text-transform: uppercase; padding: 15px 22px; cursor: pointer;
       text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
-      transition: background 0.2s ease, transform 0.15s ease;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
     }
     .btn-primary:hover { background: #242424; }
     .btn-primary:active { transform: scale(0.99); }
+    .btn-pink { background: var(--pink); border-color: var(--pink); }
+    .btn-pink:hover { background: #cc166f; border-color: #cc166f; }
 
     .btn-secondary {
       appearance: none; border: 1px solid var(--line); background: #fff; color: var(--ink);
@@ -193,7 +234,8 @@
       text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
       transition: border-color 0.2s ease, background 0.2s ease;
     }
-    .btn-secondary:hover { border-color: var(--ink); background: var(--soft); }
+    .btn-secondary:hover:not(:disabled) { border-color: var(--ink); background: var(--soft); }
+    .btn-secondary:disabled { opacity: 0.35; cursor: default; }
     .intro-note { font-family: 'Inter', system-ui, sans-serif; font-size: 11.5px; color: var(--dim); line-height: 1.5; }
     .intro-disclaimer {
       font-family: 'Inter', system-ui, sans-serif;
@@ -237,8 +279,8 @@
     .summary-card {
       background: #ffffff;
       border: 1px solid #e6e6e6;
-      border-top: 4px solid #ec1d82;
-      padding: 24px 26px 24px;
+      border-top: 5px solid var(--pink);
+      padding: 24px 26px 22px;
       box-shadow: 0 22px 54px rgba(236, 29, 130, 0.08);
     }
     .summary-head {
@@ -246,9 +288,9 @@
       justify-content: space-between;
       align-items: baseline;
       gap: 12px;
-      padding-bottom: 14px;
+      padding-bottom: 12px;
       border-bottom: 1px solid var(--ink);
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
     .summary-title {
       font-family: 'PT Serif', Georgia, serif;
@@ -264,9 +306,37 @@
       font-weight: 600;
       letter-spacing: 0.24em;
       text-transform: uppercase;
-      color: #ec1d82;
+      color: var(--pink);
       flex-shrink: 0;
     }
+
+    .archetype-pill {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: #fff3f8;
+      border: 1px solid #f4bfd6;
+      padding: 7px 14px;
+      margin-bottom: 16px;
+    }
+    .archetype-kicker {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #b81463;
+    }
+    .archetype-name {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-weight: 600;
+      font-size: 22px;
+      line-height: 1;
+      color: var(--ink);
+    }
+
     .summary-hero {
       display: flex;
       align-items: center;
@@ -274,26 +344,26 @@
       gap: 14px;
     }
     .summary-hero-art {
-      width: 76px;
-      height: 76px;
+      width: 68px;
+      height: 68px;
       flex-shrink: 0;
       object-fit: cover;
       border-radius: 50%;
-      border: 2px solid #ec1d82;
+      border: 2px solid var(--pink);
       display: none;
     }
     .summary-hero-num {
       font-family: 'Cormorant Garamond', Georgia, serif;
       font-style: italic;
       font-weight: 300;
-      font-size: clamp(44px, 10vw, 56px);
+      font-size: clamp(44px, 10vw, 54px);
       line-height: 0.94;
       color: var(--ink);
     }
     .summary-hero-sub {
       font-family: 'PT Serif', Georgia, serif;
       font-style: italic;
-      font-size: 14px;
+      font-size: 13.5px;
       color: #222;
       margin-top: 8px;
       line-height: 1.4;
@@ -305,8 +375,8 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 14px 16px;
-      padding: 16px 0;
-      margin: 16px 0;
+      padding: 15px 0;
+      margin: 15px 0;
       border-top: 1px solid var(--line);
       border-bottom: 1px solid var(--line);
     }
@@ -314,13 +384,12 @@
       font-family: 'Cormorant Garamond', Georgia, serif;
       font-style: italic;
       font-weight: 500;
-      font-size: 28px;
+      font-size: 27px;
       line-height: 1.05;
       color: var(--ink);
     }
     .summary-cell-val--pink { color: #d81b76; }
     .summary-cell-val--blue { color: #1d4ed8; }
-    .summary-cell-val--amber { color: #c2410c; }
     .summary-cell-lbl {
       font-family: 'Inter', system-ui, sans-serif;
       font-size: 11px;
@@ -328,93 +397,71 @@
       margin-top: 3px;
       line-height: 1.35;
     }
-    .summary-gauges {
-      display: grid;
-      grid-template-columns: 1.5fr 1fr;
-      gap: 14px;
-      align-items: center;
-      padding: 14px 0;
-      margin-bottom: 16px;
+
+    /* Персональная шкала полярностей */
+    .pole-box {
+      padding: 4px 0 16px;
+      margin-bottom: 14px;
       border-bottom: 1px solid var(--line);
     }
-    .mood-box {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-    .mood-head {
-      display: flex;
-      align-items: baseline;
-      gap: 8px;
-      margin-bottom: 2px;
-    }
-    .mood-label {
-      font-family: 'PT Serif', Georgia, serif;
-      font-size: 13.5px;
-      font-weight: 700;
-    }
-    .mood-score {
-      font-family: 'Cormorant Garamond', Georgia, serif;
-      font-style: italic;
-      font-size: 20px;
+    .pole-kicker {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 9.5px;
       font-weight: 600;
-    }
-    .mood-svg {
-      width: 170px;
-      height: 92px;
-      display: block;
-    }
-    .mood-extremes {
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #777;
+      margin-bottom: 10px;
       display: flex;
       justify-content: space-between;
-      width: 152px;
-      margin-top: -6px;
-      font-family: 'Inter', system-ui, sans-serif;
-      font-size: 10px;
-      color: #666;
+      gap: 8px;
     }
-    .lonely-box {
+    .pole-labels {
       display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      border-left: 1px solid var(--line);
-      padding-left: 12px;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 8px;
+      gap: 10px;
     }
-    .lonely-bar {
-      width: 24px;
-      height: 92px;
-      border-radius: 12px;
-      background: #f1f2f6;
-      border: 1px solid #d5d7e0;
-      padding: 2px;
-      display: flex;
-      align-items: flex-end;
-      overflow: hidden;
-      flex-shrink: 0;
-    }
-    .lonely-fill {
-      width: 100%;
-      border-radius: 10px;
-      background: linear-gradient(180deg, #6366f1 0%, #4338ca 100%);
-      transition: height 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .lonely-val {
+    .pole-side {
       font-family: 'Cormorant Garamond', Georgia, serif;
       font-style: italic;
-      font-weight: 500;
-      font-size: 32px;
-      line-height: 0.95;
-      color: #4f46e5;
+      font-weight: 600;
+      font-size: 21px;
+      line-height: 1.05;
     }
-    .lonely-lbl {
+    .pole-side--left { color: #1d4ed8; }
+    .pole-side--right { color: #d81b76; text-align: right; }
+    .pole-track {
+      position: relative;
+      height: 10px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #2563eb 0%, #a855f7 50%, #ec1d82 100%);
+    }
+    .pole-marker {
+      position: absolute;
+      top: 50%;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 4px solid #0a0a0a;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 3px 10px rgba(0,0,0,0.22);
+      transition: left 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .pole-pct {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 6px;
       font-family: 'Inter', system-ui, sans-serif;
       font-size: 10.5px;
-      color: #666;
-      margin-top: 4px;
+      color: #777;
+      font-variant-numeric: tabular-nums;
     }
+
     .summary-typos {
-      margin-bottom: 20px;
+      margin-bottom: 16px;
     }
     .summary-typos-head {
       font-family: 'Inter', system-ui, sans-serif;
@@ -438,21 +485,39 @@
       color: #1f1f1f;
       background: #fff5f9;
       border: 1px solid #f5c2da;
-      padding: 3px 12px;
+      padding: 2px 12px;
     }
-    .summary-cta {
-      width: 100%;
-      background: #ec1d82;
-      border-color: #ec1d82;
+
+    .card-footer-new {
+      border-top: 1px solid var(--line);
+      padding-top: 10px;
+      margin-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #555;
     }
-    .summary-cta:hover {
-      background: #cc166f;
-      border-color: #cc166f;
+    .card-footer-new b { color: #0a0a0a; font-weight: 600; }
+
+    .summary-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .summary-actions > button {
+      flex: 1;
+      padding: 13px 12px;
+      font-size: 10.5px;
+      letter-spacing: 0.15em;
     }
 
     /* ЭКРАН 3: ДВУХСЛОЙНАЯ КОЛОДА КАРТОЧЕК (ФИЗИЧЕСКИЙ ВЫЛЕТ) */
     .deck-wrap { max-width: 440px; margin: 0 auto; }
-    .story-bars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 14px; }
+    .story-bars { display: grid; grid-template-columns: repeat(auto-fit, minmax(20px, 1fr)); gap: 6px; margin-bottom: 14px; }
     .story-bar { height: 2px; background: var(--line); cursor: pointer; position: relative; overflow: hidden; padding: 6px 0; background-clip: content-box; }
     .story-bar-inner { position: absolute; left: 0; top: 6px; height: 2px; width: 0%; background: var(--ink); transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
     .story-bar.is-done .story-bar-inner, .story-bar.is-active .story-bar-inner { width: 100%; }
@@ -538,14 +603,10 @@
     }
     .card-4x5.is-revealed .c4-art { opacity: 1; transform: scale(1); }
     .c4-art img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
-    .c4-art-monogram {
-      width: 108px; height: 108px; border-radius: 50%; border: 1px solid #0a0a0a;
-      display: flex; align-items: center; justify-content: center;
-      font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: 40px; font-weight: 300;
-    }
+    .c4-art svg { width: 100%; height: 100%; display: block; }
 
     .c4-lower { position: relative; transition: filter 0.45s ease, opacity 0.45s ease; }
-    .card-4x5.is-locked .c4-lower { filter: blur(7px); opacity: 0.45; pointer-events: none; }
+    .card-4x5.is-locked .c4-lower { filter: blur(8px); opacity: 0.35; pointer-events: none; }
 
     .c4-author-name {
       font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 500;
@@ -554,7 +615,7 @@
     }
     .card-4x5.is-revealed .c4-author-name { opacity: 1; transform: translateY(0); }
 
-    .c4-quote-wrap { position: relative; padding: 2px 0 2px 16px; margin-bottom: 12px; }
+    .c4-quote-wrap { position: relative; padding: 2px 0 2px 16px; margin-bottom: 10px; }
     .c4-quote-wrap::before {
       content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 1px; background: var(--ink);
       transform-origin: top; transform: scaleY(0); transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.3s;
@@ -568,24 +629,113 @@
     .card-4x5.is-revealed .c4-quote { opacity: 1; transform: translateY(0); }
 
     .c4-footer {
-      border-top: 1px solid var(--line); padding-top: 8px; text-align: center;
-      font-family: 'Inter', system-ui, sans-serif; font-size: 8.5px; font-weight: 400;
-      letter-spacing: 0.22em; text-transform: uppercase; color: #9a9a9a;
+      border-top: 1px solid var(--line);
+      padding-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 9px;
+      font-weight: 400;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #555;
     }
+    .c4-footer b { color: #0a0a0a; font-weight: 600; }
 
-    /* Оверлей жёсткого гейта подписки */
+    /* ТЁМНАЯ 4-Я КАРТОЧКА «СЕКРЕТНЫЙ ПРОГНОЗ НА 2027» */
+    .card-4x5.is-forecast {
+      background: #0d0d10;
+      color: #ffffff;
+      border: 3px solid var(--fc-accent, #dc2626);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.22);
+    }
+    .card-4x5.is-forecast .c4-top-title { color: #ffffff; }
+    .card-4x5.is-forecast .c4-top-year {
+      color: var(--fc-accent, #f87171);
+      font-weight: 600;
+      letter-spacing: 0.18em;
+    }
+    .card-4x5.is-forecast .c4-top::after { background: rgba(255, 255, 255, 0.2); }
+    .card-4x5.is-forecast .c4-middle { grid-template-columns: 1fr 128px; padding: 12px 0; }
+    .card-4x5.is-forecast .c4-middle::after { background: rgba(255, 255, 255, 0.14); }
+    .card-4x5.is-forecast .c4-art { width: 128px; height: 128px; }
+    .card-4x5.is-forecast .c4-metric-val {
+      color: #ffffff;
+      font-size: clamp(32px, 7.5vw, 40px);
+      font-weight: 400;
+      line-height: 0.98;
+    }
+    .card-4x5.is-forecast .c4-metric-sub { color: #b4b4bd; }
+    .card-4x5.is-forecast .c4-author-name { color: #ffffff; }
+    .card-4x5.is-forecast .c4-quote-wrap::before { width: 2px; background: var(--fc-accent, #f87171); }
+    .card-4x5.is-forecast .c4-quote { color: #f2f2f5; }
+    .card-4x5.is-forecast .c4-footer {
+      border-top-color: rgba(255, 255, 255, 0.14);
+      color: #9a9aa6;
+    }
+    .card-4x5.is-forecast .c4-footer b { color: #ffffff; }
+
+    /* Оверлей гейта подписки */
     .gate-overlay {
-      position: absolute; left: 18px; right: 18px; bottom: 44px;
-      background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-      border: 1px solid var(--ink); padding: 20px 18px 18px; text-align: center;
+      position: absolute; left: 16px; right: 16px; bottom: 38px;
+      background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      border: 1px solid var(--ink); padding: 16px 16px 14px; text-align: center;
       opacity: 0; transform: translateY(12px); pointer-events: none;
       transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1); z-index: 5;
     }
     .card-4x5.is-locked .gate-overlay { opacity: 1; transform: translateY(0); pointer-events: auto; }
-    .gate-title { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 500; font-size: 24px; line-height: 1.1; margin-bottom: 6px; }
-    .gate-text { font-family: 'Inter', system-ui, sans-serif; font-size: 12px; line-height: 1.48; color: #555; margin-bottom: 14px; }
-    .gate-actions { display: flex; flex-direction: column; gap: 8px; }
-    .gate-actions .btn-primary, .gate-actions .btn-secondary { padding: 11px 14px; font-size: 10px; letter-spacing: 0.16em; width: 100%; }
+    .gate-title { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 500; font-size: 22px; line-height: 1.1; margin-bottom: 6px; }
+    .gate-text { font-family: 'Inter', system-ui, sans-serif; font-size: 11.5px; line-height: 1.45; color: #555; margin-bottom: 12px; }
+    .gate-actions { display: flex; flex-direction: column; gap: 7px; }
+    .gate-actions .btn-primary, .gate-actions .btn-secondary { padding: 10px 12px; font-size: 10px; letter-spacing: 0.14em; width: 100%; }
+    .gate-skip {
+      appearance: none;
+      background: none;
+      border: none;
+      border-bottom: 1px solid #999;
+      color: #666;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      padding: 4px 0 2px;
+      margin-top: 8px;
+      cursor: pointer;
+      transition: color 0.2s ease, border-color 0.2s ease;
+    }
+    .gate-skip:hover { color: var(--ink); border-bottom-color: var(--ink); }
+
+    .card-4x5.is-forecast .gate-overlay {
+      background: rgba(18, 18, 22, 0.96);
+      border-color: rgba(255, 255, 255, 0.28);
+      color: #ffffff;
+    }
+    .card-4x5.is-forecast .gate-title { color: #ffffff; }
+    .card-4x5.is-forecast .gate-text { color: #bdbdc6; }
+    .card-4x5.is-forecast .gate-actions .btn-primary {
+      background: #ffffff;
+      color: #0a0a0a;
+      border-color: #ffffff;
+    }
+    .card-4x5.is-forecast .gate-actions .btn-primary:hover { background: #e8e8e8; }
+    .card-4x5.is-forecast .gate-actions .btn-secondary {
+      background: transparent;
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+    .card-4x5.is-forecast .gate-actions .btn-secondary:hover {
+      border-color: #ffffff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .card-4x5.is-forecast .gate-skip {
+      color: #a1a1aa;
+      border-bottom-color: #555;
+    }
+    .card-4x5.is-forecast .gate-skip:hover {
+      color: #ffffff;
+      border-bottom-color: #ffffff;
+    }
 
     .deck-nav { display: flex; align-items: center; justify-content: space-between; margin-top: 16px; gap: 10px; }
     .nav-btn {
@@ -600,96 +750,126 @@
     .nav-btn--accent:hover:not(:disabled) { background: #242424; }
     .nav-counter { font-family: 'Inter', system-ui, sans-serif; font-size: 11px; letter-spacing: 0.2em; color: var(--dim); }
 
-    .single-share-row { margin-top: 12px; text-align: center; }
+    .single-share-row { margin-top: 12px; }
     .single-share-btn {
-      appearance: none; background: transparent; border: none; border-bottom: 1px solid var(--line);
-      padding: 6px 2px; font-family: 'Inter', system-ui, sans-serif; font-size: 10.5px; font-weight: 500;
-      letter-spacing: 0.18em; text-transform: uppercase; color: #555; cursor: pointer;
-      transition: color 0.2s ease, border-color 0.2s ease;
-    }
-    .single-share-btn:hover:not(:disabled) { color: var(--ink); border-bottom-color: var(--ink); }
-    .single-share-btn:disabled { opacity: 0.25; cursor: default; }
-
-    /* ЭКРАН 4: ФИНАЛ (ОТКРЫТКА 2027 + КНОПКИ) */
-    .final-wrap { text-align: center; max-width: 460px; margin: 0 auto; }
-    .wish-card {
-      background: #ffffff;
-      border: 4px solid #ec1d82;
-      padding: 20px 22px 18px;
-      margin-bottom: 20px;
-      text-align: left;
-      box-shadow: 0 22px 54px rgba(236, 29, 130, 0.10);
-    }
-    .wish-card-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 10px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--ink);
-      margin-bottom: 14px;
-    }
-    .wish-card-title {
-      font-family: 'PT Serif', Georgia, serif;
-      font-size: 14px;
-      color: var(--ink);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .wish-card-year {
-      font-family: 'Inter', system-ui, sans-serif;
-      font-size: 10px;
-      font-weight: 600;
-      letter-spacing: 0.2em;
-      color: #ec1d82;
-      flex-shrink: 0;
-    }
-    .wish-card-art {
       width: 100%;
-      max-height: 210px;
-      object-fit: contain;
-      display: block;
-      margin: 0 auto 14px;
+      padding: 12px 16px;
+      font-size: 10.5px;
+      letter-spacing: 0.16em;
     }
-    .wish-card h2 {
+
+    /* ЭКРАН 4: УПРОЩЁННЫЙ ФИНАЛ */
+    .final-wrap { text-align: center; max-width: 480px; margin: 0 auto; }
+    .final-box {
+      background: #ffffff;
+      border: 1px solid var(--line);
+      padding: 26px 24px 24px;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.05);
+    }
+    .final-kicker {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--dim);
+      margin-bottom: 6px;
+    }
+    .final-title {
       font-family: 'Cormorant Garamond', Georgia, serif;
       font-style: italic;
       font-weight: 500;
-      font-size: 32px;
+      font-size: 36px;
       line-height: 1.05;
-      text-align: center;
+      color: var(--ink);
       margin-bottom: 12px;
+    }
+    .final-wish {
+      font-family: 'PT Serif', Georgia, serif;
+      font-style: italic;
+      font-size: 14px;
+      line-height: 1.52;
+      color: #444;
+      max-width: 400px;
+      margin: 0 auto 22px;
+    }
+    .mini-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
+      gap: 8px;
+      margin: 0 auto 22px;
+    }
+    .mini-tile {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: #fafafa;
+      padding: 11px 6px;
+      text-align: center;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 10px;
+      color: #555;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: border-color 0.2s ease, transform 0.2s ease, background 0.2s ease;
+    }
+    .mini-tile:hover { border-color: var(--ink); transform: translateY(-3px); background: #fff; }
+    .mini-tile strong {
+      display: block;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-weight: 600;
+      font-size: 16px;
+      line-height: 1.05;
       color: var(--ink);
     }
-    .wish-card-text {
-      font-family: 'PT Serif', Georgia, serif;
-      font-size: 14.5px;
-      line-height: 1.5;
-      color: #141414;
-      border-left: 2px solid #ec1d82;
-      padding-left: 14px;
+    .mini-tile span {
+      font-size: 9.5px;
+      color: #666;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 100%;
     }
-    .mini-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 340px; margin: 0 auto 26px; }
-    .mini-card {
-      aspect-ratio: 4 / 5; border: 1px solid var(--line); background: #fff; padding: 7px 6px 6px;
-      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
-      text-align: center; cursor: pointer; transition: border-color 0.2s ease, transform 0.2s ease;
+    .mini-tile--forecast {
+      background: #141418;
+      color: #cccccc;
+      border-color: var(--fc-accent, #dc2626);
     }
-    .mini-card:hover { border-color: var(--ink); transform: translateY(-4px); }
-    .mini-val { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: 14px; line-height: 1; }
-    .mini-thumb { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-    .mini-thumb img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
-    .mini-thumb-mono {
-      width: 38px; height: 38px; border-radius: 50%; border: 1px solid #0a0a0a;
-      display: flex; align-items: center; justify-content: center;
-      font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: 15px;
+    .mini-tile--forecast:hover { background: #1d1d24; border-color: var(--fc-accent, #ef4444); }
+    .mini-tile--forecast strong { color: #f87171; }
+    .mini-tile--forecast span { color: #d4d4d8; }
+
+    .share-actions { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+    .text-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px 18px;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 10.5px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
     }
-    .mini-hero { font-family: 'Inter', system-ui, sans-serif; font-size: 8px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); }
-    .share-actions { display: flex; flex-direction: column; gap: 10px; margin-bottom: 22px; }
-    .text-links { display: flex; justify-content: center; gap: 20px; font-family: 'Inter', system-ui, sans-serif; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; }
-    .text-links button { background: none; border: none; color: var(--dim); cursor: pointer; font: inherit; letter-spacing: inherit; text-transform: inherit; padding: 4px 0; border-bottom: 1px solid transparent; }
-    .text-links button:hover { color: var(--ink); border-bottom-color: var(--ink); }
+    .text-links button,
+    .text-links a {
+      background: none;
+      border: none;
+      color: var(--dim);
+      cursor: pointer;
+      font: inherit;
+      letter-spacing: inherit;
+      text-transform: inherit;
+      text-decoration: none;
+      padding: 4px 0;
+      border-bottom: 1px solid transparent;
+      transition: color 0.2s ease, border-color 0.2s ease;
+    }
+    .text-links button:hover,
+    .text-links a:hover { color: var(--ink); border-bottom-color: var(--ink); }
 
     .toast {
       position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(16px);
@@ -700,11 +880,19 @@
     .toast.is-visible { opacity: 1; transform: translateX(-50%) translateY(0); }
 
     @media (max-width: 480px) {
+      .guest-banner { flex-wrap: wrap; gap: 8px; padding: 10px 12px; }
+      .guest-banner-btn { width: 100%; text-align: center; }
+      .summary-card { padding: 20px 18px 18px; }
+      .summary-actions { flex-direction: column; }
+      .pole-side { font-size: 18px; }
+      .card-viewport { min-height: 460px; }
       .card-4x5 { padding: 16px 16px 14px; }
-      .c4-middle { grid-template-columns: 1fr 126px; }
-      .c4-art { width: 126px; height: 126px; }
+      .c4-middle { grid-template-columns: 1fr 122px; }
+      .c4-art { width: 122px; height: 122px; }
+      .card-4x5.is-forecast .c4-middle { grid-template-columns: 1fr 104px; }
+      .card-4x5.is-forecast .c4-art { width: 104px; height: 104px; }
       .c4-quote { font-size: 13px; }
-      .mini-thumb { width: 32px; height: 32px; }
+      .final-box { padding: 22px 16px 20px; }
     }
   </style>
 </head>
@@ -720,6 +908,12 @@
   </nav>
 
   <main class="stage">
+
+    <!-- ПЛАШКА ЧУЖОЙ ССЫЛКИ (?pack=<id>) -->
+    <div class="guest-banner" id="guestBanner">
+      <span>Это итоги канала «<strong id="guestChannelName"></strong>»</span>
+      <button type="button" class="guest-banner-btn" id="guestCtaBtn">Сделать для своего →</button>
+    </div>
 
     <!-- ЭКРАН 1: ВВОД -->
     <section class="screen is-active" id="screen-input">
@@ -769,11 +963,17 @@
 
     <!-- ЭКРАН 2.5: СВОДКА ГОДА (1-й слайд) -->
     <section class="screen" id="screen-summary">
-      <div class="summary-card">
+      <article class="summary-card">
         <div class="summary-head">
           <div class="summary-title" id="summaryTitle">Название канала</div>
           <div class="summary-tag">сводка 2026</div>
         </div>
+
+        <div class="archetype-pill" id="summaryArchetypeWrap" style="display:none;">
+          <span class="archetype-kicker">Типаж года</span>
+          <span class="archetype-name" id="summaryArchetype"></span>
+        </div>
+
         <div class="summary-hero">
           <div>
             <div class="summary-hero-num" id="summaryPosts">0 постов</div>
@@ -801,34 +1001,17 @@
           </div>
         </div>
 
-        <div class="summary-gauges">
-          <div class="mood-box">
-            <div class="mood-head">
-              <span class="mood-label" id="moodLabel">Равновесие</span>
-              <span class="mood-score" id="moodScore">50 / 100</span>
-            </div>
-            <svg class="mood-svg" viewBox="0 0 300 166" aria-label="Индекс настроения">
-              <defs>
-                <linearGradient id="moodGrad" x1="0%" y1="50%" x2="100%" y2="50%">
-                  <stop offset="0%" stop-color="#dc2626"/>
-                  <stop offset="28%" stop-color="#f97316"/>
-                  <stop offset="52%" stop-color="#eab308"/>
-                  <stop offset="76%" stop-color="#84cc16"/>
-                  <stop offset="100%" stop-color="#16a34a"/>
-                </linearGradient>
-              </defs>
-              <path d="M 58 136 A 92 92 0 0 1 242 136" fill="none" stroke="url(#moodGrad)" stroke-width="24" stroke-linecap="round"/>
-              <line id="moodNeedle" x1="150" y1="136" x2="150" y2="56" stroke="#1f2937" stroke-width="6" stroke-linecap="round"/>
-              <circle id="moodHub" cx="150" cy="136" r="14" fill="#ca8a04" stroke="#ffffff" stroke-width="3"/>
-            </svg>
-            <div class="mood-extremes"><span>Грусть</span><span>Радость</span></div>
+        <div class="pole-box" id="summaryPoleBox" style="display:none;">
+          <div class="pole-labels">
+            <span class="pole-side pole-side--left" id="poleLeft"></span>
+            <span class="pole-side pole-side--right" id="poleRight"></span>
           </div>
-          <div class="lonely-box">
-            <div class="lonely-bar"><div class="lonely-fill" id="lonelyFill" style="height: 50%"></div></div>
-            <div>
-              <div class="lonely-val" id="lonelyVal">50%</div>
-              <div class="lonely-lbl">Одиночество</div>
-            </div>
+          <div class="pole-track">
+            <div class="pole-marker" id="poleMarker" style="left: 50%;"></div>
+          </div>
+          <div class="pole-pct">
+            <span id="polePctLeft">50%</span>
+            <span id="polePctRight">50%</span>
           </div>
         </div>
 
@@ -837,7 +1020,15 @@
           <div class="summary-typos-list" id="summaryWords"></div>
         </div>
 
-        <button class="btn-primary summary-cta" id="toExpertsBtn">Мнение экспертов →</button>
+        <div class="card-footer-new">
+          <span>Свои итоги →</span>
+          <b>antiosov.ru/itogi-2026</b>
+        </div>
+      </article>
+
+      <div class="summary-actions">
+        <button class="btn-secondary" id="shareSummaryBtn">Поделиться сводкой (PNG)</button>
+        <button class="btn-primary btn-pink" id="toExpertsBtn">Мнение экспертов →</button>
       </div>
     </section>
 
@@ -849,39 +1040,36 @@
 
         <div class="deck-nav">
           <button class="nav-btn" id="prevBtn">← Назад</button>
-          <span class="nav-counter" id="navCounter">1 / 3</span>
+          <span class="nav-counter" id="navCounter">1 / 4</span>
           <button class="nav-btn nav-btn--accent" id="nextBtn">Дальше →</button>
         </div>
 
         <div class="single-share-row">
-          <button class="single-share-btn" id="singleShareBtn">Поделиться этой карточкой ↗</button>
+          <button class="btn-secondary single-share-btn" id="singleShareBtn">Поделиться картинкой ↗</button>
         </div>
       </div>
     </section>
 
-    <!-- ЭКРАН 4: ФИНАЛ (ОТКРЫТКА 2027 + КНОПКИ) -->
+    <!-- ЭКРАН 4: УПРОЩЁННЫЙ ФИНАЛ -->
     <section class="screen" id="screen-final">
       <div class="final-wrap">
-        <article class="wish-card">
-          <div class="wish-card-head">
-            <span class="wish-card-title" id="finalHandle">Название канала</span>
-            <span class="wish-card-year">2026 — 2027</span>
+        <div class="final-box">
+          <div class="final-kicker" id="finalHandle">Название канала</div>
+          <h2 class="final-title">Ваши карточки готовы</h2>
+          <p class="final-wish" id="finalWish"></p>
+
+          <div class="mini-strip" id="miniStrip"></div>
+
+          <div class="share-actions">
+            <a class="btn-primary btn-pink" id="tgShareBtn" href="#" target="_blank" rel="noopener">Поделиться в канале</a>
+            <button class="btn-secondary" id="copyLinkBtn">Скопировать ссылку</button>
           </div>
-          <img class="wish-card-art" src="assets/goat-kicks-horse.jpg" alt="С наступающим 2027!">
-          <h2>С наступающим 2027!</h2>
-          <p class="wish-card-text" id="finalWish"></p>
-        </article>
 
-        <div class="mini-strip" id="miniStrip"></div>
-
-        <div class="share-actions">
-          <a class="btn-primary" id="tgShareBtn" href="#" target="_blank" rel="noopener">Прислать альбомом в Telegram</a>
-          <button class="btn-secondary" id="copyLinkBtn">Скопировать ссылку на разбор</button>
-        </div>
-
-        <div class="text-links">
-          <button id="rerollBtn">Позвать других героев</button>
-          <button id="againBtn">Другой канал</button>
+          <div class="text-links">
+            <a id="friendShareBtn" href="#" target="_blank" rel="noopener">Отправить другу-админу ↗</a>
+            <button id="rerollBtn">Позвать других героев</button>
+            <button id="againBtn">Другой канал</button>
+          </div>
         </div>
       </div>
     </section>
@@ -895,11 +1083,112 @@
     // В проде URL задаётся в config.js (локально '' работает с local-server.js)
     const API_BASE = window.ITOGI_API_BASE || '';
 
+    // 8 inline SVG-аватарок для секретных прогнозистов на 2027
+    const FORECAST_SVGS = {
+      durov: `<svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
+        <rect width="160" height="160" rx="20" fill="#0d0d10"/>
+        <path d="M26 160 C28 118 46 106 80 106 C114 106 132 118 134 160 Z" fill="#1e2028"/>
+        <path d="M48 94 C44 52 54 28 80 28 C106 28 116 52 112 94 Z" fill="#181a22" stroke="#2c303d" stroke-width="2"/>
+        <rect x="57" y="64" width="20" height="11" rx="3" fill="#050507" stroke="#52586b" stroke-width="1.5"/>
+        <rect x="83" y="64" width="20" height="11" rx="3" fill="#050507" stroke="#52586b" stroke-width="1.5"/>
+        <line x1="77" y1="69" x2="83" y2="69" stroke="#52586b" stroke-width="1.5"/>
+        <path d="M100 116 L142 98 L128 138 L114 126 L134 106 L108 122 Z" fill="#38bdf8"/>
+        <path d="M114 126 L117 137 L123 131 Z" fill="#0284c7"/>
+      </svg>`,
+      vanga: `<svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
+        <rect width="160" height="160" rx="20" fill="#181224"/>
+        <g stroke="#f59e0b" stroke-width="2" stroke-linecap="round" opacity="0.75">
+          <line x1="80" y1="12" x2="80" y2="26"/>
+          <line x1="42" y1="24" x2="50" y2="35"/>
+          <line x1="118" y1="24" x2="110" y2="35"/>
+          <line x1="22" y1="54" x2="34" y2="60"/>
+          <line x1="138" y1="54" x2="126" y2="60"/>
+        </g>
+        <path d="M36 142 C36 74 48 38 80 38 C112 38 124 74 124 142 Z" fill="#2e2345" stroke="#f59e0b" stroke-width="2"/>
+        <ellipse cx="80" cy="84" rx="24" ry="29" fill="#efe6dc"/>
+        <path d="M64 81 Q70 86 76 81" fill="none" stroke="#181224" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M84 81 Q90 86 96 81" fill="none" stroke="#181224" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M80 62 L82 67 L87 69 L82 71 L80 76 L78 71 L73 69 L78 67 Z" fill="#f59e0b"/>
+      </svg>`,
+      mavrodi: `<svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
+        <rect width="160" height="160" rx="20" fill="#fef9ec"/>
+        <polygon points="80,22 140,136 20,136" fill="none" stroke="#d97706" stroke-width="2.5"/>
+        <line x1="48" y1="84" x2="112" y2="84" stroke="#d97706" stroke-width="1.5" opacity="0.5"/>
+        <line x1="34" y1="110" x2="126" y2="110" stroke="#d97706" stroke-width="1.5" opacity="0.5"/>
+        <rect x="28" y="64" width="46" height="36" rx="8" fill="#ffffff" stroke="#111111" stroke-width="5"/>
+        <rect x="86" y="64" width="46" height="36" rx="8" fill="#ffffff" stroke="#111111" stroke-width="5"/>
+        <line x1="74" y1="78" x2="86" y2="78" stroke="#111111" stroke-width="5"/>
+        <circle cx="51" cy="82" r="4" fill="#111"/>
+        <circle cx="109" cy="82" r="4" fill="#111"/>
+        <text x="80" y="130" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="14" letter-spacing="4" fill="#b45309">2027</text>
+      </svg>`,
+      tarot: `<svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
+        <rect width="160" height="160" rx="20" fill="#231238"/>
+        <g transform="rotate(-18 80 120)">
+          <rect x="52" y="34" width="54" height="86" rx="6" fill="#3b1d5e" stroke="#e9d5ff" stroke-width="2"/>
+        </g>
+        <g transform="rotate(18 80 120)">
+          <rect x="54" y="34" width="54" height="86" rx="6" fill="#3b1d5e" stroke="#e9d5ff" stroke-width="2"/>
+        </g>
+        <rect x="52" y="28" width="56" height="92" rx="6" fill="#4c1d95" stroke="#fbbf24" stroke-width="2.5"/>
+        <path d="M84 56 A15 15 0 1 0 84 86 A11 11 0 1 1 84 56 Z" fill="#fbbf24"/>
+        <circle cx="88" cy="70" r="3" fill="#fef08a"/>
+        <circle cx="64" cy="44" r="2" fill="#e9d5ff"/>
+        <circle cx="96" cy="102" r="2" fill="#e9d5ff"/>
+      </svg>`,
+      fns: `<svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
+        <rect width="160" height="160" rx="20" fill="#eff6ff"/>
+        <rect x="34" y="26" width="92" height="108" rx="6" fill="#ffffff" stroke="#1e3a8a" stroke-width="3"/>
+        <line x1="48" y1="48" x2="112" y2="48" stroke="#1e3a8a" stroke-width="3"/>
+        <line x1="48" y1="64" x2="100" y2="64" stroke="#93c5fd" stroke-width="3"/>
+        <line x1="48" y1="78" x2="106" y2="78" stroke="#93c5fd" stroke-width="3"/>
+        <g transform="rotate(-14 84 102)">
+          <rect x="34" y="84" width="98" height="32" rx="4" fill="#ffffff" fill-opacity="0.92" stroke="#dc2626" stroke-width="3.5"/>
+          <text x="83" y="104" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="12" letter-spacing="1.5" fill="#dc2626">ФНС · 2027</text>
+        </g>
+      </svg>`,
+      rkn: `<svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
+        <rect width="160" height="160" rx="20" fill="#181012"/>
+        <path d="M80 22 L126 38 V80 C126 112 104 130 80 140 C56 130 34 112 34 80 V38 Z" fill="#2b1418" stroke="#ef4444" stroke-width="3"/>
+        <path d="M66 76 V64 A14 14 0 0 1 94 64 V76" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+        <rect x="58" y="76" width="44" height="34" rx="5" fill="#ef4444"/>
+        <circle cx="80" cy="91" r="4" fill="#181012"/>
+        <rect x="78" y="93" width="4" height="9" rx="2" fill="#181012"/>
+      </svg>`,
+      babka: `<svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
+        <rect width="160" height="160" rx="20" fill="#fff7ed"/>
+        <path d="M22 146 C26 112 40 98 46 86 C48 52 60 32 80 32 C100 32 112 52 114 86 C120 98 134 112 138 146 Z" fill="#be123c"/>
+        <circle cx="58" cy="54" r="3.5" fill="#ffe4e6"/>
+        <circle cx="102" cy="54" r="3.5" fill="#ffe4e6"/>
+        <circle cx="44" cy="118" r="3.5" fill="#ffe4e6"/>
+        <circle cx="116" cy="118" r="3.5" fill="#ffe4e6"/>
+        <circle cx="80" cy="41" r="3.5" fill="#ffe4e6"/>
+        <ellipse cx="80" cy="82" rx="23" ry="25" fill="#fde6d2"/>
+        <path d="M60 68 Q80 56 100 68" fill="none" stroke="#e5e7eb" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="70" cy="82" r="7" fill="#ffffff" stroke="#1f2937" stroke-width="2.2"/>
+        <circle cx="90" cy="82" r="7" fill="#ffffff" stroke="#1f2937" stroke-width="2.2"/>
+        <circle cx="70" cy="82" r="2.2" fill="#1f2937"/>
+        <circle cx="90" cy="82" r="2.2" fill="#1f2937"/>
+        <line x1="77" y1="82" x2="83" y2="82" stroke="#1f2937" stroke-width="2.2"/>
+        <line x1="72" y1="97" x2="88" y2="97" stroke="#9f1239" stroke-width="2.4" stroke-linecap="round"/>
+        <polygon points="80,108 66,132 94,132" fill="#881337"/>
+      </svg>`,
+      ai: `<svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
+        <rect width="160" height="160" rx="20" fill="#090d14"/>
+        <circle cx="80" cy="80" r="52" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+        <circle cx="80" cy="80" r="34" fill="none" stroke="#0ea5e9" stroke-width="1.5" stroke-dasharray="6 6"/>
+        <path d="M80 28 C82 64 96 78 132 80 C96 82 82 96 80 132 C78 96 64 82 28 80 C64 78 78 64 80 28 Z" fill="#38bdf8"/>
+        <path d="M80 48 C81 69 91 79 112 80 C91 81 81 91 80 112 C79 91 69 81 48 80 C69 79 79 69 80 48 Z" fill="#ffffff"/>
+        <circle cx="118" cy="42" r="4" fill="#a855f7"/>
+      </svg>`
+    };
+
     let currentPack = null;
     let currentIdx = 0;
     let pollTimer = null;
     let loadTimer = null;
     let isSwitching = false;
+    let isGuestPack = false;
 
     const screens = {
       input: document.getElementById('screen-input'),
@@ -909,16 +1198,34 @@
       final: document.getElementById('screen-final')
     };
 
+    function getChannelName(pack) {
+      return String(pack.title || `@${pack.channel}`).replace(/^@/, '').trim();
+    }
+
+    function getShareLink(pack) {
+      return `https://2027.antiosov.ru/i/${pack.id}`;
+    }
+
+    function updateGuestBanner(screenName) {
+      const banner = document.getElementById('guestBanner');
+      const show = isGuestPack && currentPack && (screenName === 'summary' || screenName === 'deck' || screenName === 'final');
+      if (show) {
+        document.getElementById('guestChannelName').textContent = getChannelName(currentPack);
+      }
+      banner.classList.toggle('is-visible', Boolean(show));
+    }
+
     function setAmbient(color) {
       document.documentElement.style.setProperty('--ambient', color);
     }
 
     function showScreen(name) {
       Object.entries(screens).forEach(([k, el]) => el.classList.toggle('is-active', k === name));
+      updateGuestBanner(name);
       if (name !== 'deck') stopUnlockPolling();
       if (name === 'input' || name === 'loading') setAmbient('rgba(10, 10, 10, 0.045)');
       if (name === 'summary') setAmbient('rgba(236, 29, 130, 0.09)');
-      if (name === 'final') setAmbient('rgba(200, 30, 43, 0.07)');
+      if (name === 'final') setAmbient('rgba(236, 29, 130, 0.06)');
     }
 
     function showToast(msg) {
@@ -945,29 +1252,55 @@
 
     function avatarHtml(hero) {
       if (!hero.avatar) return '';
-      return `<img src="assets/${encodeURIComponent(hero.avatar)}" alt="${escapeHtml(hero.name)}" onerror="this.closest('.c4-middle')?.classList.add('is-text-only');this.closest('.c4-art,.mini-thumb')?.remove();">`;
+      return `<img src="assets/${encodeURIComponent(hero.avatar)}" alt="${escapeHtml(hero.name)}" onerror="this.closest('.c4-middle')?.classList.add('is-text-only');this.closest('.c4-art')?.remove();">`;
+    }
+
+    function forecastVerb(heroId) {
+      if (heroId === 'vanga' || heroId === 'babka' || heroId === 'fns') return 'вынесла';
+      if (heroId === 'tarot') return 'вынес(ла)';
+      return 'вынес';
     }
 
     function buildCardEl(card, pack) {
+      const isForecast = Boolean(card.isForecast);
       const el = document.createElement('article');
-      el.className = `card-4x5${card.locked ? ' is-locked' : ''}`;
+      el.className = `card-4x5${isForecast ? ' is-forecast' : ''}${card.locked ? ' is-locked' : ''}`;
+      if (isForecast) {
+        const accent = card.hero.accent || '#dc2626';
+        el.style.setProperty('--fc-accent', accent);
+      }
+
       const botLink = `https://t.me/${pack.botUsername}?start=unlock_${pack.id}`;
       const chLink = `https://t.me/${pack.requiredChannel}`;
-      const placeholderQuote = 'Этот герой уже прочитал ваш канал и сформулировал весьма едкий вывод — подпишитесь, чтобы прочитать целиком.';
-      const hasArt = Boolean(card.hero.avatar);
+      const placeholderQuote = isForecast
+        ? 'Секретный прогноз на 2027 год уже готов — подпишитесь на канал и подтвердите через бота, чтобы прочитать вердикт целиком.'
+        : 'Этот герой уже прочитал ваш канал и сформулировал весьма едкий вывод — подпишитесь, чтобы прочитать целиком.';
 
-      const channelName = String(pack.title || `@${pack.channel}`).replace(/^@/, '').trim();
+      const svgArt = isForecast ? (FORECAST_SVGS[card.hero.id] || FORECAST_SVGS.ai) : '';
+      const hasArt = isForecast ? Boolean(svgArt) : Boolean(card.hero.avatar);
+      const channelName = getChannelName(pack);
+      const badgeText = isForecast
+        ? `${card.locked ? '🔒 ' : ''}Секретный прогноз · 2027`
+        : `итоги ${pack.year}`;
+
+      const gateTitle = isForecast
+        ? `${escapeHtml(card.hero.name)} уже ${forecastVerb(card.hero.id)} прогноз на 2027`
+        : 'Ещё два героя уже высказались';
+      const gateText = isForecast
+        ? `Чтобы прочитать, подпишись на <b>@${escapeHtml(pack.requiredChannel)}</b>`
+        : `Чтобы прочитать, подпишись на <b>@${escapeHtml(pack.requiredChannel)}</b>`;
+
       el.innerHTML = `
         <div class="c4-top">
           <span class="c4-top-title">${escapeHtml(channelName)}</span>
-          <span class="c4-top-year">итоги ${pack.year}</span>
+          <span class="c4-top-year">${badgeText}</span>
         </div>
         <div class="c4-middle${hasArt ? '' : ' is-text-only'}">
           <div>
             <div class="c4-metric-val">${escapeHtml(card.metric.display)}</div>
             <div class="c4-metric-sub">${escapeHtml(card.metric.sub)}</div>
           </div>
-          ${hasArt ? `<div class="c4-art">${avatarHtml(card.hero, false)}</div>` : ''}
+          ${hasArt ? `<div class="c4-art">${isForecast ? svgArt : avatarHtml(card.hero)}</div>` : ''}
         </div>
         <div class="c4-lower">
           <div class="c4-author-name">${escapeHtml(card.hero.name)}</div>
@@ -976,15 +1309,24 @@
           </div>
         </div>
         <div class="gate-overlay">
-          <div class="gate-title">Ещё два героя уже высказались</div>
-          <p class="gate-text">Подпишитесь на <b>@${escapeHtml(pack.requiredChannel)}</b> и подтвердите через бота — карточки 2–3 сразу откроются прямо здесь.</p>
+          <div class="gate-title">${gateTitle}</div>
+          <p class="gate-text">${gateText}</p>
           <div class="gate-actions">
             <a class="btn-primary" href="${chLink}" target="_blank" rel="noopener">1. Подписаться на @${escapeHtml(pack.requiredChannel)}</a>
             <a class="btn-secondary" href="${botLink}" target="_blank" rel="noopener">2. Проверить через бота и открыть</a>
           </div>
+          <button type="button" class="gate-skip">Пропустить → к финалу</button>
         </div>
-        <div class="c4-footer">antiosov.ru/itogi-2026</div>
+        <div class="c4-footer">
+          <span>свои итоги →</span>
+          <b>antiosov.ru/itogi-2026</b>
+        </div>
       `;
+
+      const skipBtn = el.querySelector('.gate-skip');
+      if (skipBtn) {
+        skipBtn.addEventListener('click', () => openFinal());
+      }
       return el;
     }
 
@@ -1012,6 +1354,7 @@
     function buildStoryBars() {
       const wrap = document.getElementById('storyBars');
       wrap.innerHTML = '';
+      wrap.style.gridTemplateColumns = `repeat(${currentPack.cards.length}, 1fr)`;
       currentPack.cards.forEach((_, idx) => {
         const bar = document.createElement('div');
         bar.className = 'story-bar';
@@ -1023,16 +1366,25 @@
 
     function updateNavState() {
       const card = currentPack.cards[currentIdx];
+      const isLast = currentIdx === currentPack.cards.length - 1;
       document.querySelectorAll('#storyBars .story-bar').forEach((bar, i) => {
         bar.classList.toggle('is-done', i < currentIdx);
         bar.classList.toggle('is-active', i === currentIdx);
       });
       document.getElementById('navCounter').textContent = `${currentIdx + 1} / ${currentPack.cards.length}`;
       document.getElementById('prevBtn').disabled = currentIdx === 0;
-      document.getElementById('nextBtn').disabled = Boolean(card.locked);
-      document.getElementById('singleShareBtn').disabled = Boolean(card.locked);
-      document.getElementById('nextBtn').textContent =
-        currentIdx === currentPack.cards.length - 1 ? 'Спасибо за внимание →' : 'Дальше →';
+
+      const nextBtn = document.getElementById('nextBtn');
+      nextBtn.disabled = false;
+      if (isLast) {
+        nextBtn.textContent = card.locked ? 'Пропустить →' : 'К финалу →';
+      } else {
+        nextBtn.textContent = 'Дальше →';
+      }
+
+      const shareBtn = document.getElementById('singleShareBtn');
+      shareBtn.disabled = Boolean(card.locked);
+      shareBtn.textContent = card.isForecast ? 'Поделиться прогнозом ↗' : 'Поделиться картинкой ↗';
 
       if (card.locked) startUnlockPolling();
       else stopUnlockPolling();
@@ -1041,7 +1393,8 @@
     /* Двухслойный плавный кросс-слайд (старая карточка плавно уходит, новая одновременно входит) */
     function mountCard(idx, dir = null) {
       if (!currentPack || isSwitching) return;
-      if (!currentPack.unlocked && idx > 1) idx = 1;
+      if (idx < 0) idx = 0;
+      if (idx >= currentPack.cards.length) idx = currentPack.cards.length - 1;
 
       const viewport = document.getElementById('cardViewport');
       const prevEl = viewport.querySelector('.card-4x5.is-idle');
@@ -1049,7 +1402,7 @@
       const nextEl = buildCardEl(card, currentPack);
 
       currentIdx = idx;
-      setAmbient(card.hero.ambient || 'rgba(10, 10, 10, 0.06)');
+      setAmbient(card.hero.ambient || (card.isForecast ? 'rgba(220, 38, 38, 0.10)' : 'rgba(10, 10, 10, 0.06)'));
 
       if (prevEl && dir) {
         isSwitching = true;
@@ -1091,7 +1444,10 @@
             stopUnlockPolling();
             currentPack = fresh;
             mountCard(currentIdx, null);
-            showToast('Подписка подтверждена — карточки 2–3 открыты ✓');
+            const hasForecast = fresh.cards.some((c) => c.isForecast);
+            showToast(hasForecast
+              ? 'Подписка подтверждена — секретный прогноз на 2027 открыт ✓'
+              : 'Подписка подтверждена — карточки открыты ✓');
           }
         } catch {}
       }, 2200);
@@ -1108,6 +1464,48 @@
       return Number(n || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
     }
 
+    async function shareOrDownloadPng({ url, filename, title, text, btn, toastMsg }) {
+      if (!currentPack) return;
+      if (!currentPack.hasPng) {
+        const shareUrl = getShareLink(currentPack);
+        if (navigator.clipboard) navigator.clipboard.writeText(shareUrl).catch(() => {});
+        showToast('Ссылка на разбор скопирована ✓');
+        return;
+      }
+
+      const prevText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Готовим картинку…';
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('card_fetch_failed');
+        const blob = await res.blob();
+        const file = new File([blob], filename, { type: 'image/png' });
+
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title, text });
+          showToast('Готово ✓');
+        } else {
+          const objUrl = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = objUrl;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(objUrl), 5000);
+          showToast(toastMsg || 'Картинка скачана (PNG) — можно сразу закинуть в канал ✓');
+        }
+      } catch (err) {
+        if (err && err.name !== 'AbortError') {
+          window.open(url, '_blank', 'noopener');
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = prevText;
+      }
+    }
+
     function openSummaryOrDeck() {
       if (!currentPack || !currentPack.summary) {
         buildStoryBars();
@@ -1116,8 +1514,17 @@
         return;
       }
       const s = currentPack.summary;
-      const chName = String(currentPack.title || `@${currentPack.channel}`).replace(/^@/, '').trim();
+      const chName = getChannelName(currentPack);
       document.getElementById('summaryTitle').textContent = chName;
+
+      const archWrap = document.getElementById('summaryArchetypeWrap');
+      if (s.archetype) {
+        document.getElementById('summaryArchetype').textContent = s.archetype;
+        archWrap.style.display = 'inline-flex';
+      } else {
+        archWrap.style.display = 'none';
+      }
+
       const avEl = document.getElementById('summaryAvatar');
       if (currentPack.avatarUrl) {
         avEl.src = currentPack.avatarUrl;
@@ -1141,21 +1548,19 @@
         : 'написано ночью (00:00–05:00)';
       document.getElementById('summaryLetters').textContent = fmtInt(s.letters || 0);
 
-      const moodScore = Math.max(0, Math.min(100, Math.round(Number(s.moodScore ?? 50))));
-      const moodLabel = s.moodLabel || (moodScore < 35 ? 'Грусть' : moodScore > 65 ? 'Радость' : 'Равновесие');
-      const moodColor = moodScore < 30 ? '#dc2626' : moodScore < 48 ? '#ea580c' : moodScore < 62 ? '#ca8a04' : moodScore < 80 ? '#65a30d' : '#16a34a';
-      document.getElementById('moodLabel').textContent = moodLabel;
-      document.getElementById('moodLabel').style.color = moodColor;
-      document.getElementById('moodScore').textContent = `${moodScore} / 100`;
-      document.getElementById('moodScore').style.color = moodColor;
-      const rad = ((180 - moodScore * 1.8) * Math.PI) / 180;
-      document.getElementById('moodNeedle').setAttribute('x2', (150 + Math.cos(rad) * 80).toFixed(1));
-      document.getElementById('moodNeedle').setAttribute('y2', (136 - Math.sin(rad) * 80).toFixed(1));
-      document.getElementById('moodHub').setAttribute('fill', moodColor);
-
-      const lonely = Math.max(0, Math.min(100, Math.round(Number(s.lonelinessScore ?? 50))));
-      document.getElementById('lonelyVal').textContent = `${lonely}%`;
-      document.getElementById('lonelyFill').style.height = `${Math.max(8, lonely)}%`;
+      const poleBox = document.getElementById('summaryPoleBox');
+      if (s.poleLeft && s.poleRight && s.poleScore !== undefined && s.poleScore !== null && !Number.isNaN(Number(s.poleScore))) {
+        const pctRight = Math.max(0, Math.min(100, Math.round(Number(s.poleScore))));
+        const pctLeft = 100 - pctRight;
+        document.getElementById('poleLeft').textContent = s.poleLeft;
+        document.getElementById('poleRight').textContent = s.poleRight;
+        document.getElementById('polePctLeft').textContent = `${pctLeft}%`;
+        document.getElementById('polePctRight').textContent = `${pctRight}%`;
+        document.getElementById('poleMarker').style.left = `${Math.max(4, Math.min(96, pctRight))}%`;
+        poleBox.style.display = 'block';
+      } else {
+        poleBox.style.display = 'none';
+      }
 
       const wordsWrap = document.getElementById('summaryWords');
       const words = Array.isArray(s.topWords) && s.topWords.length ? s.topWords.slice(0, 3) : ['жизнь', 'время', 'люди'];
@@ -1170,34 +1575,76 @@
       mountCard(0, null);
     });
 
+    document.getElementById('shareSummaryBtn').addEventListener('click', () => {
+      if (!currentPack) return;
+      const shareLink = getShareLink(currentPack);
+      shareOrDownloadPng({
+        url: `${API_BASE}?a=card&id=${encodeURIComponent(currentPack.id)}&n=summary`,
+        filename: `itogi-2026-${currentPack.channel}-summary.png`,
+        title: `Итоги 2026 — @${currentPack.channel}`,
+        text: `Сделать свои итоги: ${shareLink}`,
+        btn: document.getElementById('shareSummaryBtn'),
+        toastMsg: 'Сводка скачана (PNG) — можно сразу закинуть в канал ✓'
+      });
+    });
+
     function openFinal() {
-      const chName = String(currentPack.title || `@${currentPack.channel}`).replace(/^@/, '').trim();
+      if (!currentPack) return;
+      const chName = getChannelName(currentPack);
+      const shareLink = getShareLink(currentPack);
       document.getElementById('finalHandle').textContent = chName;
       document.getElementById('finalWish').textContent =
         currentPack.wish || 'Пусть в 2027-м метрики растут, буквы складываются сами, а подписчиков станет в 10 раз больше.';
       document.getElementById('tgShareBtn').href = `https://t.me/${currentPack.botUsername}?start=pack_${currentPack.id}`;
+      document.getElementById('friendShareBtn').href =
+        `https://t.me/share/url?url=${encodeURIComponent(shareLink)}&text=${encodeURIComponent('Глянь, какие итоги года мне сделали — прогони свой канал тоже')}`;
 
       const strip = document.getElementById('miniStrip');
       strip.innerHTML = '';
+
+      if (currentPack.summary) {
+        const sumBtn = document.createElement('button');
+        sumBtn.type = 'button';
+        sumBtn.className = 'mini-tile';
+        sumBtn.innerHTML = `
+          <strong>Сводка</strong>
+          <span>${fmtInt(currentPack.summary.posts)} п.</span>
+        `;
+        sumBtn.addEventListener('click', () => openSummaryOrDeck());
+        strip.appendChild(sumBtn);
+      }
+
       currentPack.cards.forEach((c, idx) => {
         const btn = document.createElement('button');
-        btn.className = 'mini-card';
-        btn.innerHTML = `
-          <span class="mini-val">${escapeHtml(c.metric.shortVal)}</span>
-          ${c.hero.avatar ? `<div class="mini-thumb">${avatarHtml(c.hero)}</div>` : ''}
-          <span class="mini-hero">${escapeHtml(c.hero.shortName)}</span>
-        `;
+        btn.type = 'button';
+        if (c.isForecast) {
+          btn.className = 'mini-tile mini-tile--forecast';
+          btn.style.setProperty('--fc-accent', c.hero.accent || '#dc2626');
+          btn.innerHTML = `
+            <strong>${c.locked ? '🔒 2027' : '2027'}</strong>
+            <span>${escapeHtml(c.hero.shortName || c.hero.name)}</span>
+          `;
+        } else {
+          btn.className = 'mini-tile';
+          btn.innerHTML = `
+            <strong>${escapeHtml(c.metric.shortVal || c.metric.display)}</strong>
+            <span>${escapeHtml(c.hero.shortName || c.hero.name)}</span>
+          `;
+        }
         btn.addEventListener('click', () => {
+          buildStoryBars();
           showScreen('deck');
           mountCard(idx, null);
         });
         strip.appendChild(btn);
       });
+
       showScreen('final');
     }
 
     /* Загрузка и вызов API */
     async function requestPack(channel, force = false) {
+      isGuestPack = false;
       showError('');
       showScreen('loading');
       document.getElementById('loaderChannel').textContent = `@${channel} · 2026`;
@@ -1274,6 +1721,7 @@
         }
         barEl.style.width = '100%';
         currentPack = data;
+        isGuestPack = false;
         history.replaceState(null, '', `?pack=${encodeURIComponent(data.id)}`);
         setTimeout(() => {
           openSummaryOrDeck();
@@ -1286,6 +1734,13 @@
     }
 
     /* Обработчики */
+    document.getElementById('guestCtaBtn').addEventListener('click', () => {
+      isGuestPack = false;
+      history.replaceState(null, '', location.pathname);
+      showScreen('input');
+      document.getElementById('channelInput').focus();
+    });
+
     const channelInputEl = document.getElementById('channelInput');
     channelInputEl.addEventListener('input', () => {
       const cleaned = channelInputEl.value
@@ -1307,62 +1762,28 @@
 
     document.getElementById('nextBtn').addEventListener('click', () => {
       if (!currentPack) return;
-      if (currentPack.cards[currentIdx].locked) return;
       if (currentIdx < currentPack.cards.length - 1) mountCard(currentIdx + 1, 'next');
       else openFinal();
     });
 
-    document.getElementById('singleShareBtn').addEventListener('click', async () => {
+    document.getElementById('singleShareBtn').addEventListener('click', () => {
       if (!currentPack) return;
-      const btn = document.getElementById('singleShareBtn');
-      const cardUrl = `${API_BASE}?a=card&id=${encodeURIComponent(currentPack.id)}&n=${currentIdx}`;
-      const filename = `itogi-2026-${currentPack.channel}-${currentIdx + 1}.png`;
-      if (!currentPack.hasPng) {
-        const shareUrl = `${location.origin}${location.pathname}?pack=${currentPack.id}`;
-        if (navigator.clipboard) navigator.clipboard.writeText(shareUrl).catch(() => {});
-        showToast('Ссылка на разбор скопирована ✓');
-        return;
-      }
-
-      const prevText = btn.textContent;
-      btn.disabled = true;
-      btn.textContent = 'Готовим картинку…';
-      try {
-        const res = await fetch(cardUrl);
-        if (!res.ok) throw new Error('card_fetch_failed');
-        const blob = await res.blob();
-        const file = new File([blob], filename, { type: 'image/png' });
-
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({
-            files: [file],
-            title: `Итоги 2026 — @${currentPack.channel}`,
-            text: `Сделать свои итоги: https://antiosov.ru/itogi-2026/`
-          });
-          showToast('Готово ✓');
-        } else {
-          const objUrl = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = objUrl;
-          a.download = filename;
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-          setTimeout(() => URL.revokeObjectURL(objUrl), 5000);
-          showToast('Карточка скачана (PNG) — можно сразу закинуть в канал ✓');
-        }
-      } catch (err) {
-        if (err && err.name !== 'AbortError') {
-          window.open(cardUrl, '_blank', 'noopener');
-        }
-      } finally {
-        btn.disabled = false;
-        btn.textContent = prevText;
-      }
+      const card = currentPack.cards[currentIdx];
+      if (card && card.locked) return;
+      const shareLink = getShareLink(currentPack);
+      shareOrDownloadPng({
+        url: `${API_BASE}?a=card&id=${encodeURIComponent(currentPack.id)}&n=${currentIdx}`,
+        filename: `itogi-2026-${currentPack.channel}-${currentIdx + 1}.png`,
+        title: `Итоги 2026 — @${currentPack.channel}`,
+        text: `Сделать свои итоги: ${shareLink}`,
+        btn: document.getElementById('singleShareBtn'),
+        toastMsg: 'Карточка скачана (PNG) — можно сразу закинуть в канал ✓'
+      });
     });
 
     document.getElementById('copyLinkBtn').addEventListener('click', () => {
-      const url = `${location.origin}${location.pathname}?pack=${currentPack.id}`;
+      if (!currentPack) return;
+      const url = getShareLink(currentPack);
       if (navigator.clipboard) navigator.clipboard.writeText(url).catch(() => {});
       showToast('Ссылка скопирована ✓');
     });
@@ -1371,7 +1792,11 @@
       if (currentPack) requestPack(currentPack.channel, true);
     });
 
-    document.getElementById('againBtn').addEventListener('click', () => showScreen('input'));
+    document.getElementById('againBtn').addEventListener('click', () => {
+      isGuestPack = false;
+      history.replaceState(null, '', location.pathname);
+      showScreen('input');
+    });
 
     document.addEventListener('keydown', (e) => {
       if (!screens.deck.classList.contains('is-active')) return;
@@ -1397,6 +1822,7 @@
         const res = await fetch(`${API_BASE}?a=pack&id=${encodeURIComponent(id)}`);
         if (!res.ok) return;
         currentPack = await res.json();
+        isGuestPack = true;
         openSummaryOrDeck();
       } catch {}
     })();
