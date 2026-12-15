@@ -110,9 +110,20 @@
           </tr>
         `).join('');
 
+        const fmtMsk = (ts) => {
+          if (!ts) return '—';
+          const dt = new Date(ts);
+          if (Number.isNaN(dt.getTime())) return String(ts).slice(0, 19).replace('T', ' ');
+          return dt.toLocaleString('ru-RU', {
+            timeZone: 'Europe/Moscow',
+            year: 'numeric', month: '2-digit', day: '2-digit',
+            hour: '2-digit', minute: '2-digit', second: '2-digit',
+          });
+        };
+
         const logRows = (d.recentLogs || []).map((l) => `
           <tr>
-            <td>${l.ts.slice(0, 19).replace('T', ' ')}</td>
+            <td>${fmtMsk(l.ts)}</td>
             <td>@${l.channel}</td>
             <td>${l.model}</td>
             <td class="num">${l.promptTokens} / ${l.completionTokens}</td>
@@ -155,8 +166,8 @@
           </div>
           ${cs && cs.recent && cs.recent.length ? `
           <table>
-            <thead><tr><th>Время (UTC)</th><th>Заказ</th><th>Тип</th><th class="num">Сумма</th></tr></thead>
-            <tbody>${cs.recent.map((o) => `<tr><td>${String(o.ts || '').slice(0, 19).replace('T', ' ')}</td><td><b>${o.orderId}</b></td><td>${o.kind === 'upsell' ? 'Апсейл' : (o.mode === 'predict' ? 'Предсказалка' : 'Поздравлялка')}</td><td class="num"><b>${o.amountRub} ₽</b></td></tr>`).join('')}</tbody>
+            <thead><tr><th>Время (МСК)</th><th>Заказ</th><th>Тип</th><th class="num">Сумма</th></tr></thead>
+            <tbody>${cs.recent.map((o) => `<tr><td>${fmtMsk(o.ts)}</td><td><b>${o.orderId}</b></td><td>${o.kind === 'upsell' ? 'Апсейл' : (o.mode === 'predict' ? 'Предсказалка' : 'Поздравлялка')}</td><td class="num"><b>${o.amountRub} ₽</b></td></tr>`).join('')}</tbody>
           </table>` : ''}
         ` : '';
 
@@ -199,7 +210,7 @@
 
           <h2>Последние 50 генераций</h2>
           <table>
-            <thead><tr><th>Время (UTC)</th><th>Канал</th><th>Модель</th><th class="num">In / Out</th><th class="num">Время</th><th class="num">Цена</th></tr></thead>
+            <thead><tr><th>Время (МСК)</th><th>Канал</th><th>Модель</th><th class="num">In / Out</th><th class="num">Время</th><th class="num">Цена</th></tr></thead>
             <tbody>${logRows || '<tr><td colspan="6">Пока пусто</td></tr>'}</tbody>
           </table>
         `;
