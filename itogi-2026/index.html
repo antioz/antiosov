@@ -22,23 +22,25 @@
   <meta name="twitter:image" content="https://antiosov.ru/itogi-2026/og-itogi-2026.png?v=3">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,300;1,400;1,500;1,600&family=Inter:wght@400;500;600&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,300;1,400;1,500;1,600&family=Inter:wght@400;500;600&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #ffffff;
-      --ink: #0a0a0a;
-      --dim: #888888;
-      --line: #e6e6e6;
-      --soft: #fafafa;
-      --pink: #ec1d82;
-      --ambient: rgba(10, 10, 10, 0.045);
+      --paper: #f7f4ec;
+      --paper-card: #fbf9f3;
+      --ink: #161513;
+      --dim: #6e6a62;
+      --line: #ded9cd;
+      --card-border: #d9d4c7;
+      --cobalt: #27488a;
+      --cobalt-hover: #1f3b74;
+      --charcoal: #17171a;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     html, body {
       min-height: 100%;
-      background: var(--bg);
+      background: var(--paper);
       color: var(--ink);
       font-family: 'PT Serif', Georgia, serif;
       -webkit-font-smoothing: antialiased;
@@ -49,149 +51,152 @@
       display: flex;
       flex-direction: column;
       min-height: 100vh;
-      position: relative;
-    }
-
-    /* Дышащий фоновый отсвет под цвет акцента героя */
-    .ambient-bg {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 0;
-      overflow: hidden;
-    }
-
-    .ambient-blob {
-      position: absolute;
-      width: 62vmax;
-      height: 62vmax;
-      border-radius: 50%;
-      top: 50%;
-      left: 50%;
-      background: radial-gradient(circle, var(--ambient) 0%, rgba(255,255,255,0) 68%);
-      filter: blur(42px);
-      transition: background 1.2s ease;
-      animation: ambientDrift 15s ease-in-out infinite alternate;
-    }
-
-    .ambient-blob--2 {
-      width: 44vmax;
-      height: 44vmax;
-      top: 20%;
-      left: 72%;
-      opacity: 0.65;
-      animation: ambientDrift2 19s ease-in-out infinite alternate;
-    }
-
-    @keyframes ambientDrift {
-      0%   { transform: translate(-54%, -48%) scale(0.96); }
-      50%  { transform: translate(-46%, -53%) scale(1.06); }
-      100% { transform: translate(-51%, -46%) scale(1.0); }
-    }
-
-    @keyframes ambientDrift2 {
-      0%   { transform: translate(-45%, -55%) scale(1.04); }
-      100% { transform: translate(-58%, -42%) scale(0.94); }
     }
 
     .topbar {
-      position: relative;
-      z-index: 2;
-      padding: 28px 24px 0;
+      padding: 24px 20px 0;
       text-align: center;
       font-family: 'Inter', system-ui, sans-serif;
-      font-size: 11px;
-      letter-spacing: 0.28em;
+      font-size: 10.5px;
+      letter-spacing: 0.24em;
       text-transform: uppercase;
       color: var(--dim);
     }
-    .topbar a { color: var(--dim); text-decoration: none; cursor: pointer; transition: color 0.2s ease; }
+    .topbar a {
+      color: var(--dim);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
     .topbar a:hover { color: var(--ink); }
-    .topbar .sep { margin: 0 10px; }
 
     .stage {
-      position: relative;
-      z-index: 2;
       flex: 1;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 24px 20px 56px;
+      padding: 20px 18px 48px;
     }
-
-    /* Плашка для чужой ссылки (?pack=...) */
-    .guest-banner {
-      display: none;
-      width: 100%;
-      max-width: 520px;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      background: #0a0a0a;
-      color: #ffffff;
-      padding: 12px 16px;
-      margin-bottom: 14px;
-      font-family: 'Inter', system-ui, sans-serif;
-      font-size: 12px;
-      line-height: 1.35;
-    }
-    .guest-banner.is-visible { display: flex; }
-    .guest-banner span { color: #cccccc; min-width: 0; }
-    .guest-banner strong { color: #ffffff; font-weight: 600; }
-    .guest-banner-btn {
-      appearance: none;
-      border: none;
-      background: var(--pink);
-      color: #ffffff;
-      font-family: 'Inter', system-ui, sans-serif;
-      font-size: 10px;
-      font-weight: 600;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      padding: 8px 12px;
-      white-space: nowrap;
-      cursor: pointer;
-      flex-shrink: 0;
-      transition: background 0.2s ease;
-    }
-    .guest-banner-btn:hover { background: #cc166f; }
 
     .screen {
       display: none;
       width: 100%;
-      max-width: 520px;
-      animation: screenIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+      max-width: 440px;
+      animation: screenIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
     .screen.is-active { display: block; }
 
     @keyframes screenIn {
-      from { opacity: 0; transform: translateY(14px); }
+      from { opacity: 0; transform: translateY(12px); }
       to   { opacity: 1; transform: translateY(0); }
     }
 
-    /* ЭКРАН 1: ВВОД */
-    .intro { text-align: center; max-width: 480px; margin: 0 auto; }
-    .intro-kicker {
+    /* Общие кнопки */
+    .btn-primary {
+      appearance: none;
+      border: 1px solid var(--ink);
+      background: var(--ink);
+      color: #ffffff;
       font-family: 'Inter', system-ui, sans-serif;
       font-size: 10.5px;
-      letter-spacing: 0.28em;
+      font-weight: 500;
+      letter-spacing: 0.2em;
       text-transform: uppercase;
-      color: var(--dim);
-      margin-bottom: 18px;
+      padding: 15px 20px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+    }
+    .btn-primary:hover { background: #262523; }
+    .btn-primary:active { transform: scale(0.99); }
+    .btn-primary:disabled { opacity: 0.45; cursor: default; }
+
+    .btn--cobalt {
+      background: var(--cobalt);
+      border-color: var(--cobalt);
+    }
+    .btn--cobalt:hover {
+      background: var(--cobalt-hover);
+      border-color: var(--cobalt-hover);
+    }
+
+    .btn-ghost {
+      appearance: none;
+      border: 1px solid #cfc9bc;
+      background: transparent;
+      color: var(--ink);
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      padding: 13px 18px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .btn-ghost:hover:not(:disabled) {
+      border-color: var(--ink);
+      background: rgba(22, 21, 19, 0.03);
+    }
+    .btn-ghost:disabled { opacity: 0.4; cursor: default; }
+
+    /* ЭКРАН 1: ВХОД */
+    .intro {
+      text-align: center;
+      max-width: 400px;
+      margin: 0 auto;
+    }
+    .intro-kicker {
+      display: inline-block;
+      background: var(--cobalt);
+      color: #ffffff;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      padding: 4px 11px;
+      margin-bottom: 16px;
     }
     .intro h1 {
       font-family: 'Cormorant Garamond', Georgia, serif;
       font-style: italic;
       font-weight: 300;
-      font-size: clamp(56px, 11vw, 86px);
-      line-height: 0.96;
+      font-size: clamp(54px, 12vw, 76px);
+      line-height: 0.94;
       letter-spacing: -0.015em;
-      margin-bottom: 20px;
+      color: var(--ink);
+      margin-bottom: 14px;
     }
-    .intro-lead { font-size: 16.5px; line-height: 1.62; color: #333; margin-bottom: 36px; }
-    .input-form { display: flex; flex-direction: column; gap: 14px; max-width: 380px; margin: 0 auto 20px; }
-    .channel-field { display: flex; align-items: center; border-bottom: 1px solid var(--ink); padding: 10px 4px; }
+    .intro-lead {
+      font-family: 'PT Serif', Georgia, serif;
+      font-size: 15.5px;
+      line-height: 1.54;
+      color: #3a3731;
+      margin-bottom: 28px;
+    }
+    .input-form {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-width: 360px;
+      margin: 0 auto 18px;
+    }
+    .channel-field {
+      display: flex;
+      align-items: center;
+      border-bottom: 1.5px solid var(--ink);
+      padding: 9px 4px;
+    }
     .channel-field .at {
       font-family: 'Cormorant Garamond', Georgia, serif;
       font-style: italic;
@@ -201,574 +206,556 @@
       user-select: none;
     }
     .channel-field input {
-      flex: 1; border: none; outline: none; background: transparent;
+      flex: 1;
+      border: none;
+      outline: none;
+      background: transparent;
       font-family: 'Cormorant Garamond', Georgia, serif;
-      font-style: italic; font-size: 28px; color: var(--ink);
+      font-style: italic;
+      font-size: 27px;
+      color: var(--ink);
+      min-width: 0;
     }
-    .channel-field input::placeholder { color: #c2c2c2; }
+    .channel-field input::placeholder { color: #aba599; }
+
     .error-msg {
       display: none;
       font-family: 'Inter', system-ui, sans-serif;
       font-size: 12px;
-      color: #b91c1c;
+      color: #9e352e;
       margin-top: -4px;
     }
     .error-msg.is-visible { display: block; }
 
-    .btn-primary {
-      appearance: none; border: 1px solid var(--ink); background: var(--ink); color: #fff;
-      font-family: 'Inter', system-ui, sans-serif; font-size: 11px; font-weight: 500;
-      letter-spacing: 0.22em; text-transform: uppercase; padding: 15px 22px; cursor: pointer;
-      text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
-      transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+    .intro-note {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 11.5px;
+      color: var(--dim);
+      line-height: 1.52;
     }
-    .btn-primary:hover { background: #242424; }
-    .btn-primary:active { transform: scale(0.99); }
-    .btn-pink { background: var(--pink); border-color: var(--pink); }
-    .btn-pink:hover { background: #cc166f; border-color: #cc166f; }
-
-    .btn-secondary {
-      appearance: none; border: 1px solid var(--line); background: #fff; color: var(--ink);
-      font-family: 'Inter', system-ui, sans-serif; font-size: 11px; font-weight: 500;
-      letter-spacing: 0.18em; text-transform: uppercase; padding: 14px 20px; cursor: pointer;
-      text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
-      transition: border-color 0.2s ease, background 0.2s ease;
-    }
-    .btn-secondary:hover:not(:disabled) { border-color: var(--ink); background: var(--soft); }
-    .btn-secondary:disabled { opacity: 0.35; cursor: default; }
-    .intro-note { font-family: 'Inter', system-ui, sans-serif; font-size: 11.5px; color: var(--dim); line-height: 1.5; }
     .intro-disclaimer {
       font-family: 'Inter', system-ui, sans-serif;
       font-size: 10.5px;
-      color: #a0a0a0;
+      color: #8c877d;
       line-height: 1.52;
-      max-width: 420px;
-      margin: 28px auto 0;
+      max-width: 400px;
+      margin: 26px auto 0;
       padding-top: 16px;
-      border-top: 1px solid #eeeeee;
+      border-top: 1px solid var(--line);
     }
-    .intro-disclaimer a { color: #777777; text-decoration: underline; text-underline-offset: 2px; }
+    .intro-disclaimer a {
+      color: var(--dim);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
     .intro-disclaimer a:hover { color: var(--ink); }
 
     /* ЭКРАН 2: ЗАГРУЗКА */
-    .loader-wrap { text-align: center; max-width: 440px; margin: 0 auto; padding: 20px 0; }
-    .loader-channel {
-      font-family: 'Inter', system-ui, sans-serif; font-size: 11px; letter-spacing: 0.28em;
-      text-transform: uppercase; color: var(--dim); margin-bottom: 24px;
+    .loader-wrap {
+      text-align: center;
+      max-width: 400px;
+      margin: 0 auto;
+      padding: 20px 0;
     }
-    .ink-orbit { width: 56px; height: 56px; margin: 0 auto 26px; }
-    .ink-orbit svg { width: 100%; height: 100%; animation: orbitSpin 6s linear infinite; }
-    .ink-orbit circle.ring { fill: none; stroke: #0a0a0a; stroke-width: 1; stroke-dasharray: 110 42; stroke-linecap: round; }
-    .ink-orbit circle.core { fill: #0a0a0a; animation: corePulse 1.8s ease-in-out infinite; transform-origin: center; }
+    .loader-channel {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 11px;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: var(--dim);
+      margin-bottom: 24px;
+    }
+    .ink-orbit {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 26px;
+    }
+    .ink-orbit svg {
+      width: 100%;
+      height: 100%;
+      animation: orbitSpin 6s linear infinite;
+    }
+    .ink-orbit circle.ring {
+      fill: none;
+      stroke: var(--ink);
+      stroke-width: 1.1;
+      stroke-dasharray: 110 42;
+      stroke-linecap: round;
+    }
+    .ink-orbit circle.core {
+      fill: var(--cobalt);
+      animation: corePulse 1.8s ease-in-out infinite;
+      transform-origin: center;
+    }
     @keyframes orbitSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-    @keyframes corePulse { 0%,100% { opacity: 0.9; transform: scale(1); } 50% { opacity: 0.3; transform: scale(1.45); } }
-    .loader-status-box { height: 96px; display: flex; align-items: center; justify-content: center; margin-bottom: 28px; }
+    @keyframes corePulse {
+      0%, 100% { opacity: 0.9; transform: scale(1); }
+      50%      { opacity: 0.35; transform: scale(1.45); }
+    }
+    .loader-status-box {
+      height: 92px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 26px;
+    }
     .loader-status {
-      font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 400;
-      font-size: 29px; line-height: 1.22; color: var(--ink); transition: opacity 0.35s ease;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-weight: 400;
+      font-size: 28px;
+      line-height: 1.22;
+      color: var(--ink);
+      transition: opacity 0.35s ease;
     }
     .loader-status.is-fading { opacity: 0; }
-    .loader-bar-track { width: 100%; height: 1px; background: var(--line); position: relative; overflow: hidden; margin-bottom: 14px; }
-    .loader-bar-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0%; background: var(--ink); transition: width 1.1s cubic-bezier(0.22, 1, 0.36, 1); }
+    .loader-bar-track {
+      width: 100%;
+      height: 1.5px;
+      background: var(--line);
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .loader-bar-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      background: var(--ink);
+      transition: width 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+    }
     .loader-meta {
-      display: flex; justify-content: space-between; font-family: 'Inter', system-ui, sans-serif;
-      font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--dim);
+      display: flex;
+      justify-content: space-between;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 10px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--dim);
     }
 
-    /* ЭКРАН 2.5: СВОДКА ГОДА (1-й слайд перед экспертами) */
-    .summary-card {
-      background: #ffffff;
-      border: 1px solid #e6e6e6;
-      border-top: 5px solid var(--pink);
-      padding: 24px 26px 22px;
-      box-shadow: 0 22px 54px rgba(236, 29, 130, 0.08);
+    /* ОБЩАЯ БУМАЖНО-ГУАШЕВАЯ КАРТОЧКА (.zine-card) */
+    .zine-card {
+      background: var(--paper-card);
+      border: 1px solid var(--card-border);
+      box-shadow: 0 12px 30px rgba(22, 21, 19, 0.075);
+      position: relative;
+      overflow: hidden;
     }
-    .summary-head {
+    .zine-top {
+      padding: 18px 20px 26px;
+      color: #f8f6f0;
+      position: relative;
+    }
+    .zine-top--cobalt { background: var(--cobalt); }
+    .zine-top--charcoal { background: var(--charcoal); }
+
+    .torn-edge {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      width: 100%;
+      height: 12px;
+      display: block;
+      pointer-events: none;
+    }
+
+    .z-head {
       display: flex;
       justify-content: space-between;
       align-items: baseline;
       gap: 12px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--ink);
-      margin-bottom: 16px;
+      padding-bottom: 9px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.32);
+      margin-bottom: 15px;
+      position: relative;
+      z-index: 2;
     }
-    .summary-title {
+    .z-title {
       font-family: 'PT Serif', Georgia, serif;
-      font-size: 17px;
-      color: var(--ink);
+      font-size: 15px;
+      color: #ffffff;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-    .summary-tag {
+    .z-tag {
       font-family: 'Inter', system-ui, sans-serif;
-      font-size: 10px;
+      font-size: 8.5px;
       font-weight: 600;
-      letter-spacing: 0.24em;
+      letter-spacing: 0.22em;
       text-transform: uppercase;
-      color: var(--pink);
+      color: rgba(255, 255, 255, 0.78);
       flex-shrink: 0;
     }
 
-    .archetype-pill {
-      display: inline-flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      background: #fff3f8;
-      border: 1px solid #f4bfd6;
-      padding: 7px 14px;
-      margin-bottom: 16px;
-    }
-    .archetype-kicker {
-      font-family: 'Inter', system-ui, sans-serif;
-      font-size: 9.5px;
-      font-weight: 600;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: #b81463;
-    }
-    .archetype-name {
-      font-family: 'Cormorant Garamond', Georgia, serif;
-      font-style: italic;
-      font-weight: 600;
-      font-size: 22px;
-      line-height: 1;
-      color: var(--ink);
-    }
-
-    .summary-hero {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-    }
-    .summary-hero-art {
-      width: 68px;
-      height: 68px;
-      flex-shrink: 0;
-      object-fit: cover;
-      border-radius: 50%;
-      border: 2px solid var(--pink);
-      display: none;
-    }
-    .summary-hero-num {
+    .z-hero-num {
       font-family: 'Cormorant Garamond', Georgia, serif;
       font-style: italic;
       font-weight: 300;
-      font-size: clamp(44px, 10vw, 54px);
-      line-height: 0.94;
-      color: var(--ink);
+      font-size: clamp(42px, 10vw, 50px);
+      line-height: 0.92;
+      color: #ffffff;
+      margin-bottom: 6px;
+      font-variant-numeric: tabular-nums;
+      position: relative;
+      z-index: 2;
     }
-    .summary-hero-sub {
+    .z-hero-sub {
       font-family: 'PT Serif', Georgia, serif;
       font-style: italic;
-      font-size: 13.5px;
-      color: #222;
-      margin-top: 8px;
-      line-height: 1.4;
-      background: linear-gradient(transparent 62%, rgba(236, 29, 130, 0.16) 62%);
-      display: inline;
-      padding: 0 3px;
+      font-size: 13px;
+      line-height: 1.38;
+      color: rgba(255, 255, 255, 0.86);
+      position: relative;
+      z-index: 2;
     }
-    .summary-grid {
+
+    /* Белая полупрозрачная снежинка-выворотка в шапке Сводки */
+    .z-snow-white {
+      position: absolute;
+      right: 12px;
+      top: 46px;
+      width: 76px;
+      height: 76px;
+      opacity: 0.22;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* ЭКРАН 3: СВОДКА 2026 */
+    .zine-body {
+      padding: 16px 20px 20px;
+      position: relative;
+    }
+    .s-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 14px 16px;
-      padding: 15px 0;
-      margin: 15px 0;
-      border-top: 1px solid var(--line);
+      gap: 13px 16px;
+      padding-bottom: 15px;
+      margin-bottom: 15px;
       border-bottom: 1px solid var(--line);
     }
-    .summary-cell-val {
+    .s-grid.no-facts {
+      padding-bottom: 0;
+      margin-bottom: 0;
+      border-bottom: none;
+    }
+    .s-val {
       font-family: 'Cormorant Garamond', Georgia, serif;
       font-style: italic;
       font-weight: 500;
       font-size: 27px;
-      line-height: 1.05;
+      line-height: 1;
       color: var(--ink);
     }
-    .summary-cell-val--pink { color: #d81b76; }
-    .summary-cell-val--blue { color: #1d4ed8; }
-    .summary-cell-lbl {
+    .s-lbl {
       font-family: 'Inter', system-ui, sans-serif;
-      font-size: 11px;
-      color: #666;
-      margin-top: 3px;
+      font-size: 10.5px;
+      color: var(--dim);
+      margin-top: 4px;
       line-height: 1.35;
     }
-
-    /* Персональная шкала полярностей */
-    .pole-box {
-      padding: 4px 0 16px;
-      margin-bottom: 14px;
-      border-bottom: 1px solid var(--line);
+    .s-facts {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
     }
-    .pole-kicker {
+    .s-fact {
+      border-left: 2.5px solid var(--cobalt);
+      padding-left: 12px;
+    }
+    .s-fact-lbl {
       font-family: 'Inter', system-ui, sans-serif;
-      font-size: 9.5px;
+      font-size: 8.5px;
       font-weight: 600;
-      letter-spacing: 0.2em;
+      letter-spacing: 0.16em;
       text-transform: uppercase;
-      color: #777;
-      margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
+      color: var(--dim);
+      margin-bottom: 2px;
     }
-    .pole-labels {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      margin-bottom: 8px;
-      gap: 10px;
+    .s-fact-val {
+      font-family: 'PT Serif', Georgia, serif;
+      font-size: 13.5px;
+      line-height: 1.38;
+      color: var(--ink);
     }
-    .pole-side {
-      font-family: 'Cormorant Garamond', Georgia, serif;
-      font-style: italic;
-      font-weight: 600;
-      font-size: 21px;
-      line-height: 1.05;
-    }
-    .pole-side--left { color: #1d4ed8; }
-    .pole-side--right { color: #d81b76; text-align: right; }
-    .pole-track {
-      position: relative;
-      height: 10px;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #2563eb 0%, #a855f7 50%, #ec1d82 100%);
-    }
-    .pole-marker {
-      position: absolute;
-      top: 50%;
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: #ffffff;
-      border: 4px solid #0a0a0a;
-      transform: translate(-50%, -50%);
-      box-shadow: 0 3px 10px rgba(0,0,0,0.22);
-      transition: left 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .pole-pct {
-      display: flex;
-      justify-content: space-between;
-      margin-top: 6px;
-      font-family: 'Inter', system-ui, sans-serif;
-      font-size: 10.5px;
-      color: #777;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .summary-typos {
-      margin-bottom: 16px;
-    }
-    .summary-typos-head {
-      font-family: 'Inter', system-ui, sans-serif;
-      font-size: 10px;
-      font-weight: 600;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      color: #c2185b;
-      margin-bottom: 8px;
-    }
-    .summary-typos-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    .typo-chip {
-      font-family: 'Cormorant Garamond', Georgia, serif;
-      font-style: italic;
-      font-weight: 500;
-      font-size: 20px;
-      color: #1f1f1f;
-      background: #fff5f9;
-      border: 1px solid #f5c2da;
-      padding: 2px 12px;
-    }
-
-    .card-footer-new {
-      border-top: 1px solid var(--line);
-      padding-top: 10px;
-      margin-top: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-family: 'Inter', system-ui, sans-serif;
-      font-size: 10px;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: #555;
-    }
-    .card-footer-new b { color: #0a0a0a; font-weight: 600; }
 
     .summary-actions {
-      display: flex;
-      gap: 10px;
       margin-top: 14px;
     }
-    .summary-actions > button {
-      flex: 1;
-      padding: 13px 12px;
-      font-size: 10.5px;
-      letter-spacing: 0.15em;
-    }
 
-    /* ЭКРАН 3: ДВУХСЛОЙНАЯ КОЛОДА КАРТОЧЕК (ФИЗИЧЕСКИЙ ВЫЛЕТ) */
-    .deck-wrap { max-width: 440px; margin: 0 auto; }
-    .story-bars { display: grid; grid-template-columns: repeat(auto-fit, minmax(20px, 1fr)); gap: 6px; margin-bottom: 14px; }
-    .story-bar { height: 2px; background: var(--line); cursor: pointer; position: relative; overflow: hidden; padding: 6px 0; background-clip: content-box; }
-    .story-bar-inner { position: absolute; left: 0; top: 6px; height: 2px; width: 0%; background: var(--ink); transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
-    .story-bar.is-done .story-bar-inner, .story-bar.is-active .story-bar-inner { width: 100%; }
-    .story-bar.is-done .story-bar-inner { background: #999; }
+    /* ЭКРАН 4: КОЛОДА КАРТОЧЕК (ЭКСПЕРТЫ + ПРОГНОЗ) */
+    .deck-wrap {
+      width: 100%;
+    }
+    .story-bars {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .story-bar {
+      height: 2.5px;
+      background: #dad4c7;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      padding: 6px 0;
+      background-clip: content-box;
+    }
+    .story-bar-inner {
+      position: absolute;
+      left: 0;
+      top: 6px;
+      height: 2.5px;
+      width: 0%;
+      background: var(--deck-accent, var(--ink));
+      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease;
+    }
+    .story-bar.is-done .story-bar-inner,
+    .story-bar.is-active .story-bar-inner {
+      width: 100%;
+    }
 
     .card-viewport {
       position: relative;
       width: 100%;
-      aspect-ratio: 4 / 5;
       perspective: 1200px;
     }
 
     .card-4x5 {
-      position: absolute;
-      inset: 0;
+      position: relative;
       width: 100%;
-      height: 100%;
-      background: #ffffff;
-      color: #0a0a0a;
-      border: 1px solid #e6e6e6;
-      padding: 20px 24px 16px;
+      min-height: 416px;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+      will-change: transform, opacity;
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.42s ease;
+    }
+
+    .card-4x5.is-idle {
+      opacity: 1;
+      transform: translateX(0) translateY(0) rotate(0deg) scale(1);
+      z-index: 3;
+    }
+    .card-4x5.is-exit-left {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      opacity: 0;
+      transform: translateX(-120%) rotate(-10deg) scale(0.94);
+      z-index: 4;
+      pointer-events: none;
+    }
+    .card-4x5.is-exit-right {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      opacity: 0;
+      transform: translateX(120%) rotate(10deg) scale(0.94);
+      z-index: 4;
+      pointer-events: none;
+    }
+    .card-4x5.is-pre-right,
+    .card-4x5.is-pre-left {
+      opacity: 0.35;
+      transform: translateY(12px) scale(0.95);
+      z-index: 2;
+      transition: none;
+    }
+
+    .expert-top {
+      background: var(--card-accent, var(--cobalt));
+      min-height: 184px;
+      padding: 18px 20px 28px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.065);
-      overflow: hidden;
-      user-select: none;
-      will-change: transform, opacity;
-      transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.44s ease;
+    }
+    .card-4x5.is-forecast .expert-top {
+      background: var(--charcoal);
     }
 
-    .card-4x5.is-idle { opacity: 1; transform: translateX(0) translateY(0) rotate(0deg) scale(1); z-index: 3; }
-    .card-4x5.is-exit-left  { opacity: 0; transform: translateX(-125%) rotate(-12deg) scale(0.94); z-index: 4; pointer-events: none; }
-    .card-4x5.is-exit-right { opacity: 0; transform: translateX(125%) rotate(12deg) scale(0.94); z-index: 4; pointer-events: none; }
-    .card-4x5.is-pre-right  { opacity: 0.35; transform: translateY(14px) scale(0.93); z-index: 2; transition: none; }
-    .card-4x5.is-pre-left   { opacity: 0.35; transform: translateY(14px) scale(0.93); z-index: 2; transition: none; }
+    .expert-metric {
+      max-width: 58%;
+    }
+    .expert-metric.is-full {
+      max-width: 100%;
+    }
+    .z-hero-num--expert {
+      font-size: clamp(38px, 9.5vw, 46px);
+    }
+    .z-hero-num--forecast {
+      font-size: clamp(46px, 11vw, 54px);
+    }
 
-    .c4-top {
-      display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
-      padding-bottom: 10px; position: relative;
-    }
-    .c4-top-title {
-      font-family: 'PT Serif', Georgia, serif; font-size: 14px; color: var(--ink);
-      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-    }
-    .c4-top-year {
-      font-family: 'Inter', system-ui, sans-serif; font-size: 9px; font-weight: 500;
-      letter-spacing: 0.22em; text-transform: uppercase; color: var(--dim); flex-shrink: 0;
-    }
-    .c4-top::after {
-      content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--ink);
-      transform-origin: left; transform: scaleX(0); transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.08s;
-    }
-    .c4-middle::after {
-      content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--line);
-      transform-origin: left; transform: scaleX(0); transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.12s;
-    }
-    .card-4x5.is-revealed .c4-top::after, .card-4x5.is-revealed .c4-middle::after { transform: scaleX(1); }
-
-    .c4-middle {
-      display: grid; grid-template-columns: 1fr 164px; gap: 12px;
-      align-items: center; padding: 8px 0 10px; position: relative;
-    }
-    .c4-middle.is-text-only {
-      grid-template-columns: 1fr;
-      padding: 18px 0 16px;
-    }
-    .c4-metric-val {
-      font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 300;
-      font-size: clamp(42px, 9.5vw, 56px); line-height: 0.9; letter-spacing: -0.015em;
-      color: var(--ink); font-variant-numeric: tabular-nums;
-    }
-    .c4-metric-sub {
-      font-family: 'PT Serif', Georgia, serif; font-style: italic; font-size: 13px; color: #3a3a3a;
-      margin-top: 8px; line-height: 1.3; opacity: 0; transform: translateY(6px);
-      transition: opacity 0.45s ease 0.16s, transform 0.45s ease 0.16s;
-    }
-    .card-4x5.is-revealed .c4-metric-sub { opacity: 1; transform: translateY(0); }
-
-    .c4-art {
-      width: 164px; height: 164px; display: flex; align-items: center; justify-content: center; overflow: hidden;
-      opacity: 0; transform: scale(0.95); transition: opacity 0.5s ease 0.14s, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.14s;
-    }
-    .card-4x5.is-revealed .c4-art { opacity: 1; transform: scale(1); }
-    .c4-art img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
-    .c4-art svg { width: 100%; height: 100%; display: block; }
-
-    .c4-lower { position: relative; transition: filter 0.45s ease, opacity 0.45s ease; }
-    .card-4x5.is-locked .c4-lower { filter: blur(8px); opacity: 0.35; pointer-events: none; }
-
-    .c4-author-name {
-      font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 500;
-      font-size: 26px; line-height: 1.05; color: var(--ink); margin: 12px 0 10px;
-      opacity: 0; transform: translateY(8px); transition: opacity 0.45s ease 0.24s, transform 0.45s ease 0.24s;
-    }
-    .card-4x5.is-revealed .c4-author-name { opacity: 1; transform: translateY(0); }
-
-    .c4-quote-wrap { position: relative; padding: 2px 0 2px 16px; margin-bottom: 10px; }
-    .c4-quote-wrap::before {
-      content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 1px; background: var(--ink);
-      transform-origin: top; transform: scaleY(0); transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.3s;
-    }
-    .card-4x5.is-revealed .c4-quote-wrap::before { transform: scaleY(1); }
-
-    .c4-quote {
-      font-family: 'PT Serif', Georgia, serif; font-size: 13.8px; line-height: 1.54; color: #141414;
-      opacity: 0; transform: translateY(8px); transition: opacity 0.5s ease 0.36s, transform 0.5s ease 0.36s;
-    }
-    .card-4x5.is-revealed .c4-quote { opacity: 1; transform: translateY(0); }
-
-    .c4-footer {
-      border-top: 1px solid var(--line);
-      padding-top: 8px;
+    /* Белая бумажная вклейка с портретом / иконкой прогнозиста поверх стыка */
+    .expert-cutout {
+      position: absolute;
+      right: 16px;
+      top: 58px;
+      width: 130px;
+      height: 140px;
+      background: #ffffff;
+      padding: 6px;
+      box-shadow: 0 8px 22px rgba(22, 21, 19, 0.16);
+      transform: rotate(1.5deg);
+      z-index: 4;
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      font-family: 'Inter', system-ui, sans-serif;
-      font-size: 9px;
-      font-weight: 400;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: #555;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.45s ease 0.12s, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.12s;
     }
-    .c4-footer b { color: #0a0a0a; font-weight: 600; }
+    .card-4x5.is-revealed .expert-cutout {
+      opacity: 1;
+    }
+    .expert-cutout img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      mix-blend-mode: multiply;
+    }
+    .expert-cutout--forecast {
+      width: 128px;
+      height: 128px;
+      padding: 8px;
+      background: #ffffff;
+    }
+    .expert-cutout--forecast svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
 
-    /* ТЁМНАЯ 4-Я КАРТОЧКА «СЕКРЕТНЫЙ ПРОГНОЗ НА 2027» */
-    .card-4x5.is-forecast {
-      background: #0d0d10;
-      color: #ffffff;
-      border: 3px solid var(--fc-accent, #dc2626);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.22);
+    .expert-body {
+      flex: 1;
+      padding: 26px 20px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
     }
-    .card-4x5.is-forecast .c4-top-title { color: #ffffff; }
-    .card-4x5.is-forecast .c4-top-year {
-      color: var(--fc-accent, #f87171);
-      font-weight: 600;
-      letter-spacing: 0.18em;
+    .c4-author {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-weight: 500;
+      font-size: 25px;
+      line-height: 1.05;
+      margin-bottom: 10px;
+      color: var(--ink);
     }
-    .card-4x5.is-forecast .c4-top::after { background: rgba(255, 255, 255, 0.2); }
-    .card-4x5.is-forecast .c4-middle { grid-template-columns: 1fr 128px; padding: 12px 0; }
-    .card-4x5.is-forecast .c4-middle::after { background: rgba(255, 255, 255, 0.14); }
-    .card-4x5.is-forecast .c4-art { width: 128px; height: 128px; }
-    .card-4x5.is-forecast .c4-metric-val {
-      color: #ffffff;
-      font-size: clamp(32px, 7.5vw, 40px);
-      font-weight: 400;
-      line-height: 0.98;
+    .c4-quote {
+      font-family: 'PT Serif', Georgia, serif;
+      font-size: 13.5px;
+      line-height: 1.56;
+      border-left: 2.5px solid var(--card-accent, var(--cobalt));
+      padding-left: 13px;
+      color: #1c1a17;
     }
-    .card-4x5.is-forecast .c4-metric-sub { color: #b4b4bd; }
-    .card-4x5.is-forecast .c4-author-name { color: #ffffff; }
-    .card-4x5.is-forecast .c4-quote-wrap::before { width: 2px; background: var(--fc-accent, #f87171); }
-    .card-4x5.is-forecast .c4-quote { color: #f2f2f5; }
-    .card-4x5.is-forecast .c4-footer {
-      border-top-color: rgba(255, 255, 255, 0.14);
-      color: #9a9aa6;
+    .card-4x5.is-forecast .c4-quote {
+      border-left-color: var(--charcoal);
     }
-    .card-4x5.is-forecast .c4-footer b { color: #ffffff; }
 
-    /* Оверлей гейта подписки */
-    .gate-overlay {
-      position: absolute; left: 16px; right: 16px; bottom: 38px;
-      background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-      border: 1px solid var(--ink); padding: 16px 16px 14px; text-align: center;
-      opacity: 0; transform: translateY(12px); pointer-events: none;
-      transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1); z-index: 5;
+    /* Telegram-спойлер для Прогноза 2027 */
+    .spoiler-box {
+      position: relative;
+      cursor: pointer;
     }
-    .card-4x5.is-locked .gate-overlay { opacity: 1; transform: translateY(0); pointer-events: auto; }
-    .gate-title { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 500; font-size: 22px; line-height: 1.1; margin-bottom: 6px; }
-    .gate-text { font-family: 'Inter', system-ui, sans-serif; font-size: 11.5px; line-height: 1.45; color: #555; margin-bottom: 12px; }
-    .gate-actions { display: flex; flex-direction: column; gap: 7px; }
-    .gate-actions .btn-primary, .gate-actions .btn-secondary { padding: 10px 12px; font-size: 10px; letter-spacing: 0.14em; width: 100%; }
-    .gate-skip {
-      appearance: none;
-      background: none;
+    .spoiler-box .c4-quote {
+      transition: filter 0.45s ease, opacity 0.45s ease;
+    }
+    .spoiler-box.is-hidden .c4-quote {
+      filter: blur(6.5px);
+      opacity: 0.35;
+      user-select: none;
+    }
+    .spoiler-btn {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      background: var(--charcoal);
+      color: #ffffff;
       border: none;
-      border-bottom: 1px solid #999;
-      color: #666;
       font-family: 'Inter', system-ui, sans-serif;
       font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      padding: 11px 24px;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+      transition: opacity 0.3s ease, transform 0.2s ease, background 0.2s ease;
+    }
+    .spoiler-btn:hover { background: #2c2c32; }
+    .spoiler-box:not(.is-hidden) { cursor: default; }
+    .spoiler-box:not(.is-hidden) .spoiler-btn {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .deck-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 13px 0 10px;
+      gap: 10px;
+    }
+    .nav-btn {
+      appearance: none;
+      border: 1px solid #cfc9bc;
+      background: transparent;
+      color: var(--ink);
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 10px;
+      font-weight: 500;
       letter-spacing: 0.16em;
       text-transform: uppercase;
-      padding: 4px 0 2px;
-      margin-top: 8px;
+      padding: 11px 15px;
       cursor: pointer;
-      transition: color 0.2s ease, border-color 0.2s ease;
-    }
-    .gate-skip:hover { color: var(--ink); border-bottom-color: var(--ink); }
-
-    .card-4x5.is-forecast .gate-overlay {
-      background: rgba(18, 18, 22, 0.96);
-      border-color: rgba(255, 255, 255, 0.28);
-      color: #ffffff;
-    }
-    .card-4x5.is-forecast .gate-title { color: #ffffff; }
-    .card-4x5.is-forecast .gate-text { color: #bdbdc6; }
-    .card-4x5.is-forecast .gate-actions .btn-primary {
-      background: #ffffff;
-      color: #0a0a0a;
-      border-color: #ffffff;
-    }
-    .card-4x5.is-forecast .gate-actions .btn-primary:hover { background: #e8e8e8; }
-    .card-4x5.is-forecast .gate-actions .btn-secondary {
-      background: transparent;
-      color: #ffffff;
-      border-color: rgba(255, 255, 255, 0.35);
-    }
-    .card-4x5.is-forecast .gate-actions .btn-secondary:hover {
-      border-color: #ffffff;
-      background: rgba(255, 255, 255, 0.08);
-    }
-    .card-4x5.is-forecast .gate-skip {
-      color: #a1a1aa;
-      border-bottom-color: #555;
-    }
-    .card-4x5.is-forecast .gate-skip:hover {
-      color: #ffffff;
-      border-bottom-color: #ffffff;
-    }
-
-    .deck-nav { display: flex; align-items: center; justify-content: space-between; margin-top: 16px; gap: 10px; }
-    .nav-btn {
-      appearance: none; border: 1px solid var(--line); background: #fff; color: var(--ink);
-      font-family: 'Inter', system-ui, sans-serif; font-size: 10.5px; font-weight: 500;
-      letter-spacing: 0.18em; text-transform: uppercase; padding: 12px 16px; cursor: pointer;
-      transition: border-color 0.2s ease, background 0.2s ease;
+      transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease, opacity 0.2s ease;
     }
     .nav-btn:hover:not(:disabled) { border-color: var(--ink); }
-    .nav-btn:disabled { opacity: 0.3; cursor: default; }
-    .nav-btn--accent { background: var(--ink); border-color: var(--ink); color: #fff; }
-    .nav-btn--accent:hover:not(:disabled) { background: #242424; }
-    .nav-counter { font-family: 'Inter', system-ui, sans-serif; font-size: 11px; letter-spacing: 0.2em; color: var(--dim); }
+    .nav-btn:disabled { opacity: 0.35; cursor: default; }
+    .nav-btn--accent {
+      background: var(--deck-accent, var(--ink));
+      border-color: var(--deck-accent, var(--ink));
+      color: #ffffff;
+    }
+    .nav-btn--accent:hover:not(:disabled) {
+      filter: brightness(0.92);
+      border-color: var(--deck-accent, var(--ink));
+    }
+    .nav-counter {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      color: var(--dim);
+    }
 
-    .single-share-row { margin-top: 12px; }
+    .single-share-row { margin-top: 2px; }
     .single-share-btn {
-      width: 100%;
       padding: 12px 16px;
-      font-size: 10.5px;
+      font-size: 10px;
       letter-spacing: 0.16em;
     }
 
-    /* ЭКРАН 4: УПРОЩЁННЫЙ ФИНАЛ */
-    .final-wrap { text-align: center; max-width: 480px; margin: 0 auto; }
-    .final-box {
-      background: #ffffff;
-      border: 1px solid var(--line);
-      padding: 26px 24px 24px;
-      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.05);
+    /* ЭКРАН 5: ФИНАЛ */
+    .final-wrap {
+      text-align: center;
+      max-width: 420px;
+      margin: 0 auto;
     }
     .final-kicker {
       font-family: 'Inter', system-ui, sans-serif;
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 500;
       letter-spacing: 0.22em;
       text-transform: uppercase;
@@ -779,45 +766,50 @@
       font-family: 'Cormorant Garamond', Georgia, serif;
       font-style: italic;
       font-weight: 500;
-      font-size: 36px;
-      line-height: 1.05;
+      font-size: clamp(34px, 9vw, 40px);
+      line-height: 1.02;
       color: var(--ink);
       margin-bottom: 12px;
     }
     .final-wish {
       font-family: 'PT Serif', Georgia, serif;
       font-style: italic;
-      font-size: 14px;
-      line-height: 1.52;
-      color: #444;
-      max-width: 400px;
-      margin: 0 auto 22px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: #3a3731;
+      max-width: 380px;
+      margin: 0 auto;
     }
-    .mini-strip {
+
+    .mini-4 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
+      grid-template-columns: repeat(4, 1fr);
       gap: 8px;
-      margin: 0 auto 22px;
+      margin: 20px 0 22px;
     }
-    .mini-tile {
+    .m-tile {
       appearance: none;
-      border: 1px solid var(--line);
-      background: #fafafa;
-      padding: 11px 6px;
+      background: var(--paper-card);
+      border: 1px solid var(--card-border);
+      border-top: 4px solid var(--cobalt);
+      padding: 10px 5px;
       text-align: center;
       font-family: 'Inter', system-ui, sans-serif;
-      font-size: 10px;
-      color: #555;
+      font-size: 9px;
+      color: var(--dim);
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 4px;
-      transition: border-color 0.2s ease, transform 0.2s ease, background 0.2s ease;
+      gap: 2px;
+      transition: transform 0.2s ease, border-color 0.2s ease;
     }
-    .mini-tile:hover { border-color: var(--ink); transform: translateY(-3px); background: #fff; }
-    .mini-tile strong {
+    .m-tile:hover {
+      transform: translateY(-2px);
+      border-color: var(--ink);
+    }
+    .m-tile b {
       display: block;
       font-family: 'Cormorant Garamond', Georgia, serif;
       font-style: italic;
@@ -825,33 +817,53 @@
       font-size: 16px;
       line-height: 1.05;
       color: var(--ink);
-    }
-    .mini-tile span {
-      font-size: 9.5px;
-      color: #666;
+      max-width: 100%;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+    }
+    .m-tile .m-unit {
+      display: block;
+      font-size: 8.5px;
+      letter-spacing: 0.04em;
+      color: var(--dim);
+      margin-bottom: 3px;
       max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
-    .mini-tile--forecast {
-      background: #141418;
-      color: #cccccc;
-      border-color: var(--fc-accent, #dc2626);
+    .m-tile span {
+      display: block;
+      font-size: 9.5px;
+      color: #3a3731;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
-    .mini-tile--forecast:hover { background: #1d1d24; border-color: var(--fc-accent, #ef4444); }
-    .mini-tile--forecast strong { color: #f87171; }
-    .mini-tile--forecast span { color: #d4d4d8; }
+    .m-tile--dark {
+      background: var(--charcoal);
+      border-color: var(--charcoal);
+      border-top-color: var(--charcoal);
+      color: #b8b8c0;
+    }
+    .m-tile--dark:hover {
+      border-color: #3a3a42;
+    }
+    .m-tile--dark b { color: #ffffff; }
+    .m-tile--dark .m-unit { color: #9a9aa4; }
+    .m-tile--dark span { color: #d4d4dc; }
 
-    .share-actions { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
     .text-links {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 12px 18px;
+      gap: 10px 20px;
+      margin-top: 16px;
       font-family: 'Inter', system-ui, sans-serif;
-      font-size: 10.5px;
-      letter-spacing: 0.14em;
+      font-size: 10px;
+      letter-spacing: 0.15em;
       text-transform: uppercase;
     }
     .text-links button,
@@ -869,64 +881,85 @@
       transition: color 0.2s ease, border-color 0.2s ease;
     }
     .text-links button:hover,
-    .text-links a:hover { color: var(--ink); border-bottom-color: var(--ink); }
+    .text-links a:hover {
+      color: var(--ink);
+      border-bottom-color: var(--ink);
+    }
+
+    .final-author {
+      margin-top: 24px;
+      padding-top: 15px;
+      border-top: 1px solid var(--line);
+      text-align: center;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 12px;
+      color: var(--dim);
+    }
+    .final-author a {
+      color: var(--ink);
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
 
     .toast {
-      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(16px);
-      background: var(--ink); color: #fff; font-family: 'Inter', system-ui, sans-serif; font-size: 12.5px;
-      padding: 12px 18px; opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease;
-      max-width: 90vw; text-align: center; z-index: 100;
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--ink);
+      color: #ffffff;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 12.5px;
+      padding: 12px 18px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      max-width: 90vw;
+      text-align: center;
+      z-index: 100;
     }
-    .toast.is-visible { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
 
-    @media (max-width: 480px) {
-      .guest-banner { flex-wrap: wrap; gap: 8px; padding: 10px 12px; }
-      .guest-banner-btn { width: 100%; text-align: center; }
-      .summary-card { padding: 20px 18px 18px; }
-      .summary-actions { flex-direction: column; }
-      .pole-side { font-size: 18px; }
-      .card-viewport { min-height: 460px; }
-      .card-4x5 { padding: 16px 16px 14px; }
-      .c4-middle { grid-template-columns: 1fr 122px; }
-      .c4-art { width: 122px; height: 122px; }
-      .card-4x5.is-forecast .c4-middle { grid-template-columns: 1fr 104px; }
-      .card-4x5.is-forecast .c4-art { width: 104px; height: 104px; }
+    @media (max-width: 440px) {
+      .stage { padding: 16px 14px 40px; }
+      .zine-top { padding: 16px 16px 24px; }
+      .zine-body { padding: 14px 16px 18px; }
+      .expert-top { min-height: 172px; padding: 16px 16px 26px; }
+      .expert-cutout { width: 114px; height: 124px; top: 56px; right: 14px; }
+      .expert-cutout--forecast { width: 114px; height: 114px; padding: 7px; }
+      .expert-body { padding: 24px 16px 20px; }
       .c4-quote { font-size: 13px; }
-      .final-box { padding: 22px 16px 20px; }
+      .mini-4 { gap: 6px; }
+      .m-tile { padding: 9px 3px; }
     }
   </style>
 </head>
 <body>
 
-  <div class="ambient-bg">
-    <div class="ambient-blob"></div>
-    <div class="ambient-blob ambient-blob--2"></div>
-  </div>
-
   <nav class="topbar">
-    <a href="https://antiosov.ru/">← главная</a><span class="sep">·</span><span>antiosov.ru</span>
+    <a href="https://antiosov.ru/">← antiosov.ru</a>
   </nav>
 
   <main class="stage">
 
-    <!-- ПЛАШКА ЧУЖОЙ ССЫЛКИ (?pack=<id>) -->
-    <div class="guest-banner" id="guestBanner">
-      <span>Это итоги канала «<strong id="guestChannelName"></strong>»</span>
-      <button type="button" class="guest-banner-btn" id="guestCtaBtn">Сделать для своего →</button>
-    </div>
-
     <!-- ЭКРАН 1: ВВОД -->
     <section class="screen is-active" id="screen-input">
       <div class="intro">
-        <h1>Итоги 2026</h1>
+        <span class="intro-kicker">2026</span>
+        <h1>Итоги года</h1>
+        <p class="intro-lead">Для вашего или любимого канала — устами великих.</p>
 
         <form class="input-form" id="channelForm">
           <div class="channel-field">
             <span class="at">@</span>
-            <input type="text" id="channelInput" placeholder="ваш_канал" autocomplete="off" spellcheck="false" required>
+            <input type="text" id="channelInput" placeholder="канал" autocomplete="off" spellcheck="false" required>
           </div>
           <div class="error-msg" id="errorMsg"></div>
-          <button type="submit" class="btn-primary">Подвести итоги →</button>
+          <button type="submit" class="btn-primary btn--cobalt">Подвести итоги →</button>
         </form>
 
         <p class="intro-note">
@@ -961,111 +994,109 @@
       </div>
     </section>
 
-    <!-- ЭКРАН 2.5: СВОДКА ГОДА (1-й слайд) -->
+    <!-- ЭКРАН 3: СВОДКА 2026 -->
     <section class="screen" id="screen-summary">
-      <article class="summary-card">
-        <div class="summary-head">
-          <div class="summary-title" id="summaryTitle">Название канала</div>
-          <div class="summary-tag">сводка 2026</div>
+      <article class="zine-card">
+        <div class="zine-top zine-top--cobalt">
+          <svg class="z-snow-white" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <g fill="none" stroke="#ffffff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">
+              <g><line x1="50" y1="10" x2="50" y2="50"/><polyline points="41,18 50,26 59,18"/></g>
+              <g transform="rotate(60 50 50)"><line x1="50" y1="10" x2="50" y2="50"/><polyline points="41,18 50,26 59,18"/></g>
+              <g transform="rotate(120 50 50)"><line x1="50" y1="10" x2="50" y2="50"/><polyline points="41,18 50,26 59,18"/></g>
+              <g transform="rotate(180 50 50)"><line x1="50" y1="10" x2="50" y2="50"/><polyline points="41,18 50,26 59,18"/></g>
+              <g transform="rotate(240 50 50)"><line x1="50" y1="10" x2="50" y2="50"/><polyline points="41,18 50,26 59,18"/></g>
+              <g transform="rotate(300 50 50)"><line x1="50" y1="10" x2="50" y2="50"/><polyline points="41,18 50,26 59,18"/></g>
+            </g>
+          </svg>
+          <div class="z-head">
+            <span class="z-title" id="summaryTitle">Название канала</span>
+            <span class="z-tag">сводка 2026</span>
+          </div>
+          <div class="z-hero-num" id="summaryPosts">0 постов</div>
+          <div class="z-hero-sub" id="summaryVolume"></div>
+          <svg class="torn-edge" viewBox="0 0 400 12" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0,5 Q38,11 85,4 T175,7 T265,3 T350,8 T400,4 L400,12 L0,12 Z" fill="#fbf9f3"/>
+          </svg>
         </div>
 
-        <div class="summary-hero">
-          <div>
-            <div class="summary-hero-num" id="summaryPosts">0 постов</div>
-            <div class="summary-hero-sub" id="summaryVolume"></div>
+        <div class="zine-body">
+          <div class="s-grid" id="summaryGrid">
+            <div>
+              <div class="s-val" id="summaryReacts">0</div>
+              <div class="s-lbl">лайков и реакций</div>
+            </div>
+            <div>
+              <div class="s-val" id="summaryWeekday">—</div>
+              <div class="s-lbl" id="summaryWeekdaySub">любимый день</div>
+            </div>
+            <div>
+              <div class="s-val" id="summaryNight">0%</div>
+              <div class="s-lbl" id="summaryNightSub">написано ночью</div>
+            </div>
+            <div>
+              <div class="s-val" id="summaryLetters">0</div>
+              <div class="s-lbl">букв за 2026 год</div>
+            </div>
           </div>
-          <img class="summary-hero-art" id="summaryAvatar" src="" alt="" referrerpolicy="no-referrer" onerror="this.style.display='none'">
-        </div>
 
-        <div id="summaryHighlights" style="display:none; background:#141416; color:#f6f2e9; padding:18px 20px; margin:16px 0; border-radius:4px;">
-          <div style="margin-bottom:13px;">
-            <div style="font-family:'Inter',sans-serif; font-size:9.5px; font-weight:600; letter-spacing:0.18em; text-transform:uppercase; color:#b7d48b; margin-bottom:3px;">Если бы канал был местом</div>
-            <div id="summaryPlace" style="font-family:'Cormorant Garamond',Georgia,serif; font-style:italic; font-size:24px; line-height:1.12; color:#ffffff;"></div>
+          <div class="s-facts" id="summaryHighlights" style="display:none;">
+            <div class="s-fact" id="summaryPlaceRow">
+              <div class="s-fact-lbl">По вайбу —</div>
+              <div class="s-fact-val" id="summaryPlace"></div>
+            </div>
+            <div class="s-fact" id="summaryDrinkRow">
+              <div class="s-fact-lbl">Напиток 2026</div>
+              <div class="s-fact-val" id="summaryDrink"></div>
+            </div>
+            <div class="s-fact" id="summaryWordsRow">
+              <div class="s-fact-lbl">Три главных слова</div>
+              <div class="s-fact-val" id="summaryTopWords"></div>
+            </div>
           </div>
-          <div style="margin-bottom:13px; padding-top:11px; border-top:1px solid rgba(255,255,255,0.12);">
-            <div style="font-family:'Inter',sans-serif; font-size:9.5px; font-weight:600; letter-spacing:0.18em; text-transform:uppercase; color:#f3b7a6; margin-bottom:3px;">Твой напиток 2026</div>
-            <div id="summaryDrink" style="font-family:'Cormorant Garamond',Georgia,serif; font-style:italic; font-size:24px; line-height:1.12; color:#ffffff;"></div>
-          </div>
-          <div style="padding-top:11px; border-top:1px solid rgba(255,255,255,0.12);">
-            <div style="font-family:'Inter',sans-serif; font-size:9.5px; font-weight:600; letter-spacing:0.18em; text-transform:uppercase; color:rgba(255,255,255,0.62); margin-bottom:3px;">Твоя главная суперсила</div>
-            <div id="summarySuperpower" style="font-family:'Cormorant Garamond',Georgia,serif; font-style:italic; font-size:24px; line-height:1.12; color:#ffffff;"></div>
-          </div>
-        </div>
-
-        <div class="summary-grid">
-          <div>
-            <div class="summary-cell-val summary-cell-val--pink" id="summaryReacts">0</div>
-            <div class="summary-cell-lbl">всего лайков и реакций</div>
-          </div>
-          <div>
-            <div class="summary-cell-val" id="summaryWeekday">—</div>
-            <div class="summary-cell-lbl" id="summaryWeekdaySub">любимый день недели</div>
-          </div>
-          <div>
-            <div class="summary-cell-val summary-cell-val--blue" id="summaryNight">0%</div>
-            <div class="summary-cell-lbl" id="summaryNightSub">написано ночью (00:00–05:00)</div>
-          </div>
-          <div>
-            <div class="summary-cell-val" id="summaryLetters">0</div>
-            <div class="summary-cell-lbl">букв за весь 2026 год</div>
-          </div>
-        </div>
-
-        <div class="summary-typos">
-          <div class="summary-typos-head">Три главных слова</div>
-          <div class="summary-typos-list" id="summaryWords"></div>
-        </div>
-
-        <div class="card-footer-new">
-          <span>Свои итоги →</span>
-          <b>antiosov.ru/itogi-2026</b>
         </div>
       </article>
 
       <div class="summary-actions">
-        <button class="btn-secondary" id="shareSummaryBtn">Поделиться сводкой (PNG)</button>
-        <button class="btn-primary btn-pink" id="toExpertsBtn">Мнение экспертов →</button>
+        <button type="button" class="btn-primary btn--cobalt" id="toExpertsBtn">Мнение экспертов →</button>
       </div>
     </section>
 
-    <!-- ЭКРАН 3: КАРТОЧКИ -->
+    <!-- ЭКРАН 4: КОЛОДА КАРТОЧЕК -->
     <section class="screen" id="screen-deck">
       <div class="deck-wrap">
         <div class="story-bars" id="storyBars"></div>
         <div class="card-viewport" id="cardViewport"></div>
 
         <div class="deck-nav">
-          <button class="nav-btn" id="prevBtn">← Назад</button>
+          <button type="button" class="nav-btn" id="prevBtn">← Назад</button>
           <span class="nav-counter" id="navCounter">1 / 4</span>
-          <button class="nav-btn nav-btn--accent" id="nextBtn">Дальше →</button>
+          <button type="button" class="nav-btn nav-btn--accent" id="nextBtn">Дальше →</button>
         </div>
 
         <div class="single-share-row">
-          <button class="btn-secondary single-share-btn" id="singleShareBtn">Поделиться картинкой ↗</button>
+          <button type="button" class="btn-ghost single-share-btn" id="singleShareBtn">Сохранить картинку</button>
         </div>
       </div>
     </section>
 
-    <!-- ЭКРАН 4: УПРОЩЁННЫЙ ФИНАЛ -->
+    <!-- ЭКРАН 5: ФИНАЛ -->
     <section class="screen" id="screen-final">
       <div class="final-wrap">
-        <div class="final-box">
-          <div class="final-kicker" id="finalHandle">Название канала</div>
-          <h2 class="final-title">Ваши карточки готовы</h2>
-          <p class="final-wish" id="finalWish"></p>
+        <div class="final-kicker" id="finalHandle">Название канала · 2026</div>
+        <h2 class="final-title">Ваши карточки готовы</h2>
+        <p class="final-wish" id="finalWish"></p>
 
-          <div class="mini-strip" id="miniStrip"></div>
+        <div class="mini-4" id="miniStrip"></div>
 
-          <div class="share-actions">
-            <a class="btn-primary btn-pink" id="tgShareBtn" href="#" target="_blank" rel="noopener">Поделиться в канале</a>
-            <button class="btn-secondary" id="copyLinkBtn">Скопировать ссылку</button>
-          </div>
+        <button type="button" class="btn-primary btn--cobalt" id="copyLinkBtn">Скопировать ссылку</button>
 
-          <div class="text-links">
-            <a id="friendShareBtn" href="#" target="_blank" rel="noopener">Отправить другу-админу ↗</a>
-            <button id="rerollBtn">Позвать других героев</button>
-            <button id="againBtn">Другой канал</button>
-          </div>
+        <div class="text-links">
+          <a id="friendShareBtn" href="#" target="_blank" rel="noopener">Отправить другу-админу ↗</a>
+          <button type="button" id="againBtn">Другой канал</button>
+        </div>
+
+        <div class="final-author">
+          Сделал <a href="https://t.me/antiosov" target="_blank" rel="noopener">@antiosov</a>
         </div>
       </div>
     </section>
@@ -1079,7 +1110,7 @@
     // В проде URL задаётся в config.js (локально '' работает с local-server.js)
     const API_BASE = window.ITOGI_API_BASE || '';
 
-    // 8 inline SVG-аватарок для секретных прогнозистов на 2027
+    // 8 inline SVG-иконок для прогнозистов на 2027 (на белой бумажной вклейке)
     const FORECAST_SVGS = {
       durov: `<svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
         <rect width="160" height="160" rx="20" fill="#0d0d10"/>
@@ -1179,12 +1210,17 @@
       </svg>`
     };
 
+    const TORN_PATHS = [
+      'M0,6 Q48,2 105,8 T215,4 T320,9 T400,5 L400,12 L0,12 Z',
+      'M0,5 Q42,10 95,4 T195,8 T305,3 T400,6 L400,12 L0,12 Z',
+      'M0,7 Q54,3 115,9 T230,4 T335,8 T400,4 L400,12 L0,12 Z',
+      'M0,4 Q52,10 110,4 T225,8 T335,3 T400,7 L400,12 L0,12 Z'
+    ];
+
     let currentPack = null;
     let currentIdx = 0;
-    let pollTimer = null;
     let loadTimer = null;
     let isSwitching = false;
-    let isGuestPack = false;
 
     const screens = {
       input: document.getElementById('screen-input'),
@@ -1202,26 +1238,8 @@
       return `https://2027.antiosov.ru/i/${pack.id}`;
     }
 
-    function updateGuestBanner(screenName) {
-      const banner = document.getElementById('guestBanner');
-      const show = isGuestPack && currentPack && (screenName === 'summary' || screenName === 'deck' || screenName === 'final');
-      if (show) {
-        document.getElementById('guestChannelName').textContent = getChannelName(currentPack);
-      }
-      banner.classList.toggle('is-visible', Boolean(show));
-    }
-
-    function setAmbient(color) {
-      document.documentElement.style.setProperty('--ambient', color);
-    }
-
     function showScreen(name) {
       Object.entries(screens).forEach(([k, el]) => el.classList.toggle('is-active', k === name));
-      updateGuestBanner(name);
-      if (name !== 'deck') stopUnlockPolling();
-      if (name === 'input' || name === 'loading') setAmbient('rgba(10, 10, 10, 0.045)');
-      if (name === 'summary') setAmbient('rgba(236, 29, 130, 0.09)');
-      if (name === 'final') setAmbient('rgba(236, 29, 130, 0.06)');
     }
 
     function showToast(msg) {
@@ -1246,92 +1264,102 @@
         .replace(/"/g, '&quot;');
     }
 
-    function avatarHtml(hero) {
-      if (!hero.avatar) return '';
-      return `<img src="assets/${encodeURIComponent(hero.avatar)}" alt="${escapeHtml(hero.name)}" onerror="this.closest('.c4-middle')?.classList.add('is-text-only');this.closest('.c4-art')?.remove();">`;
+    function fmtInt(n) {
+      return Number(n || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
     }
 
-    function forecastVerb(heroId) {
-      if (heroId === 'vanga' || heroId === 'babka' || heroId === 'fns') return 'вынесла';
-      if (heroId === 'tarot') return 'вынес(ла)';
-      return 'вынес';
+    function getCardAccent(card) {
+      if (card.isForecast) return '#17171a';
+      return (card.hero && card.hero.accent) || '#27488a';
     }
 
-    function buildCardEl(card, pack) {
+    function buildCardEl(card, pack, idx) {
       const isForecast = Boolean(card.isForecast);
+      const accent = getCardAccent(card);
+      const channelName = getChannelName(pack);
+      const tornPath = TORN_PATHS[idx % TORN_PATHS.length];
+
       const el = document.createElement('article');
-      el.className = `card-4x5${isForecast ? ' is-forecast' : ''}${card.locked ? ' is-locked' : ''}`;
+      el.className = `card-4x5 zine-card${isForecast ? ' is-forecast' : ''}`;
+      el.style.setProperty('--card-accent', accent);
+
+      const authorLabel = `типа ${card.hero.name}`;
+      const quoteText = card.quote || 'Прогноз на 2027 год готов.';
+
       if (isForecast) {
-        const accent = card.hero.accent || '#dc2626';
-        el.style.setProperty('--fc-accent', accent);
+        const svgArt = FORECAST_SVGS[card.hero.id] || FORECAST_SVGS.ai;
+        const hiddenClass = card._spoilerOpen ? '' : ' is-hidden';
+
+        el.innerHTML = `
+          <div class="zine-top zine-top--charcoal expert-top">
+            <div class="z-head">
+              <span class="z-title">${escapeHtml(channelName)}</span>
+              <span class="z-tag">прогноз · 2027</span>
+            </div>
+            <div class="expert-metric">
+              <div class="z-hero-num z-hero-num--forecast c4-metric-val">2027</div>
+              <div class="z-hero-sub c4-metric-sub">секретный прогноз на год</div>
+            </div>
+            <svg class="torn-edge" viewBox="0 0 400 12" preserveAspectRatio="none" aria-hidden="true">
+              <path d="${tornPath}" fill="#fbf9f3"/>
+            </svg>
+          </div>
+          <div class="expert-cutout expert-cutout--forecast">${svgArt}</div>
+          <div class="expert-body">
+            <div class="c4-author">${escapeHtml(authorLabel)}</div>
+            <div class="spoiler-box${hiddenClass}">
+              <p class="c4-quote">${escapeHtml(quoteText)}</p>
+              <button class="spoiler-btn" type="button">Открыть</button>
+            </div>
+          </div>
+        `;
+
+        const spoilerBox = el.querySelector('.spoiler-box');
+        if (spoilerBox) {
+          spoilerBox.addEventListener('click', () => {
+            if (!spoilerBox.classList.contains('is-hidden')) return;
+            spoilerBox.classList.remove('is-hidden');
+            card._spoilerOpen = true;
+          });
+        }
+        return el;
       }
 
-      const botLink = `https://t.me/${pack.botUsername}?start=unlock_${pack.id}`;
-      const chLink = `https://t.me/${pack.requiredChannel}`;
-      const placeholderQuote = isForecast
-        ? 'Секретный прогноз на 2027 год уже готов — подпишитесь на канал и подтвердите через бота, чтобы прочитать вердикт целиком.'
-        : 'Этот герой уже прочитал ваш канал и сформулировал весьма едкий вывод — подпишитесь, чтобы прочитать целиком.';
-
-      const svgArt = isForecast ? (FORECAST_SVGS[card.hero.id] || FORECAST_SVGS.ai) : '';
-      const hasArt = isForecast ? Boolean(svgArt) : Boolean(card.hero.avatar);
-      const channelName = getChannelName(pack);
-      const badgeText = isForecast
-        ? `${card.locked ? '🔒 ' : ''}Секретный прогноз · 2027`
-        : `итоги ${pack.year}`;
-
-      const gateTitle = isForecast
-        ? `${escapeHtml(card.hero.name)} уже ${forecastVerb(card.hero.id)} прогноз на 2027`
-        : 'Ещё два героя уже высказались';
-      const gateText = isForecast
-        ? `Чтобы прочитать, подпишись на <b>@${escapeHtml(pack.requiredChannel)}</b>`
-        : `Чтобы прочитать, подпишись на <b>@${escapeHtml(pack.requiredChannel)}</b>`;
+      const hasAvatar = Boolean(card.hero && card.hero.avatar);
+      const cutoutHtml = hasAvatar
+        ? `<div class="expert-cutout"><img src="assets/${encodeURIComponent(card.hero.avatar)}" alt="${escapeHtml(card.hero.name)}" onerror="this.closest('.card-4x5')?.querySelector('.expert-metric')?.classList.add('is-full');this.closest('.expert-cutout')?.remove();"></div>`
+        : '';
 
       el.innerHTML = `
-        <div class="c4-top">
-          <span class="c4-top-title">${escapeHtml(channelName)}</span>
-          <span class="c4-top-year">${badgeText}</span>
-        </div>
-        <div class="c4-middle${hasArt ? '' : ' is-text-only'}">
-          <div>
-            <div class="c4-metric-val">${escapeHtml(card.metric.display)}</div>
-            <div class="c4-metric-sub">${escapeHtml(card.metric.sub)}</div>
+        <div class="zine-top expert-top">
+          <div class="z-head">
+            <span class="z-title">${escapeHtml(channelName)}</span>
+            <span class="z-tag">итоги ${escapeHtml(pack.year || 2026)}</span>
           </div>
-          ${hasArt ? `<div class="c4-art">${isForecast ? svgArt : avatarHtml(card.hero)}</div>` : ''}
-        </div>
-        <div class="c4-lower">
-          <div class="c4-author-name">${escapeHtml(card.hero.name)}</div>
-          <div class="c4-quote-wrap">
-            <p class="c4-quote">${escapeHtml(card.locked ? placeholderQuote : card.quote)}</p>
+          <div class="expert-metric${hasAvatar ? '' : ' is-full'}">
+            <div class="z-hero-num z-hero-num--expert c4-metric-val">${escapeHtml(card.metric.display)}</div>
+            <div class="z-hero-sub c4-metric-sub">${escapeHtml(card.metric.sub)}</div>
           </div>
+          <svg class="torn-edge" viewBox="0 0 400 12" preserveAspectRatio="none" aria-hidden="true">
+            <path d="${tornPath}" fill="#fbf9f3"/>
+          </svg>
         </div>
-        <div class="gate-overlay">
-          <div class="gate-title">${gateTitle}</div>
-          <p class="gate-text">${gateText}</p>
-          <div class="gate-actions">
-            <a class="btn-primary" href="${chLink}" target="_blank" rel="noopener">1. Подписаться на @${escapeHtml(pack.requiredChannel)}</a>
-            <a class="btn-secondary" href="${botLink}" target="_blank" rel="noopener">2. Проверить через бота и открыть</a>
-          </div>
-          <button type="button" class="gate-skip">Пропустить → к финалу</button>
-        </div>
-        <div class="c4-footer">
-          <span>свои итоги →</span>
-          <b>antiosov.ru/itogi-2026</b>
+        ${cutoutHtml}
+        <div class="expert-body">
+          <div class="c4-author">${escapeHtml(authorLabel)}</div>
+          <p class="c4-quote">${escapeHtml(quoteText)}</p>
         </div>
       `;
 
-      const skipBtn = el.querySelector('.gate-skip');
-      if (skipBtn) {
-        skipBtn.addEventListener('click', () => openFinal());
-      }
       return el;
     }
 
     function animateNumberIn(el, targetDisplay, numVal, suffix) {
-      if (!numVal || Number.isNaN(numVal)) {
-        el.textContent = targetDisplay;
+      if (!el || !numVal || Number.isNaN(numVal)) {
+        if (el) el.textContent = targetDisplay;
         return;
       }
-      const duration = 700;
+      const duration = 680;
       const start = performance.now();
       function frame(now) {
         const p = Math.min(1, (now - start) / duration);
@@ -1363,30 +1391,28 @@
     function updateNavState() {
       const card = currentPack.cards[currentIdx];
       const isLast = currentIdx === currentPack.cards.length - 1;
+      const accent = getCardAccent(card);
+
+      screens.deck.style.setProperty('--deck-accent', accent);
+
       document.querySelectorAll('#storyBars .story-bar').forEach((bar, i) => {
         bar.classList.toggle('is-done', i < currentIdx);
         bar.classList.toggle('is-active', i === currentIdx);
       });
+
       document.getElementById('navCounter').textContent = `${currentIdx + 1} / ${currentPack.cards.length}`;
       document.getElementById('prevBtn').disabled = currentIdx === 0;
 
       const nextBtn = document.getElementById('nextBtn');
       nextBtn.disabled = false;
-      if (isLast) {
-        nextBtn.textContent = card.locked ? 'Пропустить →' : 'К финалу →';
-      } else {
-        nextBtn.textContent = 'Дальше →';
-      }
+      nextBtn.textContent = isLast ? 'К финалу →' : 'Дальше →';
 
       const shareBtn = document.getElementById('singleShareBtn');
-      shareBtn.disabled = Boolean(card.locked);
-      shareBtn.textContent = card.isForecast ? 'Поделиться прогнозом ↗' : 'Поделиться картинкой ↗';
-
-      if (card.locked) startUnlockPolling();
-      else stopUnlockPolling();
+      shareBtn.disabled = false;
+      shareBtn.textContent = card.isForecast ? 'Сохранить прогноз' : 'Сохранить картинку';
     }
 
-    /* Двухслойный плавный кросс-слайд (старая карточка плавно уходит, новая одновременно входит) */
+    /* Двухслойный плавный кросс-слайд */
     function mountCard(idx, dir = null) {
       if (!currentPack || isSwitching) return;
       if (idx < 0) idx = 0;
@@ -1395,10 +1421,9 @@
       const viewport = document.getElementById('cardViewport');
       const prevEl = viewport.querySelector('.card-4x5.is-idle');
       const card = currentPack.cards[idx];
-      const nextEl = buildCardEl(card, currentPack);
+      const nextEl = buildCardEl(card, currentPack, idx);
 
       currentIdx = idx;
-      setAmbient(card.hero.ambient || (card.isForecast ? 'rgba(220, 38, 38, 0.10)' : 'rgba(10, 10, 10, 0.06)'));
 
       if (prevEl && dir) {
         isSwitching = true;
@@ -1411,7 +1436,9 @@
         nextEl.classList.remove('is-pre-right', 'is-pre-left');
         nextEl.classList.add('is-idle', 'is-revealed');
 
-        animateNumberIn(nextEl.querySelector('.c4-metric-val'), card.metric.display, card.metric.num, card.metric.suffix);
+        if (!card.isForecast) {
+          animateNumberIn(nextEl.querySelector('.c4-metric-val'), card.metric.display, card.metric.num, card.metric.suffix);
+        }
         updateNavState();
 
         setTimeout(() => {
@@ -1424,40 +1451,11 @@
         viewport.appendChild(nextEl);
         void nextEl.offsetWidth;
         nextEl.classList.add('is-revealed');
-        animateNumberIn(nextEl.querySelector('.c4-metric-val'), card.metric.display, card.metric.num, card.metric.suffix);
+        if (!card.isForecast) {
+          animateNumberIn(nextEl.querySelector('.c4-metric-val'), card.metric.display, card.metric.num, card.metric.suffix);
+        }
         updateNavState();
       }
-    }
-
-    function startUnlockPolling() {
-      if (pollTimer || !currentPack || currentPack.unlocked) return;
-      pollTimer = setInterval(async () => {
-        try {
-          const res = await fetch(`${API_BASE}?a=pack&id=${encodeURIComponent(currentPack.id)}`);
-          if (!res.ok) return;
-          const fresh = await res.json();
-          if (fresh.unlocked) {
-            stopUnlockPolling();
-            currentPack = fresh;
-            mountCard(currentIdx, null);
-            const hasForecast = fresh.cards.some((c) => c.isForecast);
-            showToast(hasForecast
-              ? 'Подписка подтверждена — секретный прогноз на 2027 открыт ✓'
-              : 'Подписка подтверждена — карточки открыты ✓');
-          }
-        } catch {}
-      }, 2200);
-    }
-
-    function stopUnlockPolling() {
-      if (pollTimer) {
-        clearInterval(pollTimer);
-        pollTimer = null;
-      }
-    }
-
-    function fmtInt(n) {
-      return Number(n || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
     }
 
     async function shareOrDownloadPng({ url, filename, title, text, btn, toastMsg }) {
@@ -1513,42 +1511,41 @@
       const chName = getChannelName(currentPack);
       document.getElementById('summaryTitle').textContent = chName;
 
-      const hlBox = document.getElementById('summaryHighlights');
-      if (s.place || s.drink || s.superpower) {
-        document.getElementById('summaryPlace').textContent = s.place || '—';
-        document.getElementById('summaryDrink').textContent = s.drink || '—';
-        document.getElementById('summarySuperpower').textContent = s.superpower || '—';
-        hlBox.style.display = 'block';
-      } else {
-        hlBox.style.display = 'none';
-      }
-
-      const avEl = document.getElementById('summaryAvatar');
-      if (currentPack.avatarUrl) {
-        avEl.src = currentPack.avatarUrl;
-        avEl.alt = chName;
-        avEl.style.display = 'block';
-      } else {
-        avEl.style.display = 'none';
-      }
       document.getElementById('summaryPosts').textContent = `${fmtInt(s.posts)} постов`;
       document.getElementById('summaryVolume').textContent = s.volumeComparison
         ? `По объёму это ${s.volumeComparison}`
         : `Всего ${fmtInt(s.words)} слов за год`;
+
       document.getElementById('summaryReacts').textContent = fmtInt(s.totalReacts || 0);
       document.getElementById('summaryWeekday').textContent = s.peakWeekday || '—';
       document.getElementById('summaryWeekdaySub').textContent = s.peakWeekdayCount
-        ? `любимый день (${s.peakWeekdayCount} постов)`
-        : 'любимый день недели';
+        ? `любимый день (${s.peakWeekdayCount})`
+        : 'любимый день';
       document.getElementById('summaryNight').textContent = `${s.nightPct || 0}%`;
       document.getElementById('summaryNightSub').textContent = s.nightPosts
-        ? `написано ночью (${s.nightPosts} шт.)`
-        : 'написано ночью (00:00–05:00)';
+        ? `написано ночью (${s.nightPosts})`
+        : 'написано ночью';
       document.getElementById('summaryLetters').textContent = fmtInt(s.letters || 0);
 
-      const wordsWrap = document.getElementById('summaryWords');
-      const words = Array.isArray(s.topWords) && s.topWords.length ? s.topWords.slice(0, 3) : ['жизнь', 'время', 'люди'];
-      wordsWrap.innerHTML = words.map((w) => `<span class="typo-chip">${escapeHtml(w)}</span>`).join('');
+      const hlBox = document.getElementById('summaryHighlights');
+      const gridEl = document.getElementById('summaryGrid');
+      const topWordsStr = Array.isArray(s.topWords) && s.topWords.length
+        ? s.topWords.slice(0, 3).join(' · ')
+        : '';
+      const hasFacts = Boolean(s.place || s.drink || topWordsStr);
+      if (hasFacts) {
+        document.getElementById('summaryPlace').textContent = s.place || '';
+        document.getElementById('summaryPlaceRow').style.display = s.place ? '' : 'none';
+        document.getElementById('summaryDrink').textContent = s.drink || '';
+        document.getElementById('summaryDrinkRow').style.display = s.drink ? '' : 'none';
+        document.getElementById('summaryTopWords').textContent = topWordsStr;
+        document.getElementById('summaryWordsRow').style.display = topWordsStr ? '' : 'none';
+        hlBox.style.display = 'flex';
+        gridEl.classList.remove('no-facts');
+      } else {
+        hlBox.style.display = 'none';
+        gridEl.classList.add('no-facts');
+      }
 
       showScreen('summary');
     }
@@ -1559,59 +1556,63 @@
       mountCard(0, null);
     });
 
-    document.getElementById('shareSummaryBtn').addEventListener('click', () => {
-      if (!currentPack) return;
-      const shareLink = getShareLink(currentPack);
-      shareOrDownloadPng({
-        url: `${API_BASE}?a=card&id=${encodeURIComponent(currentPack.id)}&n=summary`,
-        filename: `itogi-2026-${currentPack.channel}-summary.png`,
-        title: `Итоги 2026 — @${currentPack.channel}`,
-        text: `Сделать свои итоги: ${shareLink}`,
-        btn: document.getElementById('shareSummaryBtn'),
-        toastMsg: 'Сводка скачана (PNG) — можно сразу закинуть в канал ✓'
-      });
-    });
-
     function openFinal() {
       if (!currentPack) return;
       const chName = getChannelName(currentPack);
       const shareLink = getShareLink(currentPack);
-      document.getElementById('finalHandle').textContent = chName;
+
+      document.getElementById('finalHandle').textContent = `${chName} · ${currentPack.year || 2026}`;
       document.getElementById('finalWish').textContent =
-        currentPack.wish || 'Пусть в 2027-м метрики растут, буквы складываются сами, а подписчиков станет в 10 раз больше.';
-      document.getElementById('tgShareBtn').href = `https://t.me/${currentPack.botUsername}?start=pack_${currentPack.id}`;
+        currentPack.wish || 'Пусть в 2027-м метрики растут, а пауза случается не от усталости, а просто потому что захотелось.';
       document.getElementById('friendShareBtn').href =
         `https://t.me/share/url?url=${encodeURIComponent(shareLink)}&text=${encodeURIComponent('Глянь, какие итоги года мне сделали — прогони свой канал тоже')}`;
 
       const strip = document.getElementById('miniStrip');
       strip.innerHTML = '';
+      strip.style.gridTemplateColumns = `repeat(${Math.min(4, currentPack.cards.length)}, 1fr)`;
 
-      if (currentPack.summary) {
-        const sumBtn = document.createElement('button');
-        sumBtn.type = 'button';
-        sumBtn.className = 'mini-tile';
-        sumBtn.innerHTML = `
-          <strong>Сводка</strong>
-          <span>${fmtInt(currentPack.summary.posts)} п.</span>
-        `;
-        sumBtn.addEventListener('click', () => openSummaryOrDeck());
-        strip.appendChild(sumBtn);
+      const MINI_UNITS = {
+        letters: 'букв',
+        posts: 'постов',
+        streak: 'подряд',
+        gap: 'перерыв',
+        median_views: 'просм.',
+        er: 'реакц./1K',
+        oneliners: 'коротких',
+        longreads: 'лонгридов',
+        peak_month: 'пик постов',
+        weekday: 'топ день',
+        own_pct: 'своих',
+        no_links: 'без ссылок',
+        questions: 'вопросов',
+        media: 'с медиа',
+        dashes: 'тире'
+      };
+      function getMiniUnit(c) {
+        if (c.isForecast) return 'прогноз';
+        const k = c.metric && c.metric.key;
+        if (k && MINI_UNITS[k]) return MINI_UNITS[k];
+        const sub = String((c.metric && c.metric.sub) || '').trim();
+        return sub.split(/\s+/)[0] || '';
       }
 
       currentPack.cards.forEach((c, idx) => {
         const btn = document.createElement('button');
         btn.type = 'button';
+        const unit = getMiniUnit(c);
         if (c.isForecast) {
-          btn.className = 'mini-tile mini-tile--forecast';
-          btn.style.setProperty('--fc-accent', c.hero.accent || '#dc2626');
+          btn.className = 'm-tile m-tile--dark';
           btn.innerHTML = `
-            <strong>${c.locked ? '🔒 2027' : '2027'}</strong>
+            <b>2027</b>
+            <small class="m-unit">${escapeHtml(unit)}</small>
             <span>${escapeHtml(c.hero.shortName || c.hero.name)}</span>
           `;
         } else {
-          btn.className = 'mini-tile';
+          btn.className = 'm-tile';
+          btn.style.borderTopColor = getCardAccent(c);
           btn.innerHTML = `
-            <strong>${escapeHtml(c.metric.shortVal || c.metric.display)}</strong>
+            <b>${escapeHtml(c.metric.shortVal || c.metric.display)}</b>
+            <small class="m-unit">${escapeHtml(unit)}</small>
             <span>${escapeHtml(c.hero.shortName || c.hero.name)}</span>
           `;
         }
@@ -1628,7 +1629,6 @@
 
     /* Загрузка и вызов API */
     async function requestPack(channel, force = false) {
-      isGuestPack = false;
       showError('');
       showScreen('loading');
       document.getElementById('loaderChannel').textContent = `@${channel} · 2026`;
@@ -1705,7 +1705,6 @@
         }
         barEl.style.width = '100%';
         currentPack = data;
-        isGuestPack = false;
         history.replaceState(null, '', `?pack=${encodeURIComponent(data.id)}`);
         setTimeout(() => {
           openSummaryOrDeck();
@@ -1718,13 +1717,6 @@
     }
 
     /* Обработчики */
-    document.getElementById('guestCtaBtn').addEventListener('click', () => {
-      isGuestPack = false;
-      history.replaceState(null, '', location.pathname);
-      showScreen('input');
-      document.getElementById('channelInput').focus();
-    });
-
     const channelInputEl = document.getElementById('channelInput');
     channelInputEl.addEventListener('input', () => {
       const cleaned = channelInputEl.value
@@ -1752,8 +1744,6 @@
 
     document.getElementById('singleShareBtn').addEventListener('click', () => {
       if (!currentPack) return;
-      const card = currentPack.cards[currentIdx];
-      if (card && card.locked) return;
       const shareLink = getShareLink(currentPack);
       shareOrDownloadPng({
         url: `${API_BASE}?a=card&id=${encodeURIComponent(currentPack.id)}&n=${currentIdx}`,
@@ -1772,14 +1762,10 @@
       showToast('Ссылка скопирована ✓');
     });
 
-    document.getElementById('rerollBtn').addEventListener('click', () => {
-      if (currentPack) requestPack(currentPack.channel, true);
-    });
-
     document.getElementById('againBtn').addEventListener('click', () => {
-      isGuestPack = false;
       history.replaceState(null, '', location.pathname);
       showScreen('input');
+      channelInputEl.focus();
     });
 
     document.addEventListener('keydown', (e) => {
@@ -1806,7 +1792,6 @@
         const res = await fetch(`${API_BASE}?a=pack&id=${encodeURIComponent(id)}`);
         if (!res.ok) return;
         currentPack = await res.json();
-        isGuestPack = true;
         openSummaryOrDeck();
       } catch {}
     })();
