@@ -1,0 +1,67 @@
+/* Тёмная тема antiosov.ru — только контентные страницы.
+   Все правила под html[data-theme="dark"]: светлая тема не меняется.
+   Палитра — та же, что в styles.css (bg #0a0a0a / fg #f4f4f0). */
+
+html[data-theme="dark"]{
+  --bg:#0a0a0a; --ink:#f4f4f0; --dim:#9a9a94; --line:#1f1f1f;
+  color-scheme:dark;
+}
+
+/* --- серый текст и подписи --- */
+html[data-theme="dark"] header.hero .lede{color:#9a9a94}
+html[data-theme="dark"] main aside{color:#9a9a94}
+html[data-theme="dark"] main figure:not(.scheme){color:#a8a8a2}
+html[data-theme="dark"] main p.note{color:#9a9a94}
+html[data-theme="dark"] .stat-desc{color:#9a9a94}
+html[data-theme="dark"] .illcap{color:#9a9a94}
+html[data-theme="dark"] .svod p,
+html[data-theme="dark"] .svod li{color:#c9c9c2}
+html[data-theme="dark"] .svod blockquote{color:#a8a8a2}
+html[data-theme="dark"] .check,
+html[data-theme="dark"] .modal p{color:#a8a8a2}
+
+/* --- плашки --- */
+html[data-theme="dark"] .concl,
+html[data-theme="dark"] .lens,
+html[data-theme="dark"] .h0,
+html[data-theme="dark"] .ans{background:#161613}
+html[data-theme="dark"] .lens p,
+html[data-theme="dark"] .h0 p{color:#c9c9c2}
+
+/* --- всплывающие сноски #tip --- */
+html[data-theme="dark"] #tip{background:#111;border-color:#2a2a2a;box-shadow:0 10px 34px rgba(0,0,0,.5)}
+
+/* --- texts/vsd/full: заглушка оплаты --- */
+html[data-theme="dark"] .modal{background:rgba(10,10,10,.96)}
+
+/* --- ptsr: ползунок источников --- */
+html[data-theme="dark"] .src-switch{background:#111;box-shadow:0 2px 10px rgba(0,0,0,.4)}
+
+/* --- ptsr: иллюстрации mix-blend multiply → светлая вставка, иначе исчезают --- */
+html[data-theme="dark"][data-page="ptsr"] header.hero .cover img,
+html[data-theme="dark"] .svod img{
+  mix-blend-mode:normal;background:#f6f6f2;padding:10px;border-radius:2px;
+}
+
+/* --- kuda: SVG-схемы остаются светлой панелью, токены внутри переназначены --- */
+html[data-theme="dark"] figure.scheme{
+  --ink:#161513; --dim:#6e6a62; --line:#ded9cd;
+  background:#f6f6f2;color:#161513;padding:18px 16px;border-radius:6px;
+}
+html[data-theme="dark"] figure.scheme .scheme-title{color:#161513}
+html[data-theme="dark"] figure.scheme .illcap{color:#555}
+
+/* --- переключатель --- */
+#themeToggle{
+  position:fixed;right:14px;bottom:14px;z-index:9990;width:40px;height:40px;
+  border-radius:50%;border:1px solid var(--line,#e6e6e6);background:var(--bg,#fff);
+  color:var(--ink,#0a0a0a);cursor:pointer;display:flex;align-items:center;justify-content:center;
+  opacity:.85;transition:opacity .2s ease;padding:0;
+}
+#themeToggle:hover{opacity:1}
+#themeToggle svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#themeToggle .sun{display:none}
+html[data-theme="dark"] #themeToggle .sun{display:block}
+html[data-theme="dark"] #themeToggle .moon{display:none}
+body.has-src-switch #themeToggle{bottom:66px}
+@media print{#themeToggle{display:none}}
