@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Куда мы идём (и кому туда идти)? — Дмитрий Антиосов</title>
+  <meta name="description" content="Куда движется мир в 2026 году — и какая у него «эволюционная цель»?" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://antiosov.ru/nonfiction/kuda-my-idem/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://antiosov.ru/nonfiction/kuda-my-idem/" />
+  <meta property="og:title" content="Куда мы идём (и кому туда идти)?" />
+  <meta property="og:description" content="Куда движется мир в 2026 году — и какая у него «эволюционная цель»?" />
+  <meta property="og:image" content="https://antiosov.ru/nonfiction/kuda-my-idem/cover.jpg" />
+  <meta property="og:locale" content="ru_RU" />
+  <meta property="og:site_name" content="Антиосов" />
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Cormorant+Garamond:ital,wght@1,300;1,400;1,500&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap">
+  <link rel="stylesheet" href="../../assets/reveal.css" />
+<style>
+    :root { --bg: #ffffff; --ink: #0a0a0a; --dim: #888888; --line: #e6e6e6; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); }
+    body { font-family: 'PT Serif', Georgia, serif; -webkit-font-smoothing: antialiased; }
+    .top {
+      padding: 40px 24px 0; text-align: center;
+      font-family: 'Inter', system-ui, sans-serif; font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--dim);
+    }
+    .top a { color: var(--dim); text-decoration: none; transition: color .2s ease; }
+    .top a:hover { color: var(--ink); }
+    .top .sep { margin: 0 10px; }
+    header.hero { text-align: center; padding: 64px 24px 48px; }
+    header.hero .cover img { max-width: min(560px, 86vw); max-height: 46svh; width: auto; height: auto; }
+    header.hero h1 {
+      margin: 24px 0 10px;
+      font-family: 'Cormorant Garamond', 'Times New Roman', Georgia, serif;
+      font-style: italic; font-weight: 300;
+      font-size: clamp(36px, 5.6vw, 76px); line-height: 1.04; letter-spacing: -0.01em;
+    }
+    header.hero .lede {
+      margin: 0 auto 18px; max-width: 640px;
+      font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 400;
+      font-size: clamp(24px, 3.6vw, 36px); line-height: 1.3; color: #555;
+    }
+    main { max-width: 640px; margin: 0 auto; padding: 0 24px 40px; font-size: 16.5px; line-height: 1.7; text-wrap: pretty; }
+    main p { margin: 0 0 16px; }
+    main strong { font-weight: 700; }
+    main h2 {
+      margin: 64px 0 24px;
+      font-family: 'Cormorant Garamond', 'Times New Roman', Georgia, serif;
+      font-style: italic; font-weight: 300;
+      font-size: clamp(28px, 4vw, 42px); line-height: 1.1; letter-spacing: -0.01em;
+      color: var(--ink); scroll-margin-top: 90px;
+    }
+    main img.ill { display: block; max-width: 100%; height: auto; margin: 44px auto; }
+    main hr { border: none; border-top: 1px solid var(--line); margin: 56px 0; }
+    .links {
+      margin: 72px 0 8px; padding-top: 24px; border-top: 1px solid var(--line);
+      text-align: center; font-family: 'Inter', system-ui, sans-serif;
+      font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase;
+    }
+    .links a { color: var(--dim); text-decoration: none; transition: color .2s ease; }
+    .links a:hover { color: var(--ink); }
+    .links a[hidden] { display: none; }
+    .links a + a::before { content: '·'; margin: 0 12px; letter-spacing: 0; color: var(--line); }
+    footer.site { display: flex; justify-content: center; padding: 24px 24px 56px;
+      font-family: 'Inter', system-ui, sans-serif; }
+    footer.site a { font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--dim); text-decoration: none; }
+    footer.site a:hover { color: var(--ink); }
+    sup.fn {
+      cursor: help; font-size: .62em; font-weight: 600; line-height: 0;
+      font-family: 'Inter', system-ui, sans-serif; color: var(--dim); padding: 0 1px;
+      transition: color .2s ease;
+    }
+    sup.fn:hover { color: var(--ink); text-decoration: underline; }
+    #tip {
+      position: fixed; z-index: 999; display: none; max-width: 340px;
+      background: #fff; color: var(--ink); border: 1px solid var(--line); border-radius: 10px;
+      padding: 13px 15px; box-shadow: 0 10px 34px rgba(0,0,0,.13);
+      font-family: 'Inter', system-ui, sans-serif; font-size: 12.5px; line-height: 1.55;
+    }
+    #tip .t { display: block; margin-bottom: 5px; color: var(--dim); font-size: 10.5px;
+      letter-spacing: .18em; text-transform: uppercase; }
+    #tip em { font-style: italic; }
+    #tip a { color: var(--dim); }
+    #tip a:hover { color: var(--ink); }
+    .tglink { text-align: center; margin: 52px 0 4px; }
+    .tglink a { display: inline-flex; align-items: center; justify-content: center;
+      width: 46px; height: 46px; border: 1px solid var(--line); border-radius: 50%;
+      color: var(--ink); transition: color .2s ease, border-color .2s ease; }
+    .tglink a:hover { color: var(--dim); border-color: var(--dim); }
+    .tglink svg { width: 20px; height: 20px; fill: currentColor; }
+    @media (max-width: 600px) {
+      main h2 { margin-top: 52px; }
+      html, body { overflow-x: hidden; }
+    }
+  </style>
+  <style>
+    /* элементы статьи: паттерны раздела (ptsr-obshchestvo — плашки/таблица/h3/aside, lyubit-pisat — списки) */
+    main h3 {
+      margin: 48px 0 14px;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic; font-weight: 400;
+      font-size: clamp(21px, 2.6vw, 26px); line-height: 1.15; scroll-margin-top: 90px;
+    }
+    main aside {
+      margin: 28px 0; padding: 2px 0 2px 24px; border-left: 1px solid var(--ink);
+      font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: 20px; line-height: 1.5; color: #555;
+    }
+    main p.note { font-size: 14.5px; color: #555; }
+    .concl { margin: 30px 0; padding: 20px 22px; background: #f6f6f2; border-radius: 10px; font-size: 15px; line-height: 1.65; }
+    .concl p { margin: 0 0 10px; }
+    .concl p:last-child { margin-bottom: 0; }
+    .box-label {
+      font-family: 'Inter', system-ui, sans-serif; font-weight: 600; font-size: 10px;
+      letter-spacing: 0.22em; text-transform: uppercase; color: var(--ink); margin-bottom: 12px;
+    }
+    .lensgrid, .statgrid, .h0grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin: 30px 0; }
+    .lens, .h0 { background: #f6f6f2; border-radius: 10px; padding: 20px 22px; font-size: 15px; line-height: 1.65; }
+    .lens .lt {
+      display: block; font-family: 'Inter', system-ui, sans-serif; font-weight: 600; font-size: 10px;
+      letter-spacing: 0.22em; text-transform: uppercase; color: var(--dim); margin-bottom: 10px;
+    }
+    .lens .lh {
+      display: block; font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 400;
+      font-size: 23px; line-height: 1.15; margin-bottom: 8px;
+    }
+    .lens p, .h0 p { margin: 0; color: #2a2a28; }
+    .h0 strong { display: block; margin-bottom: 6px; }
+    .stat { padding: 4px 2px; }
+    .stat-num {
+      font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 300;
+      font-size: clamp(32px, 4.4vw, 42px); line-height: 1.05; margin-bottom: 8px;
+    }
+    .stat-desc { font-size: 14px; line-height: 1.55; color: #555; }
+    main ul { list-style: none; margin: 0 0 20px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+    main li { padding-left: 20px; position: relative; }
+    main li::before { content: ''; position: absolute; left: 0; top: 0.68em; width: 5px; height: 5px; border-radius: 50%; background: var(--ink); }
+    main table { border-collapse: collapse; width: 100%; font-size: 12.5px; margin: 26px 0; }
+    main th { text-align: left; font-weight: 600; font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--dim); border-bottom: 1px solid var(--ink); padding: 8px 10px; font-family: 'Inter', system-ui, sans-serif; }
+    main td { border-bottom: 1px solid var(--line); padding: 10px; vertical-align: top; line-height: 1.55; }
+    figure.scheme { margin: 44px 0; }
+    .scheme-tag {
+      font-family: 'Inter', system-ui, sans-serif; font-weight: 600; font-size: 10px;
+      letter-spacing: 0.22em; text-transform: uppercase; color: var(--dim); margin-bottom: 8px;
+    }
+    .scheme-title {
+      font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 400;
+      font-size: 23px; line-height: 1.2; margin-bottom: 16px;
+    }
+    figure.scheme svg { display: block; width: 100%; height: auto; }
+    .illcap { font-size: 14px; font-style: italic; line-height: 1.55; color: #555; text-align: center; margin: -28px auto 36px; max-width: 560px; }
+    @media (min-width: 1000px) {
+      figure.scheme { width: 920px; margin-left: calc(50% - 460px); }
+    }
+    @media (max-width: 999px) {
+      figure.scheme { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      figure.scheme svg { min-width: 920px; }
+    }
+    @media (max-width: 600px) {
+      main h3 { margin-top: 40px; }
+      .lensgrid, .statgrid, .h0grid { grid-template-columns: 1fr; }
+      main table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    }
+  </style>
+  <script src="/assets/consent.js" defer></script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Куда мы идём (и кому туда идти)?",
+  "description": "Куда движется мир в 2026 году — и какая у него «эволюционная цель»?",
+  "url": "https://antiosov.ru/nonfiction/kuda-my-idem/",
+  "mainEntityOfPage": "https://antiosov.ru/nonfiction/kuda-my-idem/",
+  "image": "https://antiosov.ru/nonfiction/kuda-my-idem/cover.jpg",
+  "inLanguage": "ru",
+  "wordCount": 2658,
+  "author": {
+    "@type": "Person",
+    "@id": "https://antiosov.ru/#person",
+    "name": "Дмитрий Антиосов",
+    "url": "https://antiosov.ru/"
+  },
+  "publisher": {
+    "@type": "Person",
+    "@id": "https://antiosov.ru/#person",
+    "name": "Дмитрий Антиосов",
+    "url": "https://antiosov.ru/"
+  }
+}
+  </script>
+</head>
+<body>
+  <div class="top r"><a href="/nonfiction/">нон-фикшн</a><span class="sep">·</span><a href="/">антиосов</a></div>
+  <header class="hero">
+    <div class="cover r" style="--i:0"><img src="cover.jpg" alt="Кто мы, откуда, куда мы идём? — обложка статьи"></div>
+    <h1 class="r" style="--i:1">Куда мы идём (и кому туда идти)?</h1>
+  </header>
+  <main>
+<h2 class="r">Предисловие</h2>
+<aside class="r">
+        Идёт человек и думает,<br>
+        Что думает он - хз.<br>
+        Вот так динозавры и умерли<br>
+        От гриппа и орз..
+      </aside>
+<p>
+        Делал тут одно исследование, зацепил тему эволюции общества (Спенсера там, Лумана), и по ставшей хорошей традицией в виде побочки нашел что-то интересненькое для статьи. Писать буду максимально просто, и этому даже есть адекватная причина, кроме моего невежества: академический язык здорово прячет тревогу за словами типа «дисфункция» и «транзакционные издержки». А тревога есть, да? Повседневность как будто тихо сменила правила прямо посреди дороги. Вроде никто не отменял ни семью, ни чтение длинных книг, ни труд — но всё это вдруг стало требовать каких-то ненормальных усилий и оплачиваться с большой скидкой. Как прогноз погоды в яндексе: все отлично, мы бежим к светлому будущему, но ощущается как п*здец.
+      </p>
+<p>
+        Вот и захотелось посмотреть, куда все катится, почему телега так скрипит и, главное, что с этим происходит на уровне обычного человека, семьи и ближнего круга.
+      </p>
+<h2 class="r">TL;DR</h2>
+<p>
+<strong>Вопрос.</strong> Куда движется мир в 2026 году — и какая у него «эволюционная цель»?
+        </p>
+<p>
+<strong>Главный вывод.</strong> Встроенного навигатора с «хэппи-эндом» у истории нет. То, что называют целью, рождается на стыке двух сил: <em>аттрактора</em> (куда систему сносит инерцией технологий, денег и конкуренции) и <em>волевой миссии</em> (куда живые люди сознательно поворачивают). Сегодня главный дефицит — не вычисления и не энергия, а <strong>сам человек</strong>: его способность глубоко думать, выдерживать трение в живых отношениях и нести ответственность дольше, чем до конца квартала.
+        </p>
+<p>
+<strong>Хорошая новость.</strong> Сценарии могут быть разные, а вот 80% опор для каждого — совпадают. Поэтому можно выделить для себя несколько безошибочных векторов и применить в жизни.
+        </p>
+<hr>
+<h2 class="r">1. Четыре линзы</h2>
+<p>
+        Половина споров о будущем начинается из-за того, что собеседники кладут в одно слово «цель» совершенно разные смыслы. Чтобы не превращать всё в кашу, здесь использованы четыре линзы, опирающиеся на разные традиции социальной мысли.
+      </p>
+<p class="note">
+        (Напомню, что, да, я собирал аналитику нейронкой, в данном случае Neon на максимальном думании, и настойчиво рекомендую использовать эту статью не как гарантированный ответ, а как топливо для хороших вопросов).
+      </p>
+<div class="lensgrid">
+<div class="lens r"><span class="lt">Линза А · системная</span><strong class="lh">Аттрактор и длинные циклы</strong><p>У общества нет «директора», но сложную систему стягивает в определённые лунки под действием технологий, энергии и конкуренции (Кондратьев, Валлерстайн, Турчин, Далио). Это то, куда катится само собой.</p></div>
+<div class="lens r"><span class="lt">Линза Б · антропологическая</span><strong class="lh">Ум, близость и семья</strong><p>Эмпирический срез того, что происходит прямо сейчас с вниманием, навыками взрослых, свиданиями, браком и ИИ-компаньонами (ОЭСР, Microsoft Research, MIT Media Lab, IFS, Common Sense Media, Folk &amp; Dunn).</p></div>
+<div class="lens r"><span class="lt">Линза В · волевая</span><strong class="lh">Осознанная миссия</strong><p>Направление, которое люди выбирают сознательно, вопреки инерции: расширение реальных свобод (Сен), рамки биосферы (Моисеев, Раворт), низовое самоуправление (Остром), обновление институтов (Аджемоглу, Щедровицкий).</p></div>
+<div class="lens r"><span class="lt">Линза Г · «вы не правы»</span><strong class="lh">Анти-телеология</strong><p>Критика самой постановки вопроса. Карл Поппер предупреждал, что единая «цель истории» ведёт к диктату; Никлас Луман считал, что у общества нет центра — экономика, право, политика и медиа крутят каждый своё кино.</p></div>
+</div>
+<div class="concl r"><div class="box-label">Методологическое правило</div>
+<p>
+<strong>Инерцию системы (линза А) нельзя выдавать за человеческое желание (линза В)</strong> — и наоборот. А свежие западные опросы о когниции и отношениях (линза Б) нельзя механически натягивать на весь мир как универсальный приговор: это ранние сигналы тренда, а не финальный диагноз.
+        </p>
+</div>
+<hr>
+<h2 class="r">2. Полтора века за пять минут</h2>
+<p>
+        Если сжать последние сто пятьдесят лет в одну историю, становится видно, как менялся сам масштаб координации. Конец XIX века жил верой в линейный прогресс, пар и империи: экономика уже стала мировой, а политика оставалась имперской. Накопленное напряжение в сочетании с дипломатическим сбоем 1914 года закончилось первой большой катастрофой.
+      </p>
+<p>
+        Первая половина XX века прошла в схватке «больших проектов», обещавших переделать и общество, и человека. После 1945 года мир застыл в биполярной конструкции двух блоков — с космосом, атомом, социальным государством и ядерным сдерживанием. В 1991-м казалось, что «история закончилась» и всё сольётся в единый удобный рынок без границ. Но к 2020-м глобальный капитал упёрся в усталость национальных обществ — классическое «двойное движение» Карла Поланьи: когда рынок слишком далеко убегает от людей, общество включает защитный тормоз (протекционизм, суверенитет, возврат государства).
+      </p>
+<p>
+        Хорошо этот сдвиг виден на энергетике 2026 года. Идеологическая и бюрократическая «зелёная» оболочка заметно отступила: в марте 2026 года в ЕС вступила в силу директива Omnibus I (EU) 2026/470, которая резко сузила круг обязательной ESG-отчётности (выведя из-под неё около 80% прежних компаний) и сняла с корпораций юридическую обязанность принимать планы климатического перехода. Параллельно мировые инвестиции в уголь подскочили до максимума с 2012 года — 180 млрд долларов, почти 70% приходится на Китай. И всё же по оценке МЭА на 2026 год из <strong>3,4 трлн долларов</strong> глобальных энергоинвестиций примерно <strong>2,2 трлн</strong> идёт в возобновляемую генерацию, атом, сети и накопители — против примерно 1,2 трлн в нефть, газ и уголь.
+      </p>
+<hr>
+<h2 class="r">3. Разрыв адаптации</h2>
+<p>
+        Ещё в 1922 году социолог Уильям Огборн назвал это <em>культурным отставанием</em>. Проще говоря — <strong>рассинхрон скоростей</strong>. Технологии, алгоритмы и рынки успевают перевернуть повседневность за пять–десять лет. Теперь даже быстрей. А человеческая психика, модель семьи, школьные привычки, мораль и доверие перестраиваются поколениями.
+      </p>
+<p>
+        Когда щель между сложностью среды и способностью людей её переваривать становится слишком широкой, старые инструкции перестают работать разом. Именно отсюда берётся то самое бытовое чувство, что «сломалось всё одновременно» — хотя на деле просто разъехались скорости.
+      </p>
+<figure class="scheme r">
+<div class="scheme-tag">Схема 1 · механизм сбоя</div>
+<div class="scheme-title">Разрыв адаптации: как разные скорости выводят систему к развилке</div>
+<svg viewBox="0 0 920 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Схема разрыва адаптации между скоростью технологий и скоростью человека">
+<defs>
+<marker id="arInk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+<path d="M 0 1 L 10 5 L 0 9 z" fill="#0a0a0a" /></path>
+</marker>
+<marker id="arGar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+<path d="M 0 1 L 10 5 L 0 9 z" fill="#0a0a0a" /></path>
+</marker>
+</defs>
+<text x="22" y="34" font-family="sans-serif" font-size="11" font-weight="700" fill="#888888" letter-spacing="0.8">СКОРОСТЬ СРЕДЫ</text>
+<rect x="22" y="44" width="332" height="52" rx="3" fill="#0a0a0a" /></rect>
+<text x="40" y="67" font-family="sans-serif" font-size="13.5" font-weight="700" fill="#ffffff">Технологии, ИИ, рынки, ленты</text>
+<text x="40" y="84" font-family="sans-serif" font-size="11.2" fill="#e6e6e6">Обновление каждые 5–10 лет</text>
+<text x="22" y="148" font-family="sans-serif" font-size="11" font-weight="700" fill="#888888" letter-spacing="0.8">СКОРОСТЬ ЧЕЛОВЕКА</text>
+<rect x="22" y="158" width="212" height="52" rx="3" fill="#f6f6f2" stroke="#0a0a0a" stroke-width="1.5" /></rect>
+<text x="38" y="181" font-family="sans-serif" font-size="13" font-weight="700" fill="#0a0a0a">Психика, семья, школа</text>
+<text x="38" y="198" font-family="sans-serif" font-size="11" fill="#888888">Обновление поколениями</text>
+<path d="M 239 184 L 352 184" stroke="#0a0a0a" stroke-width="1.8" stroke-dasharray="5,4" /></path>
+<text x="295" y="175" text-anchor="middle" font-family="sans-serif" font-size="10.2" font-weight="700" fill="#0a0a0a">ОТСТАВАНИЕ</text>
+<line x1="358" y1="70" x2="430" y2="118" stroke="#0a0a0a" stroke-width="2" marker-end="url(#arGar)" /></line>
+<line x1="358" y1="184" x2="430" y2="136" stroke="#0a0a0a" stroke-width="2" marker-end="url(#arInk)" /></line>
+<rect x="436" y="80" width="186" height="94" rx="3" fill="#f6f6f2" stroke="#0a0a0a" stroke-width="2" /></rect>
+<text x="529" y="113" text-anchor="middle" font-family="'PT Serif', Georgia, serif" font-size="15.5" font-weight="700" fill="#0a0a0a">Разрыв</text>
+<text x="529" y="133" text-anchor="middle" font-family="'PT Serif', Georgia, serif" font-size="15.5" font-weight="700" fill="#0a0a0a">адаптации</text>
+<text x="529" y="156" text-anchor="middle" font-family="sans-serif" font-size="10.5" fill="#2a2a28">старые правила буксуют</text>
+<line x1="622" y1="110" x2="684" y2="74" stroke="#0a0a0a" stroke-width="2" marker-end="url(#arInk)" /></line>
+<line x1="622" y1="144" x2="684" y2="180" stroke="#0a0a0a" stroke-width="2" marker-end="url(#arGar)" /></line>
+<rect x="692" y="34" width="206" height="78" rx="3" fill="#ffffff" stroke="#0a0a0a" stroke-width="1.6" /></rect>
+<text x="795" y="59" text-anchor="middle" font-family="sans-serif" font-size="12.5" font-weight="700" fill="#0a0a0a">Ветка А: Обновление</text>
+<text x="795" y="79" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#2a2a28">новые правила, живое доверие,</text>
+<text x="795" y="96" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#2a2a28">защита детства и ума</text>
+<rect x="692" y="142" width="206" height="78" rx="3" fill="#f6f6f2" stroke="#0a0a0a" stroke-width="1.6" stroke-dasharray="5,3" /></rect>
+<text x="795" y="167" text-anchor="middle" font-family="sans-serif" font-size="12.5" font-weight="700" fill="#0a0a0a">Ветка Б: Застревание</text>
+<text x="795" y="187" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#2a2a28">рента, усталость, атомизация,</text>
+<text x="795" y="204" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#2a2a28">жизнь «на автопилоте»</text>
+<text x="460" y="244" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#888888">В точке нестабильности (бифуркации) роль малых групп и локальных договорённостей резко вырастает (И. Пригожин).</text>
+</svg>
+<p class="illcap">Разрыв адаптации необязательно запускает мгновенный обвал — чаще он ощущается как затяжная усталость среды, в которой старые способы жить уже не держат сложность, а новые ещё не собрались.</p>
+</figure>
+<img class="ill r" src="pooh.jpg" alt="Авторская иллюстрация: медвежонок и поросёнок идут под веткой с тёмно-гранатовыми листьями">
+<p class="illcap">Разговор на ходу: куда мы вообще идём — и стоит ли по дороге терять друг друга?</p>
+<hr>
+<h2 class="r">4. Главный дефицит века — субъект</h2>
+<p>
+        Слово «субъект» часто затаскивают на презентации, а смысл у него предельно земной. Чтобы большая цель вообще могла существовать не на бумаге, нужен кто-то живой, у кого есть три хрупких ресурса: <strong>свой ум</strong>, <strong>навык быть рядом с другим человеком</strong> и <strong>ответственность длиннее квартального отчёта</strong>. Вот с этими тремя ресурсами сейчас и происходит главная история.
+      </p>
+<div class="statgrid">
+<div class="stat r"><div class="stat-num">26% / 29%</div><div class="stat-desc">взрослых (16–65 лет) в странах ОЭСР на нижних уровнях грамотности (26%) и адаптивного решения задач (29%); 25% — по счёту</div></div>
+<div class="stat r"><div class="stat-num">319 / 936</div><div class="stat-desc">работников знаний и реальных кейсов: выше доверие к ответам ИИ — ниже собственные усилия на критическое мышление</div></div>
+<div class="stat r"><div class="stat-num">31% / 86%</div><div class="stat-desc">лишь 31% молодых взрослых в США активно ходят на свидания (26% женщин, 36% мужчин), хотя 86% ожидают или допускают брак</div></div>
+<div class="stat r"><div class="stat-num">52% / 80%</div><div class="stat-desc">подростков США регулярно общаются с ИИ-компаньонами (72% пробовали); при этом 80% всё ещё проводят больше времени с живыми друзьями</div></div>
+</div>
+<h3 class="r">Усталость ума и «когнитивный долг»</h3>
+<p>
+        Биология мозга за двадцать лет не сломалась. В отчёте ОЭСР PIAAC (декабрь 2024) почти каждый пятый взрослый в развитых странах оказывается на низком уровне сразу во всех трёх базовых навыках, а на верхних уровнях грамотности остаётся лишь около 12%. Более внятное объяснение — не «глупеющие люди», а <em>среда</em>: уведомления, клиповые ленты и бесконечное переключение не дают мысли уйти в глубину и осесть в памяти.
+      </p>
+<p>
+        Генеративный ИИ в эту яму ложится как усилитель неравенства. Исследование Microsoft Research и Университета Карнеги — Меллона (CHI 2025) зафиксировало любопытную развилку: <em>чем выше уверенность в самой модели, тем меньше человек проверяет её ответы</em>; и наоборот, уверенность в собственной голове заставляет приглядываться к результату строже. Четырёхмесячная работа команды MIT Media Lab (Kosmyna et al., 2025) назвала эффект <strong>накоплением когнитивного долга</strong>: те, кто с нуля опирался на языковую модель при письме эссе, на всём протяжении эксперимента уступали контрольным группам на нейронном, языковом и поведенческом уровнях.
+      </p>
+<h3 class="r">«Рецессия отношений» и удобные ИИ-собеседники</h3>
+<p>
+        Разговоры про демографию часто сводятся к деньгам и квартирам, хотя под ними лежит слой глубже — людям стало трудно выдерживать живой контакт. В свежем обзоре <em>State of Our Unions 2026</em> (IFS и Wheatley Institute) 51% молодых взрослых в США говорят, что хотят начать отношения, и 86% либо точно собираются вступить в брак (61%), либо этого не исключают (25%) — но регулярно ходят на свидания лишь 31%.
+      </p>
+<p>
+        И ровно в этот зазор залетают с двух ног ИИ-компаньоны — а чуть позже и социальные роботы. По опросу Common Sense Media (июль 2025), 72% американских подростков 13–17 лет хотя бы раз пробовали ИИ-компаньона, 52% общаются с ним минимум несколько раз в месяц, а примерно каждый третий использует такие платформы для дружбы, ролевых игр или романтики; треть пользователей уже обсуждали важные темы с чат-ботом вместо живого человека. Парадокс в том, что в короткой перспективе бот действительно снимает острую тоску. Но опубликованное в марте 2026 года в <em>Psychological Science</em> исследование Folk &amp; Dunn показывает обратную петлю: одиночество толкает людей к чат-боту, а регулярное обращение к нему за компанией со временем способно <em>усиливать</em> субъективное чувство одиночества.
+      </p>
+<p>
+        Причина проста и человечески понятна. Алгоритмический собеседник никогда не устаёт, доступен в три ночи и склонен поддакивать. На его фоне живой человек с плохим настроением, границами и встречными вопросами начинает казаться «слишком дорогим». Беда в том, что именно семья и близкая дружба — единственный настоящий тренажёр, где человек учится договариваться с неидеальным Другим и думать горизонтом хотя бы на десять–двадцать лет.
+      </p>
+<div class="concl r"><div class="box-label">Проверка на трезвость</div>
+<p>
+          Эти цифры не означают, что «все пропало». В том же опросе Common Sense Media <strong>80% подростков</strong> говорят, что всё равно проводят больше времени с живыми друзьями, чем с ИИ.
+        </p>
+</div>
+<h3 class="r">Когда выдыхаются и «внизу», и «наверху»</h3>
+<p>
+        Если бы усталость касалась только массового уровня, ситуацию ещё можно было бы тянуть сверху. Но наверху работают свои сбои: перепроизводство конкурирующих элит (Пётр Турчин), отбор идет по мастерству медиа-картинки, отрыв мобильного капитала от судьбы конкретного места — и ровно такой же аутсорсинг мышления, только не в бесплатный чат-бот, а в консалтинговые слайды и ИИ-дайджесты. В логике Никласа Лумана и Дэниела Шмахтенбергера («ловушка Молоха») каждая подсистема оптимизирует свой кусок выгоды: рынок — квартальную прибыль, соцсеть — секунды внимания, государство — перевес над соседом. А за общий счёт платит человек.
+      </p>
+<img class="ill r" src="vityaz.jpg" alt="Авторская иллюстрация «Витязь на распутье»: богатырь на белом коне с тёмно-гранатовым копьём перед камнем в степи под гранатовыми облаками">
+<p class="illcap">Витязь на распутье (по мотивам В. Васнецова, 1882). В эпоху перемен вопрос стоит не «как не ошибиться», а «кто едет дальше».</p>
+<hr>
+<h2 class="r">5. И что потом?</h2>
+<p>
+        Тут обычно спрашивают: ну хорошо, если единой цели нет и все тянут одеяло на себя — значит, всё копится, копится, а потом бабахнет? Короткий ответ: <strong>«финала истории» нет, но предел прочности материала есть</strong>. Скрытый долг — финансовый, демографический, когнитивный, экологический — не обязательно взрывается разом. В истории сложных систем накопление разрешается одним из четырёх способов:
+      </p>
+<div class="h0grid">
+<div class="h0 r"><strong>1. Каскадный сбой</strong><p>Сцепка из нескольких кризисов разом (долг + энергия + политический раскол + сбой сетей). Система сбрасывает лишнюю сложность и упрощается.</p></div>
+<div class="h0 r"><strong>2. «Шоковый Левиафан»</strong><p>Пока не грянет гром, игроки не договариваются. После крупного шока силой собирают жёсткие новые правила (так ООН и Бреттон-Вудс появились лишь после 1945 года).</p></div>
+<div class="h0 r"><strong>3. Ползучая «византизация»</strong><p>Никакого взрыва вообще: десятилетия хронического полукризиса, ветшания инфраструктуры и тихого сжатия амбиций, смазанные дешёвым цифровым комфортом.</p></div>
+<div class="h0 r"><strong>4. Окно для Ветки А</strong><p>Кризис ломает монополию старых рентных групп, блокировавших перемены. Впервые за долгое время здоровые институты оказываются единственным способом выжить.</p></div>
+</div>
+<figure class="scheme r">
+<div class="scheme-tag">Схема 2 · кризис субъекта</div>
+<div class="scheme-title">Три сценария на 2026–2040 гг.: кто остаётся носителем цели?</div>
+<svg viewBox="0 0 920 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Кризис субъекта и три сценария 2026–2040">
+<defs>
+<marker id="sInk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#2a2a28" /></path></marker>
+<marker id="sGar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#0a0a0a" /></path></marker>
+</defs>
+<text x="132" y="24" text-anchor="middle" font-family="sans-serif" font-size="10.8" font-weight="700" fill="#888888">ДАВЛЕНИЕ</text>
+<rect x="20" y="38" width="224" height="66" rx="3" fill="#ffffff" stroke="#0a0a0a" stroke-width="1.4" /></rect>
+<text x="132" y="65" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="#0a0a0a">Когнитивный долг</text>
+<text x="132" y="84" text-anchor="middle" font-family="sans-serif" font-size="10.6" fill="#888888">ленты, аутсорсинг мысли в ИИ</text>
+<rect x="20" y="120" width="224" height="66" rx="3" fill="#f6f6f2" stroke="#0a0a0a" stroke-width="1.4" /></rect>
+<text x="132" y="147" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="#0a0a0a">Рецессия отношений</text>
+<text x="132" y="166" text-anchor="middle" font-family="sans-serif" font-size="10.6" fill="#2a2a28">атомизация, ИИ-компаньоны</text>
+<rect x="20" y="202" width="224" height="66" rx="3" fill="#ffffff" stroke="#0a0a0a" stroke-width="1.4" /></rect>
+<text x="132" y="229" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="#0a0a0a">Эрозия элит</text>
+<text x="132" y="248" text-anchor="middle" font-family="sans-serif" font-size="10.6" fill="#888888">короткие KPI, рента без цены</text>
+<line x1="244" y1="71" x2="310" y2="140" stroke="#2a2a28" stroke-width="1.7" marker-end="url(#sInk)" /></line>
+<line x1="244" y1="153" x2="310" y2="153" stroke="#0a0a0a" stroke-width="1.7" marker-end="url(#sGar)" /></line>
+<line x1="244" y1="235" x2="310" y2="166" stroke="#2a2a28" stroke-width="1.7" marker-end="url(#sInk)" /></line>
+<rect x="316" y="96" width="194" height="114" rx="4" fill="#0a0a0a" /></rect>
+<text x="413" y="130" text-anchor="middle" font-family="'PT Serif', Georgia, serif" font-size="14.5" font-weight="700" fill="#ffffff">Кризис</text>
+<text x="413" y="150" text-anchor="middle" font-family="'PT Serif', Georgia, serif" font-size="14.5" font-weight="700" fill="#ffffff">субъекта</text>
+<text x="413" y="177" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="600" fill="#e6e6e6">«Кому ставить цель?»</text>
+<text x="748" y="24" text-anchor="middle" font-family="sans-serif" font-size="10.8" font-weight="700" fill="#888888">ТРИ ОТВЕТА ВРЕМЕНИ</text>
+<line x1="510" y1="126" x2="586" y2="71" stroke="#2a2a28" stroke-width="1.8" marker-end="url(#sInk)" /></line>
+<rect x="594" y="34" width="306" height="74" rx="3" fill="#ffffff" stroke="#0a0a0a" stroke-width="1.5" /></rect>
+<text x="747" y="57" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="#0a0a0a">1. Когнитивная кастовость</text>
+<text x="747" y="76" text-anchor="middle" font-family="sans-serif" font-size="10.6" fill="#2a2a28">узкое думающее ядро (живые семьи, ИИ как усилитель)</text>
+<text x="747" y="92" text-anchor="middle" font-family="sans-serif" font-size="10.6" fill="#2a2a28">отделяется от большинства в цифровом комфорте</text>
+<line x1="510" y1="153" x2="586" y2="153" stroke="#0a0a0a" stroke-width="1.8" marker-end="url(#sGar)" /></line>
+<rect x="594" y="116" width="306" height="74" rx="3" fill="#f6f6f2" stroke="#0a0a0a" stroke-width="1.5" stroke-dasharray="5,3" /></rect>
+<text x="747" y="139" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="#0a0a0a">2. Постсубъектный автопилот</text>
+<text x="747" y="158" text-anchor="middle" font-family="sans-serif" font-size="10.6" fill="#2a2a28">слабеют и элиты, и массы; траекторию диктует</text>
+<text x="747" y="174" text-anchor="middle" font-family="sans-serif" font-size="10.6" fill="#2a2a28">оптимизация рынков и автономных агентов</text>
+<line x1="510" y1="180" x2="586" y2="235" stroke="#0a0a0a" stroke-width="2.1" marker-end="url(#sGar)" /></line>
+<rect x="594" y="198" width="306" height="74" rx="3" fill="#ffffff" stroke="#0a0a0a" stroke-width="2" /></rect>
+<text x="747" y="221" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="#0a0a0a">3. Антропологический ответ</text>
+<text x="747" y="240" text-anchor="middle" font-family="sans-serif" font-size="10.6" fill="#2a2a28">целью становится сам живой человек: когнитивная</text>
+<text x="747" y="256" text-anchor="middle" font-family="sans-serif" font-size="10.6" fill="#2a2a28">гигиена, сократический ИИ, семья и малые сети</text>
+<text x="460" y="296" text-anchor="middle" font-family="sans-serif" font-size="10.8" fill="#888888">Технологии не гарантируют общего блага без институтов, защищающих человеческую субъектность (Д. Аджемоглу, С. Джонсон).</text>
+</svg>
+<p class="illcap">Впервые в истории спор о прогрессе упирается не в машины и не в ресурсы, а в воспроизводство самого субъекта, способного хотеть чего-то на горизонте десятилетий.</p>
+</figure>
+<hr>
+<h2 class="r">6. Две дороги — и вдруг оптимизм</h2>
+<p>
+        Если смотреть только на геополитические карты, легко скатиться в уныние. Но у истории есть две поправки, которые возвращают почву под ноги.
+      </p>
+<p>
+        Первая: <strong>Ветка А и Ветка Б почти никогда не побеждают на сто процентов сразу.</strong> Они всегда живут бок о бок — в соседних подъездах, школах, цехах и городах. Вторая: даже в самые вязкие эпохи ясный ум, ремесло и достоинство не испарялись — они пережидали шторм в защищённых микросредах (крепких семьях, цехах, кругах доверия, описанных Элинор Остром), которые поддерживали человеческую нормальность и позже становились точками роста.
+      </p>
+<p>
+        А если разложить действия по полочкам, выясняется самое приятное: <strong>примерно 70–80% разумных шагов полностью совпадают для обеих веток</strong> — и для обновления, и для застоя. Угадывать курс мировых центров на десять лет вперёд для этого не требуется.
+      </p>
+<figure class="scheme r">
+<div class="scheme-tag">Схема 3 · стратегия без сожалений</div>
+<div class="scheme-title">Общее ядро опор (70–80% совпадения) работает при любом исходе</div>
+<svg viewBox="0 0 920 264" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Общее ядро практик для Ветки А и Ветки Б">
+<defs>
+<marker id="oInk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#0a0a0a" /></path></marker>
+<marker id="oGar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#0a0a0a" /></path></marker>
+</defs>
+<rect x="20" y="20" width="330" height="222" rx="4" fill="#0a0a0a" /></rect>
+<text x="185" y="54" text-anchor="middle" font-family="'PT Serif', Georgia, serif" font-size="16" font-weight="700" fill="#ffffff">Общее ядро</text>
+<text x="185" y="74" text-anchor="middle" font-family="sans-serif" font-size="10.5" fill="#e6e6e6" letter-spacing="0.6">СОВПАДАЕТ В ОБОИХ СЦЕНАРИЯХ</text>
+<rect x="38" y="92" width="294" height="38" rx="3" fill="rgba(255,255,255,0.14)" /></rect>
+<text x="185" y="115" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="600" fill="#ffffff">Ясный ум + ИИ как оппонент</text>
+<rect x="38" y="140" width="294" height="38" rx="3" fill="rgba(255,255,255,0.14)" /></rect>
+<text x="185" y="163" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="600" fill="#ffffff">Тёплая семья и защита детства</text>
+<rect x="38" y="188" width="294" height="38" rx="3" fill="rgba(255,255,255,0.14)" /></rect>
+<text x="185" y="211" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="600" fill="#ffffff">Свой круг: 15–30 живых людей</text>
+<path d="M 350 104 Q 418 74 484 74" fill="none" stroke="#0a0a0a" stroke-width="2" marker-end="url(#oInk)" /></path>
+<path d="M 350 162 Q 418 192 484 192" fill="none" stroke="#0a0a0a" stroke-width="2" marker-end="url(#oGar)" /></path>
+<text x="418" y="65" text-anchor="middle" font-family="sans-serif" font-size="10.2" font-weight="700" fill="#0a0a0a">Ветка А</text>
+<text x="418" y="207" text-anchor="middle" font-family="sans-serif" font-size="10.2" font-weight="700" fill="#0a0a0a">Ветка Б</text>
+<rect x="492" y="20" width="408" height="104" rx="4" fill="#ffffff" stroke="#0a0a0a" stroke-width="1.6" /></rect>
+<text x="696" y="48" text-anchor="middle" font-family="'PT Serif', Georgia, serif" font-size="15" font-weight="700" fill="#0a0a0a">Авангард обновления</text>
+<text x="696" y="72" text-anchor="middle" font-family="sans-serif" font-size="11.4" fill="#2a2a28">зрелые навыки кооперации и локальные правила</text>
+<text x="696" y="90" text-anchor="middle" font-family="sans-serif" font-size="11.4" fill="#2a2a28">становятся фундаментом нового договора;</text>
+<text x="696" y="108" text-anchor="middle" font-family="sans-serif" font-size="11.4" font-weight="700" fill="#0a0a0a">дети входят в будущее свободными субъектами</text>
+<rect x="492" y="140" width="408" height="104" rx="4" fill="#f6f6f2" stroke="#0a0a0a" stroke-width="1.6" /></rect>
+<text x="696" y="168" text-anchor="middle" font-family="'PT Serif', Georgia, serif" font-size="15" font-weight="700" fill="#0a0a0a">«Остров нормальности»</text>
+<text x="696" y="192" text-anchor="middle" font-family="sans-serif" font-size="11.4" fill="#2a2a28">редкий спокойный ум даёт устойчивый доход,</text>
+<text x="696" y="210" text-anchor="middle" font-family="sans-serif" font-size="11.4" fill="#2a2a28">семья и ближний круг берегут психику и тепло,</text>
+<text x="696" y="228" text-anchor="middle" font-family="sans-serif" font-size="11.4" font-weight="700" fill="#0a0a0a">сохраняя силы до нового окна возможностей</text>
+</svg>
+<p class="illcap">Логика простая: вложение в собственную голову, тёплый дом и круг доверия не «сгорает» ни при каком повороте большой политики.</p>
+</figure>
+<hr>
+<h2 class="r">7. Свои помогают держаться</h2>
+<p>
+        Ниже — привычки, которые выглядят как что-то просто хорошее, но на самом деле являются жизненно-важной необходимостью. Такие вот времена.
+      </p>
+<h3 class="r">Личность:</h3>
+<ul>
+<li><strong>Право первой мысли.</strong> При работе с нейросетью сначала складывается собственный набросок или гипотеза — и только потом ИИ подключается как строгий оппонент, помогающий увидеть пробелы и альтернативы, не подменяя живое размышление.</li>
+<li><strong>Тихий час.</strong> Цельная книга, прогулка без наушников, полтора–два часа одной задачи без всплывающих окон — не мода на «цифровой детокс». Это способ не потерять способность думать вдолгую.</li>
+<li><strong>Спокойный ум.</strong> Когда вокруг шум и спешка, умение спокойно разобраться в сложном, проверить факты и сдержать слово становится дефицитным и высоко ценимым качеством.</li>
+<li><strong>Профессия на 2+ опорах.</strong> Не сводить весь доход и смысл к одной узкой функции или одной платформе — сочетать владение цифровыми инструментами с ролями живой ответственности (учить, лечить, строить, чинить, соединять людей).</li>
+<li><strong>Дозировать яд.</strong> Отказ от бесконечного чтения новостей, на которые нет реального рычага, сохраняет силы для тех мест, где от человека действительно что-то зависит.</li>
+</ul>
+<h3 class="r">Семья: защищать детство, тепло и союз поколений</h3>
+<ul>
+<li><strong>Право на несовершенство.</strong> В тёплом доме не соревнуются с безупречной вежливостью чат-ботов — здесь учатся мириться после усталого спора, слушать и оставаться рядом, когда нелегко.</li>
+<li><strong>Меньше цифры детям.</strong> Поздний доступ к смартфону, отказ от подмены живой дружбы ИИ-собеседниками, разговоры за общим столом и совместные дела остаются самой надёжной защитой детской психики.</li>
+<li><strong>Домашнее образование.</strong> Когда школа не поспевает за скоростью века, семья поддерживает в ребёнке не страх перед ошибкой, а любопытство, движение, труд руками и простой человеческий кодекс.</li>
+<li><strong>Связь поколений.</strong> Участие бабушек и дедушек снимает хроническое выгорание с родителей и дарит детям редкий опыт неэкранного тепла и семейной памяти.</li>
+<li><strong>Бытовой тыл.</strong> Небольшая финансовая подушка, умеренные долги и базовые житейские навыки дают свободу не принимать панических решений в резкий поворот.</li>
+</ul>
+<h3 class="r">Ближний круг: выращивать свой «хоровод»</h3>
+<ul>
+<li><strong>Круг доверия.</strong> Чтобы выдерживать турбулентность, достаточно 15–30 надёжных людей или 5–10 близких семей, где друг друга знают лично и держат слово.</li>
+<li><strong>Живая взаимопомощь.</strong> Свои врачи, педагоги, юристы, мастера, совместные занятия для детей и готовность подменить друг друга в трудную неделю резко снижают тревожность и одиночество.</li>
+<li><strong>Традиции.</strong> Книжные, спортивные, походные, ремесленные встречи, где есть живые глаза, смех и общее дело, возвращают чувство, что будущее состоит из людей, а не из экранов.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th style="width:18%;">Уровень</th>
+<th style="width:41%;">Акцент в Ветке А (обновление)</th>
+<th style="width:41%;">Акцент в Ветке Б (застой)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Личность</strong></td>
+<td>Выходить в роли междисциплинарной ответственности; участвовать в профстандартах и открытых проектах.</td>
+<td>Снижать зависимость от одной рентной структуры; опираться на редкость длинной концентрации.</td>
+</tr>
+<tr>
+<td><strong>Семья</strong></td>
+<td>Выбирать школы и районы с живым комьюнити; встраивать осмысленную работу с технологиями в быт.</td>
+<td>Усиливать функцию «домашнего университета», эмоционального буфера и бытовой автономии.</td>
+</tr>
+<tr>
+<td><strong>Сообщества</strong></td>
+<td>Выстраивать работающие кооперативы, гильдии и локальное самоуправление снизу.</td>
+<td>Беречь негромкие сети взаимопомощи и культурного сохранения без выгорания в бесплодном конфликте.</td>
+</tr>
+</tbody>
+</table>
+<img class="ill r" src="khorovod.jpg" alt="Авторская иллюстрация «Нейро-фьюча-хоровод»: люди в народных костюмах и два дружелюбных робота держатся за руки в кругу">
+<p class="illcap">«Нейро-фьюча-хоровод» (по мотивам русского лубка XVIII века). Технологии вплетаются в круг — пока людям есть кого держать за руку.</p>
+<hr>
+<h2 class="r">8. Итог</h2>
+<p>
+        Возможно, в ближайшие десять–пятнадцать лет всё повернёт к спокойному обновлению: школы очнутся от гипноза экранов, технологии уйдут на роль умных помощников, а семья и близкий круг снова станут престижной опорой. Возможно и нет — слишком много переменных, и десятки факторов способны перечеркнуть любой аккуратный прогноз. В такое время живём.
+      </p>
+<p>
+        Как бы ни сложилось наверху, понятна одна простая вещь: главная эволюционная цель XXI века оказывается куда тише и живей любых доктрин. Она не в том, чтобы построить ещё более умную машину и не в том, чтобы угадать следующий кризис. Она в том, чтобы в мире быстрых алгоритмов по-прежнему было кому держать за руку — живому, ясно мыслящему, усталому, неидеальному, но способному любить человеку.
+      </p>
+    <p class="tglink r"><a href="https://t.me/antiosov" target="_blank" rel="noopener" aria-label="Telegram" title="Telegram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.78 15.17l-.4 5.6c.57 0 .82-.25 1.12-.54l2.68-2.57 5.56 4.07c1.02.56 1.75.27 2.02-.94l3.66-17.15c.33-1.5-.55-2.1-1.54-1.72L1.2 10.2c-1.47.57-1.45 1.39-.25 1.76l5.5 1.72L19.2 5.65c.6-.4 1.15-.18.7.22"/></svg></a></p>
+  </main>
+  <footer class="site">
+    <a href="/nonfiction/">← все тексты</a>
+  </footer>
+  <script src="../../assets/reveal.js"></script>
+</body>
+</html>
