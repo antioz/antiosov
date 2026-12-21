@@ -309,7 +309,8 @@
         <p style="margin:0 0 8px"><button type="button" class="btn ghost" id="free48" style="width:auto;padding:0 18px;height:40px;line-height:40px">+48 часов от сейчас</button> <button type="button" class="btn ghost" id="freeoff" style="width:auto;padding:0 18px;height:40px;line-height:40px">без акции</button></p>
         <p class="meta" id="freest"></p></div>
       <div id="phys">${f('sizes', 'Размеры через запятую (пусто — без размера)', p.sizes.join(', '))}
-      <div class="meta" style="margin-bottom:6px">Остатки по размерам</div><div class="stock" id="stock"></div>
+      <label class="field"><span>Общий пул заготовок (если выбран — остатки и коды ЧЗ общие для всех принтов этого цвета)</span><select name="stock_pool"><option value="" ${!p.stock_pool ? 'selected' : ''}>нет (свой остаток)</option><option value="pool:white" ${p.stock_pool === 'pool:white' ? 'selected' : ''}>Белые заготовки (pool:white)</option><option value="pool:black" ${p.stock_pool === 'pool:black' ? 'selected' : ''}>Чёрные заготовки (pool:black)</option></select></label>
+      <div class="meta" style="margin-bottom:6px">${p.stock_pool ? `Остатки из общего пула <b>${esc(p.stock_pool)}</b> (меняются через пул)` : 'Остатки по размерам'}</div><div class="stock" id="stock"></div>
       <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px;margin-top:14px">${f('weight_g', 'Вес, г', p.weight_g, 'number')}${f('dx', 'Длина, см', p.dims_cm.x, 'number')}${f('dy', 'Ширина, см', p.dims_cm.y, 'number')}${f('dz', 'Высота, см', p.dims_cm.z, 'number')}</div>
       <label class="check"><input type="checkbox" name="preorder_allowed" ${p.preorder_allowed ? 'checked' : ''}> <span>Разрешить предзаказ, когда размера нет</span></label><label class="check"><input type="checkbox" name="marked" ${p.marked ? 'checked' : ''}> <span>Маркировка «Честный знак»: первый чек — предоплата, при отправке — закрывающий чек с кодами</span></label>${f('preorder_ship_by', 'Предзаказ: отправка до (текст, напр. «15 октября»)', p.preorder_ship_by)}</div>
       <label class="field"><span>Текст в письме после оплаты (первой строкой вместо срока отправки; пусто — обычное письмо)</span><textarea name="mail_note" rows="3">${esc(p.mail_note || '')}</textarea></label>
@@ -329,16 +330,17 @@
     // Пул кодов «Честного знака»: при отправке маркированного заказа коды берутся отсюда автоматически.
     const paintPool = async () => { const el = app.querySelector('#mp'); if (!el) return;
       if (!p.marked) { el.innerHTML = ''; return; }
-      let codes = []; try { codes = (await A('admin/mark_pool', { q: { product_id: p.id } })).codes; } catch (e) { el.innerHTML = '<p class="meta">пул кодов: не загрузился</p>'; return; }
-      el.innerHTML = `<h2>Пул кодов «Честного знака»: ${codes.length}</h2>
-        <p class="meta">При переходе заказа в «отправлен» коды подставятся сами (по коду на штуку). Впишенные в заказ вручную коды не трогают пул.</p>
+      const poolTarget = p.stock_pool || p.id;
+      let codes = []; try { codes = (await A('admin/mark_pool', { q: { product_id: poolTarget } })).codes; } catch (e) { el.innerHTML = '<p class="meta">пул кодов: не загрузился</p>'; return; }
+      el.innerHTML = `<h2>Пул кодов «Честного знака»${p.stock_pool ? ` (${esc(poolTarget)})` : ''}: ${codes.length}</h2>
+        <p class="meta">При переходе заказа в «отправлен» коды подставятся сами (по коду на штуку${p.stock_pool ? ', строго по GTIN размера' : ''}). Вписанные в заказ вручную коды не трогают пул.</p>
         <label class="field"><span>Добавить коды — по одному на строку (из УПД, формат 01…21…)</span><textarea id="mpAdd" rows="4" style="font-family:monospace;font-size:13px"></textarea></label>
         <p><button class="btn ghost" id="mpBtn" style="width:auto;padding:0 20px">Добавить в пул</button> <span class="meta" id="mpMsg"></span></p>
         ${codes.length ? `<table><tr><th>Код</th><th>Добавлен</th><th></th></tr>${codes.map(c => `<tr><td style="font-family:monospace;font-size:13px">${esc(c.code)}</td><td>${new Date(c.added_at).toLocaleString('ru-RU')}</td><td><a href="#" data-c="${esc(c.code)}" style="color:inherit">удалить</a></td></tr>`).join('')}</table>` : '<p class="meta">пул пуст — при отправке маркированного заказа будет ошибка need_mark_codes, пока не добавишь коды</p>'}`;
       app.querySelector('#mpBtn').onclick = async () => { const msg = app.querySelector('#mpMsg');
-        try { const r = await A('admin/mark_pool', { method: 'POST', body: { product_id: p.id, codes: app.querySelector('#mpAdd').value } }); msg.textContent = 'добавлено ' + r.added + ', в пуле ' + r.left; paintPool(); } catch (e) { fail(e); } };
+        try { const r = await A('admin/mark_pool', { method: 'POST', body: { product_id: poolTarget, codes: app.querySelector('#mpAdd').value } }); msg.textContent = 'добавлено ' + r.added + ', в пуле ' + r.left; paintPool(); } catch (e) { fail(e); } };
       el.querySelectorAll('a[data-c]').forEach(a => a.onclick = async ev => { ev.preventDefault(); if (!confirm('Убрать код из пула?\n' + a.dataset.c)) return;
-        try { await A('admin/mark_pool', { method: 'DELETE', body: { product_id: p.id, code: a.dataset.c } }); paintPool(); } catch (err) { fail(err); } }); };
+        try { await A('admin/mark_pool', { method: 'DELETE', body: { product_id: poolTarget, code: a.dataset.c } }); paintPool(); } catch (err) { fail(err); } }); };
     paintPool();
     const form = app.querySelector('#pf'); const F = n => form.elements.namedItem(n); // form.id/form.title — свойства элемента, не поля
     const sizesOf = () => F('sizes').value.split(',').map(s => s.trim()).filter(Boolean);
@@ -386,7 +388,7 @@
     };
     const bodyOf = () => { const b = baseOf(); return b.kind !== 'event' ? b : { ...b, event_at: F('event_at').value ? new Date(F('event_at').value).toISOString() : '', venue: F('venue').value.trim(), age_mark: F('age_mark').value, variants: [{ size: '-', stock: Math.max(0, +F('seats').value | 0) }], sizes: [] }; };
     const baseOf = () => ({ id: F('id').value.trim(), title: F('title').value, description_md: F('description_md').value, price: +F('price').value, images: p.images, weight_g: +F('weight_g').value,
-        dims_cm: { x: +F('dx').value, y: +F('dy').value, z: +F('dz').value }, sizes: sizesOf(), preorder_allowed: F('preorder_allowed').checked, marked: F('marked') ? F('marked').checked : undefined, preorder_ship_by: F('preorder_ship_by').value, mail_note: F('mail_note') ? F('mail_note').value : undefined, active: F('active').checked, sort: +F('sort').value,
+        dims_cm: { x: +F('dx').value, y: +F('dy').value, z: +F('dz').value }, sizes: sizesOf(), preorder_allowed: F('preorder_allowed').checked, marked: F('marked') ? F('marked').checked : undefined, stock_pool: F('stock_pool') ? F('stock_pool').value : undefined, preorder_ship_by: F('preorder_ship_by').value, mail_note: F('mail_note') ? F('mail_note').value : undefined, active: F('active').checked, sort: +F('sort').value,
         variants: [...app.querySelectorAll('#stock input')].map(i => ({ size: i.dataset.s, stock: +i.value })), kind: F('kind').value, file_key: p.file_key || '',
         free_file_key: p.free_file_key || '', free_until: F('free_until').value ? new Date(F('free_until').value).toISOString() : '' });
     const save = () => A('admin/product', { method: 'POST', body: bodyOf() });

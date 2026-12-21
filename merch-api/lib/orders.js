@@ -12,11 +12,15 @@ const asDims = d => { const n = k => Number(d && d[k]); return (d && typeof d ==
 const KINDS = ['physical', 'digital', 'event', 'diploma', 'book'];
 // kind: NULL/пусто у старых товаров = physical. has_file — наружу вместо file_key (ключ архива публично не отдаём).
 const parseProduct = p => p && ({ ...p, images: asArr(parseJson(p.images, [])), dims_cm: asDims(parseJson(p.dims_cm, null)), sizes: asArr(parseJson(p.sizes, [])),
-  kind: KINDS.includes(p.kind) ? p.kind : 'physical', file_key: p.file_key || '', has_file: !!p.file_key, marked: !!p.marked,
+  kind: KINDS.includes(p.kind) ? p.kind : 'physical', file_key: p.file_key || '', has_file: !!p.file_key, marked: !!p.marked, stock_pool: p.stock_pool || '',
   // Бесплатный период: до free_until отдаётся free_file_key (версия «с объявлением»). free_active считает сервер — таймер на странице лишь показывает.
   free_file_key: p.free_file_key || '', has_free_file: !!p.free_file_key, free_until: p.free_until || '',
   free_active: !!p.free_file_key && !!p.free_until && Date.parse(p.free_until) > Date.now(),
   event_at: p.event_at || '', venue: p.venue || '', age_mark: p.age_mark || '', ...preorderWindow(p) });
+// Базовый размер из ключа варианта: «Каберне / L» → «L», «Чёрный / S» → «S», «M» → «M».
+// Для товаров на общем пуле заготовок (stock_pool) остатки/резервы и КИЗ живут в пуле по базовому размеру.
+const baseSize = s => (String(s || '').includes(' / ') ? String(s).split(' / ').pop().trim() : String(s || ''));
+const stockKey = (pool, productId, size) => pool ? { pid: pool, size: baseSize(size) } : { pid: productId, size };
 // Срок предзаказа: PREORDER_UNTIL = 'товар@ISO;…' (в настройках функции). После срока сервер считает предзаказ закрытым —
 // таймер на карточке только показывает. Админка правит товар по сырой строке из БД, флаг preorder_allowed там не трогается.
 const preorderUntil = () => Object.fromEntries(String(ENV.PREORDER_UNTIL || '').split(';').map(x => x.trim().split('@')).filter(a => a.length === 2 && a[0] && Number.isFinite(Date.parse(a[1]))));
@@ -54,15 +58,23 @@ const bySizeOrder = sizes => (a, b) => sizes.indexOf(a.size) - sizes.indexOf(b.s
 // kind: 'physical' (витрина мерча, по умолчанию) | 'digital' (/products/: цифровые товары, мероприятия, практикумы и книги).
 async function catalog(kind = 'physical') {
   const [ps, vs] = await db.query(`SELECT * FROM products WHERE active = true ORDER BY sort, id; SELECT * FROM variants;`);
-  const byP = {};
-  for (const v of vs) (byP[v.product_id] = byP[v.product_id] || []).push({ size: v.size, available: Math.max(0, v.stock - v.reserved), preorder_count: v.preorder_count });
+  const byP = {}, byPool = {};
+  for (const v of vs) {
+    (byP[v.product_id] = byP[v.product_id] || []).push({ size: v.size, available: Math.max(0, v.stock - v.reserved), preorder_count: v.preorder_count });
+    (byPool[v.product_id] = byPool[v.product_id] || {})[v.size] = Math.max(0, v.stock - v.reserved);
+  }
   const inSection = p => kind === 'digital' ? ['digital', 'event', 'diploma', 'book'].includes(p.kind) : p.kind === kind;
-  return ps.map(parseProduct).filter(inSection).map(withUrls).map(p => ({
-    id: p.id, kind: p.kind, has_file: p.has_file, free_active: p.free_active, free_until: p.free_active ? p.free_until : '', title: p.title, price: p.price, image_urls: p.image_urls, sizes: p.sizes,
-    preorder_allowed: p.preorder_allowed, preorder_ship_by: p.preorder_ship_by, preorder_until: p.preorder_until, preorder_closed: !!p.preorder_closed,
-    variants: (byP[p.id] || []).sort(bySizeOrder(p.sizes)),
-    ...(p.kind === 'event' ? eventInfo(p, vs.filter(v => v.product_id === p.id)) : {}),
-  }));
+  return ps.map(parseProduct).filter(inSection).map(withUrls).map(p => {
+    const own = byP[p.id] || [];
+    const pool = p.stock_pool ? (byPool[p.stock_pool] || {}) : null;
+    const variants = (pool ? own.map(v => ({ ...v, available: pool[baseSize(v.size)] || 0 })) : own).sort(bySizeOrder(p.sizes));
+    return {
+      id: p.id, kind: p.kind, has_file: p.has_file, free_active: p.free_active, free_until: p.free_active ? p.free_until : '', title: p.title, price: p.price, image_urls: p.image_urls, sizes: p.sizes,
+      preorder_allowed: p.preorder_allowed, preorder_ship_by: p.preorder_ship_by, preorder_until: p.preorder_until, preorder_closed: !!p.preorder_closed,
+      variants,
+      ...(p.kind === 'event' ? eventInfo(p, vs.filter(v => v.product_id === p.id)) : {}),
+    };
+  });
 }
 
 async function getProduct(id, { admin = false, promo = '' } = {}) {
@@ -70,8 +82,15 @@ async function getProduct(id, { admin = false, promo = '' } = {}) {
   if (!p || (!admin && !p.active)) return null;
   const prod = withUrls(parseProduct(p));
   if (!admin) { delete prod.file_key; delete prod.free_file_key; if (!prod.free_active) prod.free_until = ''; }
-  prod.variants = vs.map(v => ({ size: v.size, stock: v.stock, reserved: v.reserved, available: Math.max(0, v.stock - v.reserved), preorder_count: v.preorder_count }))
-    .sort(bySizeOrder(prod.sizes));
+  let poolMap = null;
+  if (prod.stock_pool) {
+    const [pvs] = await db.query(`DECLARE $p AS Utf8; SELECT size, stock, reserved FROM variants WHERE product_id = $p;`, { $p: db.V.s(prod.stock_pool) });
+    poolMap = Object.fromEntries(pvs.map(v => [v.size, v]));
+  }
+  prod.variants = vs.map(v => {
+    const pv = poolMap ? (poolMap[baseSize(v.size)] || { stock: 0, reserved: 0 }) : v;
+    return { size: v.size, stock: pv.stock, reserved: pv.reserved, available: Math.max(0, pv.stock - pv.reserved), preorder_count: v.preorder_count };
+  }).sort(bySizeOrder(prod.sizes));
   if (prod.kind === 'event') Object.assign(prod, eventInfo(prod, vs), { qty_max: QTY_MAX });
   // Секретная ссылка: цена по коду и сколько билетов по нему ещё можно купить. Неверный код — обычная карточка (promo_invalid).
   const pr = prod.kind === 'event' && promo ? findPromo(promo, prod.id) : null;
@@ -145,29 +164,39 @@ async function createOrder(input) {
 
   // Резерв + номер + запись заказа — одна транзакция; конфликт по variants/counters → tx() повторяет целиком.
   const { id, is_preorder } = await db.tx(async run => {
-    const [[var_]] = await run(`DECLARE $p AS Utf8; DECLARE $s AS Utf8; SELECT stock, reserved, preorder_count FROM variants WHERE product_id = $p AND size = $s;`, { $p: db.V.s(product.id), $s: db.V.s(v.size) });
+    const pool = product.stock_pool || '';
+    const sk = stockKey(pool, product.id, v.size);
+    const [[var_]] = await run(`DECLARE $p AS Utf8; DECLARE $s AS Utf8; SELECT stock, reserved, preorder_count FROM variants WHERE product_id = $p AND size = $s;`, { $p: db.V.s(sk.pid), $s: db.V.s(sk.size) });
     if (!var_) throw new HttpError(404, 'no_variant');
     const available = var_.stock - var_.reserved;
-    let is_preorder = false;
+    let is_preorder = false, orderPool = '';
     if (available >= v.qty) {
-      await run(`DECLARE $p AS Utf8; DECLARE $s AS Utf8; DECLARE $q AS Int32; UPDATE variants SET reserved = reserved + $q WHERE product_id = $p AND size = $s;`, { $p: db.V.s(product.id), $s: db.V.s(v.size), $q: db.V.i(v.qty) });
-    } else if (available <= 0 && product.preorder_allowed && var_.preorder_count + v.qty <= envInt(book ? 'BOOK_PREORDER_MAX' : 'PREORDER_MAX', book ? 1000 : 20)) {
-      is_preorder = true;
-    } else throw new HttpError(409, 'sold_out');
+      await run(`DECLARE $p AS Utf8; DECLARE $s AS Utf8; DECLARE $q AS Int32; UPDATE variants SET reserved = reserved + $q WHERE product_id = $p AND size = $s;`, { $p: db.V.s(sk.pid), $s: db.V.s(sk.size), $q: db.V.i(v.qty) });
+      orderPool = pool;
+    } else {
+      let preCount = var_.preorder_count;
+      if (pool) {
+        const [[own]] = await run(`DECLARE $p AS Utf8; DECLARE $s AS Utf8; SELECT preorder_count FROM variants WHERE product_id = $p AND size = $s;`, { $p: db.V.s(product.id), $s: db.V.s(v.size) });
+        preCount = own ? own.preorder_count : 0;
+      }
+      if (available <= 0 && product.preorder_allowed && preCount + v.qty <= envInt(book ? 'BOOK_PREORDER_MAX' : 'PREORDER_MAX', book ? 1000 : 20)) {
+        is_preorder = true;
+      } else throw new HttpError(409, 'sold_out');
+    }
     const [[c]] = await run(`SELECT value FROM counters WHERE name = 'order'u;`);
     const n = (c ? c.value : 0) + 1;
     await run(`DECLARE $n AS Int32; UPSERT INTO counters (name, value) VALUES ('order'u, $n);`, { $n: db.V.i(n) });
     const id = 'M-' + String(n).padStart(6, '0');
-    await run(`DECLARE $id AS Utf8; DECLARE $k AS Utf8; DECLARE $p AS Utf8; DECLARE $s AS Utf8; DECLARE $q AS Int32; DECLARE $pre AS Bool; DECLARE $pp AS Bool;
+    await run(`DECLARE $id AS Utf8; DECLARE $k AS Utf8; DECLARE $p AS Utf8; DECLARE $s AS Utf8; DECLARE $q AS Int32; DECLARE $pre AS Bool; DECLARE $pp AS Bool; DECLARE $sp AS Utf8;
       DECLARE $pi AS Int32; DECLARE $pd AS Int32; DECLARE $t AS Int32; DECLARE $n AS Utf8; DECLARE $ph AS Utf8; DECLARE $e AS Utf8;
       DECLARE $addr AS Utf8; DECLARE $pvz AS Utf8; DECLARE $pvza AS Utf8; DECLARE $dm AS Utf8; DECLARE $ydenv AS Utf8; DECLARE $days AS Int32;
       DECLARE $ins AS Utf8; DECLARE $ad AS Utf8;
       UPSERT INTO orders (id, k, created_at, updated_at, status, product_id, size, qty, is_preorder, price_item, price_delivery, total,
         customer_name, customer_phone, customer_email, address_text, pvz_id, pvz_address, delivery_mode, yd_env, delivery_days,
-        yd_request_id, yd_track_url, yd_error, tb_payment_id, tb_payment_url, tb_refund_id, mail_error, consent_at, admin_note, inscription, addr, prepay_receipt)
+        yd_request_id, yd_track_url, yd_error, tb_payment_id, tb_payment_url, tb_refund_id, mail_error, consent_at, admin_note, inscription, addr, prepay_receipt, stock_pool)
       VALUES ($id, $k, CurrentUtcTimestamp(), CurrentUtcTimestamp(), 'new'u, $p, $s, $q, $pre, $pi, $pd, $t, $n, $ph, $e, $addr, $pvz, $pvza, $dm, $ydenv, $days,
-        ''u, ''u, ''u, ''u, ''u, ''u, ''u, CurrentUtcTimestamp(), ''u, $ins, $ad, $pp);`,
-      { $id: db.V.s(id), $k: db.V.s(k), $p: db.V.s(product.id), $s: db.V.s(v.size), $q: db.V.i(v.qty), $pre: db.V.b(is_preorder), $pp: db.V.b(is_preorder || product.marked), $pi: db.V.i(product.price), $pd: db.V.i(price_delivery), $t: db.V.i(total),
+        ''u, ''u, ''u, ''u, ''u, ''u, ''u, CurrentUtcTimestamp(), ''u, $ins, $ad, $pp, $sp);`,
+      { $id: db.V.s(id), $k: db.V.s(k), $p: db.V.s(product.id), $s: db.V.s(v.size), $q: db.V.i(v.qty), $pre: db.V.b(is_preorder), $pp: db.V.b(is_preorder || product.marked), $sp: db.V.s(orderPool), $pi: db.V.i(product.price), $pd: db.V.i(price_delivery), $t: db.V.i(total),
         $n: db.V.s(v.name), $ph: db.V.s(v.phone), $e: db.V.s(v.email), $addr: db.V.s(v.address_text), $pvz: db.V.s(v.pvz_id), $pvza: db.V.s(v.pvz_address),
         $dm: db.V.s(ydMode === 'off' ? 'flat' : 'yandex'), $ydenv: db.V.s(ydMode), $days: db.V.i(delivery.days || 0), $ins: db.V.s(v.inscription), $ad: db.V.s(v.addr) });
     return { id, is_preorder };
@@ -332,10 +361,13 @@ const mskDate = iso => new Date(iso).toLocaleString('ru-RU', { timeZone: 'Europe
 // new → expired|cancelled с возвратом резерва (одна транзакция). Возвращает true, если перевёл.
 async function releaseNew(id, to) {
   return db.tx(async run => {
-    const [[o]] = await run(`DECLARE $id AS Utf8; SELECT status, product_id, size, qty, is_preorder, delivery_mode FROM orders WHERE id = $id;`, { $id: db.V.s(id) });
+    const [[o]] = await run(`DECLARE $id AS Utf8; SELECT status, product_id, size, qty, is_preorder, delivery_mode, stock_pool FROM orders WHERE id = $id;`, { $id: db.V.s(id) });
     if (!o || o.status !== 'new') return false;
     await run(`DECLARE $id AS Utf8; DECLARE $to AS Utf8; UPDATE orders SET status = $to, updated_at = CurrentUtcTimestamp() WHERE id = $id AND status = 'new'u;`, { $id: db.V.s(id), $to: db.V.s(to) });
-    if (!o.is_preorder && !noStock(o)) await run(`DECLARE $p AS Utf8; DECLARE $s AS Utf8; DECLARE $q AS Int32; UPDATE variants SET reserved = Greatest(reserved - $q, 0) WHERE product_id = $p AND size = $s;`, { $p: db.V.s(o.product_id), $s: db.V.s(o.size), $q: db.V.i(o.qty) });
+    if (!o.is_preorder && !noStock(o)) {
+      const sk = stockKey(o.stock_pool, o.product_id, o.size);
+      await run(`DECLARE $p AS Utf8; DECLARE $s AS Utf8; DECLARE $q AS Int32; UPDATE variants SET reserved = Greatest(reserved - $q, 0) WHERE product_id = $p AND size = $s;`, { $p: db.V.s(sk.pid), $s: db.V.s(sk.size), $q: db.V.i(o.qty) });
+    }
     return true;
   });
 }
@@ -390,15 +422,17 @@ async function loadOrderWithProduct(run, id) {
 
 async function confirmPaid(orderId, paymentId, amountRub) {
   const r = await db.tx(async run => {
-    const [[o]] = await run(`DECLARE $id AS Utf8; SELECT status, total, product_id, size, qty, is_preorder, tb_payment_id, delivery_mode FROM orders WHERE id = $id;`, { $id: db.V.s(orderId) });
+    const [[o]] = await run(`DECLARE $id AS Utf8; SELECT status, total, product_id, size, qty, is_preorder, tb_payment_id, delivery_mode, stock_pool FROM orders WHERE id = $id;`, { $id: db.V.s(orderId) });
     if (!o) return { ok: false, reason: 'no_order' };
     if (o.status !== 'new') return { ok: false, reason: o.status };
     if (Number(amountRub) !== o.total) { console.error('AMOUNT MISMATCH', orderId, amountRub, o.total); return { ok: false, reason: 'amount' }; }
     await run(`DECLARE $id AS Utf8; DECLARE $pid AS Utf8; UPDATE orders SET status = 'paid'u, tb_payment_id = $pid, updated_at = CurrentUtcTimestamp() WHERE id = $id AND status = 'new'u;`, { $id: db.V.s(orderId), $pid: db.V.s(String(paymentId)) });
-    const P = { $p: db.V.s(o.product_id), $s: db.V.s(o.size), $q: db.V.i(o.qty) };
     if (noStock(o)) return { ok: true };
-    if (o.is_preorder) await run(`DECLARE $p AS Utf8; DECLARE $s AS Utf8; DECLARE $q AS Int32; UPDATE variants SET preorder_count = preorder_count + $q WHERE product_id = $p AND size = $s;`, P);
-    else await run(`DECLARE $p AS Utf8; DECLARE $s AS Utf8; DECLARE $q AS Int32; UPDATE variants SET stock = Greatest(stock - $q, 0), reserved = Greatest(reserved - $q, 0) WHERE product_id = $p AND size = $s;`, P);
+    if (o.is_preorder) await run(`DECLARE $p AS Utf8; DECLARE $s AS Utf8; DECLARE $q AS Int32; UPDATE variants SET preorder_count = preorder_count + $q WHERE product_id = $p AND size = $s;`, { $p: db.V.s(o.product_id), $s: db.V.s(o.size), $q: db.V.i(o.qty) });
+    else {
+      const sk = stockKey(o.stock_pool, o.product_id, o.size);
+      await run(`DECLARE $p AS Utf8; DECLARE $s AS Utf8; DECLARE $q AS Int32; UPDATE variants SET stock = Greatest(stock - $q, 0), reserved = Greatest(reserved - $q, 0) WHERE product_id = $p AND size = $s;`, { $p: db.V.s(sk.pid), $s: db.V.s(sk.size), $q: db.V.i(o.qty) });
+    }
     return { ok: true };
   });
   if (!r.ok) {
@@ -600,9 +634,11 @@ async function sendClosing(id) {
   if (!['paid', 'packed', 'shipped', 'done'].includes(o.status) || !o.tb_payment_id) throw new HttpError(409, 'bad_transition', { from: o.status });
   const marked = !!(o.product && o.product.marked);
   let codes = storedCodes(o);
-  // Коды не вписаны в заказ руками — берём из пула товара (пул заводится один раз в админке).
+  // Коды не вписаны в заказ руками — берём из пула товара (или общего пула заготовок, строго по GTIN размера).
   if (marked && codes.length < o.qty) {
-    const fromPool = await markpool.take(o.product_id, o.qty - codes.length);
+    const poolId = o.stock_pool || (o.product && o.product.stock_pool) || o.product_id;
+    const gtin = (markpool.POOL_GTIN[poolId] && markpool.POOL_GTIN[poolId][baseSize(o.size)]) || '';
+    const fromPool = await markpool.take(poolId, o.qty - codes.length, gtin);
     if (fromPool.length) { codes = [...codes, ...fromPool]; await setField(id, 'mark_codes', JSON.stringify(codes)); }
   }
   if (marked && codes.length !== o.qty) throw new HttpError(409, 'need_mark_codes', { need: o.qty, have: codes.length });
@@ -701,4 +737,4 @@ async function syncYdStatuses(limit = 4) {
 }
 const getOrder = async id => fillTrack(await loadOrderWithProduct(id));
 
-module.exports = { needsClosing, parseMarkCodes, setMarkCodes, sendClosing, bookOrders, backupOrder, backupBookOrders, productStats, downloadCount, bumpCounter, catalog, getProduct, createOrder, confirmPaid, gc, maintenance, purgePd, getStatus, getPayInfo, getPayUrl, download, freeDownload, orderPage, nextStatus, isDigital, isEvent, isDiploma, validDiplomaName, transition, cancel, retryYd, setNote, listOrders, getOrder, loadOrderWithProduct, syncYdStatuses, QTY_MAX };
+module.exports = { baseSize, needsClosing, parseMarkCodes, setMarkCodes, sendClosing, bookOrders, backupOrder, backupBookOrders, productStats, downloadCount, bumpCounter, catalog, getProduct, createOrder, confirmPaid, gc, maintenance, purgePd, getStatus, getPayInfo, getPayUrl, download, freeDownload, orderPage, nextStatus, isDigital, isEvent, isDiploma, validDiplomaName, transition, cancel, retryYd, setNote, listOrders, getOrder, loadOrderWithProduct, syncYdStatuses, QTY_MAX };

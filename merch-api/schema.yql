@@ -63,3 +63,8 @@ CREATE TABLE IF NOT EXISTS articles (
 -- 2026-12-08 «Сошл пруф» (/jobcenter/): публичные комментарии после прохождения hrCAPTCHA.
 CREATE TABLE IF NOT EXISTS jobcenter_comments (
   id Utf8, name Utf8, company Utf8, body Utf8, created_at Timestamp, PRIMARY KEY (id));
+-- 2026-12-21 общий пул заготовок (print-on-demand): products.stock_pool ('pool:white'|'pool:black'|'').
+-- Остатки/резервы пула хранятся в variants под product_id = stock_pool (размеры S/M/L/XL), коды ЧЗ — в mark_pool под product_id = stock_pool.
+-- orders.stock_pool фиксирует пул на момент создания заказа, чтобы releaseNew/confirmPaid/sendClosing всегда работали с тем же пулом.
+ALTER TABLE products ADD COLUMN stock_pool Utf8;
+ALTER TABLE orders ADD COLUMN stock_pool Utf8;

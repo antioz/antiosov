@@ -31,7 +31,8 @@ async function upsertProduct(b) {
   if (b.file_key !== undefined && b.file_key !== null && !fileKeyOk(id, String(b.file_key))) throw new HttpError(400, 'validation', { field: 'file_key' });
   if (b.free_file_key !== undefined && b.free_file_key !== null && !fileKeyOk(id, String(b.free_file_key))) throw new HttpError(400, 'validation', { field: 'free_file_key' });
   if (b.free_until !== undefined && b.free_until !== null && b.free_until !== '' && !Number.isFinite(Date.parse(String(b.free_until)))) throw new HttpError(400, 'validation', { field: 'free_until' });
-  const [[prev]] = await db.query(`DECLARE $id AS Utf8; SELECT kind, file_key, free_file_key, free_until, event_at, venue, age_mark, mail_note, marked FROM products WHERE id = $id;`, { $id: db.V.s(id) });
+  if (b.stock_pool !== undefined && b.stock_pool !== null && b.stock_pool !== '' && !markpool.isPool(String(b.stock_pool))) throw new HttpError(400, 'validation', { field: 'stock_pool' });
+  const [[prev]] = await db.query(`DECLARE $id AS Utf8; SELECT kind, file_key, free_file_key, free_until, event_at, venue, age_mark, mail_note, marked, stock_pool FROM products WHERE id = $id;`, { $id: db.V.s(id) });
   // Поля акции, как kind/file_key: не пришли в теле → остаются как в БД. free_until хранится в ISO UTC.
   const keep = (v, old) => (v !== undefined && v !== null) ? String(v) : ((prev && old) || '');
   let free_file_key = keep(b.free_file_key, prev && prev.free_file_key);
@@ -43,6 +44,7 @@ async function upsertProduct(b) {
   const mail_note = keep(b.mail_note, prev && prev.mail_note).trim().slice(0, 2000); // не пришло в теле → как в БД
   // «Честный знак»: только вещь или книга; не пришло в теле → как в БД.
   const marked = ['physical', 'book'].includes(b.kind !== undefined ? b.kind : (prev && prev.kind) || 'physical') && (b.marked !== undefined ? !!b.marked : !!(prev && prev.marked));
+  const stock_pool = (kind === 'physical') ? keep(b.stock_pool, prev && prev.stock_pool) : '';
   let file_key = (b.file_key !== undefined && b.file_key !== null) ? String(b.file_key) : ((prev && prev.file_key) || '');
   const digital = kind === 'digital', event = kind === 'event', diploma = kind === 'diploma';
   // Практикум (диплом): без вариантов, архивов, акции и полей мероприятия — сохраняется пусто, что бы ни пришло.
@@ -59,12 +61,12 @@ async function upsertProduct(b) {
     const drop = have.filter(h => !want.includes(h.size));
     for (const h of drop) if (h.reserved > 0 || h.preorder_count > 0) throw new HttpError(409, 'size_in_use', { size: h.size });
     await run(`DECLARE $id AS Utf8; DECLARE $title AS Utf8; DECLARE $d AS Utf8; DECLARE $price AS Int32; DECLARE $img AS Json; DECLARE $w AS Int32; DECLARE $dims AS Json;
-      DECLARE $sizes AS Json; DECLARE $pa AS Bool; DECLARE $psb AS Utf8; DECLARE $active AS Bool; DECLARE $sort AS Int32; DECLARE $kind AS Utf8; DECLARE $fk AS Utf8; DECLARE $ffk AS Utf8; DECLARE $fu AS Utf8; DECLARE $ea AS Utf8; DECLARE $ve AS Utf8; DECLARE $am AS Utf8; DECLARE $mn AS Utf8; DECLARE $mk AS Bool;
-      UPSERT INTO products (id, title, description_md, price, images, weight_g, dims_cm, sizes, preorder_allowed, preorder_ship_by, active, sort, updated_at, kind, file_key, free_file_key, free_until, event_at, venue, age_mark, mail_note, marked)
-      VALUES ($id, $title, $d, $price, $img, $w, $dims, $sizes, $pa, $psb, $active, $sort, CurrentUtcTimestamp(), $kind, $fk, $ffk, $fu, $ea, $ve, $am, $mn, $mk);`,
+      DECLARE $sizes AS Json; DECLARE $pa AS Bool; DECLARE $psb AS Utf8; DECLARE $active AS Bool; DECLARE $sort AS Int32; DECLARE $kind AS Utf8; DECLARE $fk AS Utf8; DECLARE $ffk AS Utf8; DECLARE $fu AS Utf8; DECLARE $ea AS Utf8; DECLARE $ve AS Utf8; DECLARE $am AS Utf8; DECLARE $mn AS Utf8; DECLARE $mk AS Bool; DECLARE $sp AS Utf8;
+      UPSERT INTO products (id, title, description_md, price, images, weight_g, dims_cm, sizes, preorder_allowed, preorder_ship_by, active, sort, updated_at, kind, file_key, free_file_key, free_until, event_at, venue, age_mark, mail_note, marked, stock_pool)
+      VALUES ($id, $title, $d, $price, $img, $w, $dims, $sizes, $pa, $psb, $active, $sort, CurrentUtcTimestamp(), $kind, $fk, $ffk, $fu, $ea, $ve, $am, $mn, $mk, $sp);`,
       { $id: db.V.s(id), $title: db.V.s(title), $d: db.V.s(String(b.description_md || '')), $price: db.V.i(price), $img: db.V.j(images), $w: db.V.i(parseInt(b.weight_g, 10) || 300),
         $dims: db.V.j(dims_cm), $sizes: db.V.j(sizes), $pa: db.V.b(!digital && !event && !diploma && b.preorder_allowed), $psb: db.V.s(String(b.preorder_ship_by || '')), $active: db.V.b(b.active), $sort: db.V.i(parseInt(b.sort, 10) || 0),
-        $kind: db.V.s(kind), $fk: db.V.s(file_key), $ffk: db.V.s(free_file_key), $fu: db.V.s(free_until), $ea: db.V.s(event_at), $ve: db.V.s(venue), $am: db.V.s(age_mark), $mn: db.V.s(mail_note), $mk: db.V.b(marked) });
+        $kind: db.V.s(kind), $fk: db.V.s(file_key), $ffk: db.V.s(free_file_key), $fu: db.V.s(free_until), $ea: db.V.s(event_at), $ve: db.V.s(venue), $am: db.V.s(age_mark), $mn: db.V.s(mail_note), $mk: db.V.b(marked), $sp: db.V.s(stock_pool) });
     for (const h of drop) await run(`DECLARE $id AS Utf8; DECLARE $s AS Utf8; DELETE FROM variants WHERE product_id = $id AND size = $s;`, { $id: db.V.s(id), $s: db.V.s(h.size) });
     for (const s of want) {
       const h = have.find(x => x.size === s);
@@ -90,8 +92,44 @@ async function summaryData() {
 }
 async function productsList() {
   const [ps, vs] = await db.query(`SELECT * FROM products ORDER BY sort, id; SELECT * FROM variants;`);
-  return ps.map(p => ({ ...p, kind: ['digital', 'event', 'diploma', 'book'].includes(p.kind) ? p.kind : 'physical', file_key: p.file_key || '', event_at: p.event_at || '', venue: p.venue || '', age_mark: p.age_mark || '', has_file: !!p.file_key, images: JSON.parse(p.images || '[]'), sizes: JSON.parse(p.sizes || '[]'), dims_cm: JSON.parse(p.dims_cm || '{}'),
-    variants: vs.filter(v => v.product_id === p.id).map(v => ({ size: v.size, stock: v.stock, reserved: v.reserved, preorder_count: v.preorder_count })) }));
+  const byPool = {};
+  for (const v of vs) (byPool[v.product_id] = byPool[v.product_id] || {})[v.size] = v;
+  return ps.map(p => {
+    const pool = p.stock_pool ? (byPool[p.stock_pool] || {}) : null;
+    return { ...p, kind: ['digital', 'event', 'diploma', 'book'].includes(p.kind) ? p.kind : 'physical', stock_pool: p.stock_pool || '', file_key: p.file_key || '', event_at: p.event_at || '', venue: p.venue || '', age_mark: p.age_mark || '', has_file: !!p.file_key, images: JSON.parse(p.images || '[]'), sizes: JSON.parse(p.sizes || '[]'), dims_cm: JSON.parse(p.dims_cm || '{}'),
+      variants: vs.filter(v => v.product_id === p.id).map(v => {
+        const pv = pool ? (pool[orders.baseSize(v.size)] || { stock: 0, reserved: 0 }) : v;
+        return { size: v.size, stock: pv.stock, reserved: pv.reserved, preorder_count: v.preorder_count };
+      }) };
+  });
+}
+
+async function getPool(id) {
+  if (!markpool.isPool(id)) throw new HttpError(400, 'validation', { field: 'id' });
+  const [[vs], codes] = await Promise.all([
+    db.query(`DECLARE $p AS Utf8; SELECT size, stock, reserved FROM variants WHERE product_id = $p;`, { $p: db.V.s(id) }),
+    markpool.list(id),
+  ]);
+  return { id, variants: vs.map(v => ({ size: v.size, stock: v.stock, reserved: v.reserved, available: Math.max(0, v.stock - v.reserved) })), mark_pool_count: codes.length };
+}
+
+async function upsertPool(b) {
+  const id = String(b.id || '');
+  if (!markpool.isPool(id)) throw new HttpError(400, 'validation', { field: 'id' });
+  const list = Array.isArray(b.variants) ? b.variants : [];
+  if (!list.length) throw new HttpError(400, 'validation', { field: 'variants' });
+  await db.tx(async run => {
+    const [have] = await run(`DECLARE $p AS Utf8; SELECT size, reserved FROM variants WHERE product_id = $p;`, { $p: db.V.s(id) });
+    for (const v of list) {
+      const s = String(v.size || '').trim(); if (!s) continue;
+      const st = Math.max(0, parseInt(v.stock, 10) || 0);
+      const h = have.find(x => x.size === s);
+      await run(`DECLARE $p AS Utf8; DECLARE $s AS Utf8; DECLARE $st AS Int32; DECLARE $r AS Int32;
+        UPSERT INTO variants (product_id, size, stock, reserved, preorder_count) VALUES ($p, $s, $st, $r, 0);`,
+        { $p: db.V.s(id), $s: db.V.s(s), $st: db.V.i(st), $r: db.V.i(h ? h.reserved : 0) });
+    }
+  });
+  return getPool(id);
 }
 
 async function route(a, method, body, q, auth) {
@@ -158,6 +196,12 @@ async function route(a, method, body, q, auth) {
     case 'admin/waitlist': {
       if (method === 'DELETE') { await waitlist.remove(body.product_id, body.email); return json(200, { ok: true }); }
       return json(200, { waitlist: await waitlist.list(q.product_id) });
+    }
+    // Пул заготовок (print-on-demand): GET ?id=pool:white — остатки пула; POST {id, variants:[{size,stock}]} — задать остатки
+    case 'admin/pool': {
+      if (method === 'GET') return json(200, { pool: await getPool(String(q.id || '')) });
+      if (method === 'POST') return json(200, { pool: await upsertPool(body) });
+      throw new HttpError(405, 'method');
     }
     // Пул кодов ЧЗ на товар: GET ?product_id — список; POST {product_id, codes} — добавить (текст, по коду на строку); DELETE {product_id, code} — убрать
     case 'admin/mark_pool': {
