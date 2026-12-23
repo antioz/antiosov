@@ -227,12 +227,10 @@
       grid-column: 1 / 6;
       margin: 0;
     }
-    .philosophy-media img {
+    .philosophy-media .photo-slot {
       width: 100%;
       height: clamp(440px, 52vw, 650px);
-      object-fit: cover;
-      object-position: center;
-      background: var(--bg-soft);
+      aspect-ratio: auto;
     }
     .philosophy-body {
       grid-column: 7 / 13;
@@ -279,33 +277,60 @@
     .eyebrow--accent { color: var(--accent); }
 
     /* ============================================================
-       MONUMENTAL STATEMENT INTERLUDE
+       MONUMENTAL STATEMENT INTERLUDE — CINEMATIC PARALLAX
        ============================================================ */
     .statement {
-      padding: clamp(80px, 11vw, 152px) 0;
-      background: var(--bg-soft);
+      position: relative;
+      overflow: hidden;
+      min-height: clamp(440px, 68vh, 680px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(96px, 12vw, 168px) 0;
+      background: #0d0d0d;
       text-align: center;
-      border-top: 1px solid var(--line);
-      border-bottom: 1px solid var(--line);
+    }
+    .statement-bg {
+      position: absolute;
+      inset: -18% 0;
+      background: url('img/arkhiv.jpg') center 28% / cover no-repeat;
+      will-change: transform;
+      transform: translate3d(0, 0, 0);
+      pointer-events: none;
+    }
+    .statement::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at center, rgba(10, 9, 8, 0.42) 0%, rgba(10, 9, 8, 0.68) 100%),
+        linear-gradient(180deg, rgba(10, 9, 8, 0.35) 0%, rgba(10, 9, 8, 0.52) 100%);
+      pointer-events: none;
+    }
+    .statement .wrap {
+      position: relative;
+      z-index: 2;
     }
     .statement h2 {
       margin: 0;
       font-family: var(--serif);
       font-weight: 300;
-      font-size: clamp(34px, 5.4vw, 76px);
+      font-size: clamp(34px, 5.4vw, 78px);
       line-height: 1.08;
       letter-spacing: -0.02em;
-      color: var(--ink);
+      color: #ffffff;
+      text-shadow: 0 2px 28px rgba(0, 0, 0, 0.35);
     }
     .statement .statement-sub {
       margin: 14px 0 0;
       font-family: var(--serif);
       font-weight: 300;
       font-style: italic;
-      font-size: clamp(32px, 5vw, 72px);
-      line-height: 1.08;
+      font-size: clamp(30px, 4.8vw, 68px);
+      line-height: 1.1;
       letter-spacing: -0.015em;
-      color: var(--accent);
+      color: rgba(255, 255, 255, 0.86);
+      text-shadow: 0 2px 24px rgba(0, 0, 0, 0.35);
     }
 
     /* ============================================================
@@ -920,7 +945,7 @@
         display: block;
       }
       .philosophy-media { margin-bottom: 32px; }
-      .philosophy-media img { height: clamp(320px, 85vw, 480px); }
+      .philosophy-media .photo-slot { height: clamp(320px, 85vw, 480px); }
       .section-head-note { margin-top: 16px; }
       .case-num { display: block; margin-bottom: 8px; }
       .case-meta { text-align: left; margin-top: 12px; }
@@ -977,7 +1002,10 @@
       <div class="wrap">
         <div class="philosophy-grid">
           <figure class="philosophy-media reveal">
-            <img src="img/arkhiv.jpg" alt="Историческая архивная фотография" width="1184" height="847" loading="lazy" />
+            <div class="photo-slot" data-slot="philosophy-main">
+              <span class="photo-slot-tag">Фото · Private Execution</span>
+              <span class="photo-slot-caption">Место для нового вертикального кадра</span>
+            </div>
           </figure>
 
           <div class="philosophy-body reveal">
@@ -990,8 +1018,9 @@
       </div>
     </section>
 
-    <!-- 03. MONUMENTAL STATEMENT -->
-    <section class="statement">
+    <!-- 03. MONUMENTAL STATEMENT WITH PARALLAX -->
+    <section class="statement" id="statement">
+      <div class="statement-bg" id="statementBg" aria-hidden="true"></div>
       <div class="wrap reveal">
         <h2>От вас — только присутствие</h2>
         <p class="statement-sub">Все остальное мы берем на себя</p>
@@ -1357,6 +1386,30 @@
       }
       window.addEventListener('hashchange', function () { setTimeout(revealVisible, 60); });
       window.addEventListener('scroll', revealVisible, { passive: true });
+
+      // Smooth parallax for statement section (works on desktop & iOS Safari)
+      var stSec = document.getElementById('statement');
+      var stBg = document.getElementById('statementBg');
+      if (stSec && stBg && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        var ticking = false;
+        function updateParallax() {
+          ticking = false;
+          var r = stSec.getBoundingClientRect();
+          var vh = window.innerHeight || 900;
+          if (r.bottom < 0 || r.top > vh) return;
+          var progress = (r.top + r.height / 2 - vh / 2) / (vh + r.height);
+          var shift = Math.max(-110, Math.min(110, progress * -180));
+          stBg.style.transform = 'translate3d(0,' + shift.toFixed(1) + 'px,0)';
+        }
+        updateParallax();
+        window.addEventListener('scroll', function () {
+          if (!ticking) {
+            ticking = true;
+            requestAnimationFrame(updateParallax);
+          }
+        }, { passive: true });
+        window.addEventListener('resize', updateParallax, { passive: true });
+      }
 
       // Concierge modal
       var backdrop = document.getElementById('applyModal');
