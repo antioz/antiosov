@@ -81,8 +81,8 @@
       line-height: 1.65;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
-      overflow-x: hidden;
     }
+    body { overflow-x: clip; }
 
     img { display: block; max-width: 100%; height: auto; }
     a { color: inherit; }
@@ -254,7 +254,7 @@
       font-size: clamp(17px, 1.8vw, 22px);
       line-height: 1.45;
       color: var(--ink-soft);
-      max-width: 560px;
+      max-width: 720px;
     }
 
     /* Editorial arrow link / button */
@@ -966,7 +966,7 @@
         min-height: 0;
       }
       .hero-title {
-        font-size: clamp(44px, 12.2vw, 84px);
+        font-size: clamp(32px, 10vw, 72px);
         margin-bottom: 24px;
       }
       .hero-photo {
@@ -1081,7 +1081,7 @@
         <div class="section-head reveal">
           <div class="section-head-main">
             <p class="eyebrow eyebrow--accent">География</p>
-            <h2>Лучшие точки на карте страны, без бедных глаз и шума среднего класса.</h2>
+            <h2>Для вас — лучшие точки на карте страны, без бедных глаз и шума среднего класса.</h2>
           </div>
           <p class="section-head-note">
             Каждая площадка закрывается целиком на сутки. Частный борт, согласование режимного доступа и идеальная погода в кадре — в базовом протоколе.
@@ -1415,8 +1415,17 @@
 
   <script>
     (function () {
-      // Scroll reveal
+      // Scroll reveal — never hide elements already in/above viewport (e.g. anchor jumps)
       var els = document.querySelectorAll('.reveal');
+      function revealVisible() {
+        var vh = window.innerHeight || 900;
+        els.forEach(function (el) {
+          if (el.getBoundingClientRect().top < vh + 40) {
+            el.classList.add('is-in');
+          }
+        });
+      }
+      revealVisible();
       if ('IntersectionObserver' in window) {
         var io = new IntersectionObserver(function (entries) {
           entries.forEach(function (entry) {
@@ -1425,11 +1434,15 @@
               io.unobserve(entry.target);
             }
           });
-        }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
-        els.forEach(function (el) { io.observe(el); });
+        }, { threshold: 0.02, rootMargin: '0px 0px 40px 0px' });
+        els.forEach(function (el) {
+          if (!el.classList.contains('is-in')) io.observe(el);
+        });
       } else {
         els.forEach(function (el) { el.classList.add('is-in'); });
       }
+      window.addEventListener('hashchange', function () { setTimeout(revealVisible, 60); });
+      window.addEventListener('scroll', revealVisible, { passive: true });
 
       // Concierge modal
       var backdrop = document.getElementById('applyModal');
