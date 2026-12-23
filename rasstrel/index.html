@@ -13,7 +13,7 @@
   <meta property="og:url" content="https://antiosov.ru/rasstrel/" />
   <meta property="og:title" content="Искусство расстрелять — Private Execution" />
   <meta property="og:description" content="Этот день — только ваш. Проведите его по высшей мере." />
-  <meta property="og:image" content="https://antiosov.ru/rasstrel/img/soldaty.jpg" />
+  <meta property="og:image" content="https://antiosov.ru/rasstrel/img/glavnaya.jpg" />
   <meta property="og:locale" content="ru_RU" />
   <meta property="og:site_name" content="Антиосов" />
 
@@ -21,7 +21,7 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Искусство расстрелять — Private Execution" />
   <meta name="twitter:description" content="Этот день — только ваш. Проведите его по высшей мере." />
-  <meta name="twitter:image" content="https://antiosov.ru/rasstrel/img/soldaty.jpg" />
+  <meta name="twitter:image" content="https://antiosov.ru/rasstrel/img/glavnaya.jpg" />
 
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
@@ -41,7 +41,7 @@
     "description": "Private Execution. Безупречно срежиссированная церемония в духе тихой роскоши: этот день — только ваш. Проведите его по высшей мере.",
     "url": "https://antiosov.ru/rasstrel/",
     "inLanguage": "ru",
-    "image": "https://antiosov.ru/rasstrel/img/soldaty.jpg",
+    "image": "https://antiosov.ru/rasstrel/img/glavnaya.jpg",
     "author": {
       "@type": "Person",
       "@id": "https://antiosov.ru/#person",
@@ -227,10 +227,12 @@
       grid-column: 1 / 6;
       margin: 0;
     }
-    .philosophy-media .photo-slot {
+    .philosophy-media img {
       width: 100%;
       height: clamp(440px, 52vw, 650px);
-      aspect-ratio: auto;
+      object-fit: cover;
+      object-position: center 62%;
+      background: var(--bg-soft);
     }
     .philosophy-body {
       grid-column: 7 / 13;
@@ -945,7 +947,7 @@
         display: block;
       }
       .philosophy-media { margin-bottom: 32px; }
-      .philosophy-media .photo-slot { height: clamp(320px, 85vw, 480px); }
+      .philosophy-media img { height: clamp(320px, 85vw, 480px); }
       .section-head-note { margin-top: 16px; }
       .case-num { display: block; margin-bottom: 8px; }
       .case-meta { text-align: left; margin-top: 12px; }
@@ -979,7 +981,7 @@
             <span>расстрелять</span>
           </h1>
           <figure class="hero-photo">
-            <img src="img/soldaty.jpg" alt="Зимний горный пейзаж и почётный караул" width="864" height="1152" />
+            <img src="img/glavnaya.jpg" alt="Три фигуры в чёрных пальто на снежной вершине" width="1728" height="2304" />
           </figure>
         </div>
 
@@ -1002,10 +1004,7 @@
       <div class="wrap">
         <div class="philosophy-grid">
           <figure class="philosophy-media reveal">
-            <div class="photo-slot" data-slot="philosophy-main">
-              <span class="photo-slot-tag">Фото · Private Execution</span>
-              <span class="photo-slot-caption">Место для нового вертикального кадра</span>
-            </div>
+            <img src="img/vtoraya.jpg" alt="Бокал шампанского, папка протокола и позолоченная гильза на фоне заснеженных гор" width="1728" height="2304" loading="lazy" />
           </figure>
 
           <div class="philosophy-body reveal">
@@ -1033,7 +1032,7 @@
         <div class="section-head reveal">
           <div class="section-head-main">
             <p class="eyebrow eyebrow--accent">География</p>
-            <h2>Для вас — лучшие точки на карте страны, без бедных глаз и шума среднего класса.</h2>
+            <h2>Лучшие точки на карте страны, без бедных глаз и шума среднего класса.</h2>
           </div>
           <p class="section-head-note">
             Каждая площадка закрывается целиком на сутки. Частный борт, согласование режимного доступа и идеальная погода в кадре — в базовом протоколе.
