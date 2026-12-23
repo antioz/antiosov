@@ -667,6 +667,99 @@
     }
 
     /* ============================================================
+       PACKAGES — 3-COLUMN STATUS TIERS
+       ============================================================ */
+    .packages {
+      padding: clamp(80px, 10vw, 140px) 0;
+      background: var(--bg);
+      border-bottom: 1px solid var(--line);
+    }
+    .packages-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: clamp(20px, 2.4vw, 32px);
+      align-items: stretch;
+    }
+    .pkg-card {
+      padding: clamp(32px, 3.6vw, 48px) clamp(26px, 3vw, 40px);
+      border: 1px solid var(--line);
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 360px;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease;
+    }
+    .pkg-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--ink);
+    }
+    .pkg-card--featured {
+      background: #111010;
+      border-color: #111010;
+      color: #ffffff;
+    }
+    .pkg-card--featured:hover {
+      border-color: var(--accent);
+    }
+    .pkg-tier {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding-bottom: 16px;
+      margin-bottom: 28px;
+      border-bottom: 1px solid var(--line);
+      font-size: 11px;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .pkg-card--featured .pkg-tier {
+      border-bottom-color: rgba(255, 255, 255, 0.14);
+      color: #d4a3a5;
+    }
+    .pkg-tier span:last-child {
+      color: var(--muted);
+    }
+    .pkg-card--featured .pkg-tier span:last-child {
+      color: rgba(255, 255, 255, 0.55);
+    }
+    .pkg-card h3 {
+      margin: 0 0 18px;
+      font-family: var(--serif);
+      font-weight: 300;
+      font-size: clamp(32px, 3vw, 42px);
+      line-height: 1.05;
+      letter-spacing: -0.01em;
+    }
+    .pkg-card p {
+      margin: 0 0 36px;
+      font-size: 15px;
+      line-height: 1.7;
+      color: var(--dim);
+      text-wrap: pretty;
+    }
+    .pkg-card--featured p {
+      color: rgba(255, 255, 255, 0.78);
+    }
+    .pkg-foot {
+      padding-top: 20px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .pkg-card--featured .pkg-foot {
+      border-top-color: rgba(255, 255, 255, 0.14);
+    }
+    .pkg-card--featured .cta-link {
+      color: #ffffff;
+    }
+    .pkg-card--featured .cta-link:hover {
+      color: #e6b8ba;
+    }
+
+    /* ============================================================
        CLOSING EDITORIAL BANNER
        ============================================================ */
     .closing {
@@ -921,6 +1014,9 @@
       }
       .services-grid {
         grid-template-columns: repeat(2, 1fr);
+      }
+      .packages-grid {
+        grid-template-columns: 1fr;
       }
       .case-title-wrap { grid-column: 2 / 13; }
       .case-meta {
@@ -1286,7 +1382,74 @@
       </div>
     </section>
 
-    <!-- 07. CLOSING EDITORIAL STATEMENT -->
+    <!-- 07. PACKAGES -->
+    <section class="packages" id="packages">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div class="section-head-main">
+            <h2>Протоколы и пакеты</h2>
+          </div>
+          <p class="section-head-note">
+            Три уровня вовлечённости — от камерного рассвета без свидетелей до полного закрытия региона.
+          </p>
+        </div>
+
+        <div class="packages-grid reveal">
+          <article class="pkg-card">
+            <div>
+              <div class="pkg-tier">
+                <span>I</span>
+                <span>Elopement</span>
+              </div>
+              <h3>Камерный</h3>
+              <p>Для тех, кто не любит лишних свидетелей. Вы, тройка в кашемире, закрытая площадка на рассвете и никаких посторонних.</p>
+            </div>
+            <div class="pkg-foot">
+              <button class="cta-link" type="button" data-open-modal>
+                <span>Запросить протокол</span>
+                <svg viewBox="0 0 24 12" aria-hidden="true"><path d="M0 6h22M17 1l5 5-5 5" /></svg>
+              </button>
+            </div>
+          </article>
+
+          <article class="pkg-card pkg-card--featured">
+            <div>
+              <div class="pkg-tier">
+                <span>II</span>
+                <span>Signature</span>
+              </div>
+              <h3>Высшая мера</h3>
+              <p>Наш флагманский протокол. Частный борт, выбор любой точки на карте страны, струнный квартет и именная гильза в футляре.</p>
+            </div>
+            <div class="pkg-foot">
+              <button class="cta-link" type="button" data-open-modal>
+                <span>Запросить протокол</span>
+                <svg viewBox="0 0 24 12" aria-hidden="true"><path d="M0 6h22M17 1l5 5-5 5" /></svg>
+              </button>
+            </div>
+          </article>
+
+          <article class="pkg-card">
+            <div>
+              <div class="pkg-tier">
+                <span>III</span>
+                <span>Bespoke</span>
+              </div>
+              <h3>Политбюро</h3>
+              <p>Полное закрытие регионального воздушного пространства, индивидуальный пошив формы для караула и банкет для 50 приглашённых.</p>
+            </div>
+            <div class="pkg-foot">
+              <button class="cta-link" type="button" data-open-modal>
+                <span>Запросить протокол</span>
+                <svg viewBox="0 0 24 12" aria-hidden="true"><path d="M0 6h22M17 1l5 5-5 5" /></svg>
+              </button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 08. CLOSING EDITORIAL STATEMENT -->
     <section class="closing">
       <div class="wrap reveal">
         <h2>Искусство быть<br />в <em>последнем</em> моменте</h2>
