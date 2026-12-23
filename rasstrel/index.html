@@ -818,8 +818,17 @@
       border-top: 1px solid var(--line);
       text-align: center;
       font-size: 11px;
-      letter-spacing: 0.22em;
+      letter-spacing: 0.24em;
       text-transform: uppercase;
+      color: var(--dim);
+    }
+    .site-footer em {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 16px;
+      letter-spacing: 0.04em;
+      text-transform: lowercase;
+      margin-right: 6px;
       color: var(--dim);
     }
     .site-footer a {
@@ -828,7 +837,6 @@
       transition: color 0.2s ease;
     }
     .site-footer a:hover { color: var(--ink); }
-    .site-footer .sep { margin: 0 12px; color: var(--line); }
 
     /* ============================================================
        CONCIERGE APPLICATION MODAL
@@ -1463,10 +1471,9 @@
       </div>
     </section>
 
-    <!-- 08. CONTACTS -->
+    <!-- 09. CONTACTS -->
     <section class="contacts" id="contacts">
       <div class="wrap reveal">
-        <p class="eyebrow eyebrow--accent">Закрытый приём</p>
         <h2>Контакты</h2>
         <p class="contacts-lead">
           Будем рады ответить на все интересующие вопросы и в полной тишине обсудить детали вашей церемонии.
@@ -1477,16 +1484,13 @@
             <path d="M0 6h22M17 1l5 5-5 5" />
           </svg>
         </button>
-        <p class="contacts-meta">Москва · Санкт-Петербург · По рекомендации</p>
       </div>
     </section>
 
   </main>
 
   <footer class="site-footer">
-    <span>Дом церемоний «Высшая мера»</span>
-    <span class="sep">·</span>
-    <a href="/">Антиосов</a>
+    <a href="/"><em>by</em>антиосов</a>
   </footer>
 
   <!-- CONCIERGE MODAL -->
