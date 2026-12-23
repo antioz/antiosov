@@ -1082,7 +1082,7 @@
     }
 
     @media (max-width: 820px) {
-      .hero { min-height: 0; padding: 28px 0 48px; }
+      .hero { min-height: 0; padding: 18px 0 36px; }
       .hero-stage {
         display: flex;
         flex-direction: column;
@@ -1090,13 +1090,15 @@
         padding: 0;
       }
       .hero-title {
-        font-size: clamp(40px, 11.8vw, 72px);
+        font-size: clamp(36px, 11.2vw, 72px);
         line-height: 0.88;
         position: relative;
         z-index: 2;
       }
       .hero-photo {
-        position: static;
+        position: relative;
+        top: auto;
+        right: auto;
         width: 100%;
         max-width: 440px;
         margin: -14px 0 0;
@@ -1104,17 +1106,18 @@
       }
       .hero-photo img {
         aspect-ratio: 4 / 5;
-        object-position: center 35%;
+        max-height: 46svh;
+        object-position: center 45%;
       }
       .hero-sub {
         align-self: auto;
-        margin-top: 24px;
-        font-size: 17px;
-        line-height: 1.45;
+        margin-top: 18px;
+        font-size: 16.5px;
+        line-height: 1.42;
       }
       .hero-cta-wrap {
-        margin-top: 20px;
-        justify-content: flex-start;
+        margin-top: 26px;
+        justify-content: center;
         padding-right: 0;
       }
       .statement {
@@ -1142,7 +1145,7 @@
 
     @media (max-width: 560px) {
       .top {
-        padding: 22px 12px 0;
+        padding: 16px 12px 0;
         font-size: 9.5px;
         letter-spacing: 0.14em;
       }
@@ -1519,16 +1522,12 @@
           var vh = window.innerHeight || 900;
 
           if (heroSec && heroTitle && heroPhoto) {
-            if (window.innerWidth <= 820) {
-              heroTitle.style.transform = '';
-            } else {
-              var photoMid = heroPhoto.offsetTop + heroPhoto.offsetHeight * 0.5;
-              var titleMid = heroTitle.offsetTop + heroTitle.offsetHeight * 0.5;
-              var maxShift = Math.max(0, photoMid - titleMid);
-              var travelDist = Math.max(240, heroSec.offsetHeight * 0.52);
-              var p = Math.min(1, Math.max(0, window.scrollY / travelDist));
-              heroTitle.style.transform = 'translate3d(0,' + (p * maxShift).toFixed(1) + 'px,0)';
-            }
+            var photoMid = heroPhoto.offsetTop + heroPhoto.offsetHeight * 0.5;
+            var titleMid = heroTitle.offsetTop + heroTitle.offsetHeight * 0.5;
+            var maxShift = Math.max(0, photoMid - titleMid);
+            var travelDist = Math.max(220, heroSec.offsetHeight * 0.52);
+            var p = Math.min(1, Math.max(0, window.scrollY / travelDist));
+            heroTitle.style.transform = 'translate3d(0,' + (p * maxShift).toFixed(1) + 'px,0)';
           }
 
           if (stSec && stBg) {
