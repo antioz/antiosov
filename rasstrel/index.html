@@ -588,10 +588,15 @@
       color: var(--dim);
     }
 
+    .quote-band {
+      padding: clamp(72px, 9vw, 124px) 0;
+      border-top: 1px solid var(--line);
+      background: var(--bg);
+    }
     .case-quote {
       max-width: 780px;
       margin: 0 auto;
-      padding: 12px 0 0 28px;
+      padding: 6px 0 6px 28px;
       border-left: 1px solid var(--accent);
       font-family: var(--serif);
       font-style: italic;
@@ -1201,6 +1206,16 @@
       </div>
     </section>
 
+    <!-- QUOTE INTERLUDE (AFTER LOCATIONS) -->
+    <section class="quote-band">
+      <div class="wrap reveal">
+        <blockquote class="case-quote">
+          «Мне хотелось, чтобы всё прошло без суеты и казённого пафоса — как выверенный утренний ритуал в хорошем швейцарском отеле».
+          <cite>Из предцеремониального брифа клиента</cite>
+        </blockquote>
+      </div>
+    </section>
+
     <!-- 05. CEREMONIES / SELECTED ARCHIVE -->
     <section class="ceremonies" id="ceremonies">
       <div class="wrap">
@@ -1261,11 +1276,6 @@
               <p>Передача фамильной гильзы в бархатном футляре, закрытый завтрак для распорядителей и стерильная уборка парка.</p>
             </div>
           </div>
-
-          <blockquote class="case-quote">
-            «Мне хотелось, чтобы всё прошло без суеты и казённого пафоса — как выверенный утренний ритуал в хорошем швейцарском отеле».
-            <cite>Из предцеремониального брифа клиента</cite>
-          </blockquote>
         </article>
 
         <!-- CASE II -->
