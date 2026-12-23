@@ -131,7 +131,11 @@
     }
     .hero-stage {
       position: relative;
-      padding: 0 0 clamp(170px, 19vw, 260px);
+      display: grid;
+      grid-template-columns: 1fr auto;
+      grid-template-rows: auto 1fr;
+      align-items: start;
+      min-height: clamp(380px, 42vw, 566px);
     }
     .hero-photo {
       position: absolute;
@@ -150,6 +154,8 @@
       object-position: center 25%;
     }
     .hero-title {
+      grid-column: 1 / -1;
+      grid-row: 1;
       position: relative;
       z-index: 2;
       margin: 0;
@@ -175,24 +181,26 @@
       letter-spacing: -0.015em;
     }
 
-    .hero-foot {
-      margin-top: clamp(32px, 5vh, 64px);
-      display: flex;
-      flex-direction: column;
-      gap: 28px;
-    }
     .hero-sub {
+      grid-column: 1;
+      grid-row: 2;
+      align-self: end;
+      position: relative;
+      z-index: 2;
       margin: 0;
+      padding-bottom: 0;
       font-family: var(--sans);
       font-weight: 300;
       font-size: clamp(16px, 1.6vw, 21px);
-      line-height: 1.45;
+      line-height: 1.35;
       color: #2b2b2b;
+      max-width: 600px;
     }
     .hero-cta-wrap {
+      margin-top: 28px;
       display: flex;
       justify-content: flex-end;
-      padding-right: clamp(0px, 2vw, 48px);
+      padding-right: clamp(0px, 5vw, 88px);
     }
 
     /* Editorial arrow link / button */
@@ -367,7 +375,7 @@
       margin-bottom: clamp(44px, 6vw, 76px);
     }
     .section-head-main {
-      grid-column: 1 / 9;
+      grid-column: 1 / 8;
     }
     .section-head-main h2 {
       margin: 0;
@@ -379,10 +387,12 @@
       text-wrap: balance;
     }
     .section-head-note {
-      grid-column: 9 / 13;
-      font-size: 13px;
-      line-height: 1.65;
-      color: var(--dim);
+      grid-column: 8 / 13;
+      justify-self: end;
+      max-width: 440px;
+      font-size: 16.5px;
+      line-height: 1.62;
+      color: #4a4a4a;
       margin: 0;
       padding-bottom: 6px;
     }
@@ -1071,14 +1081,16 @@
 
     @media (max-width: 820px) {
       .hero { min-height: 0; padding: 36px 0 56px; }
-      .hero-stage { padding: 36px 0 16px; }
+      .hero-stage { display: block; min-height: 0; padding: 24px 0 0; }
       .hero-photo {
         width: clamp(132px, 38vw, 220px);
+        top: 0;
         right: 0;
       }
       .hero-title {
         font-size: clamp(32px, 10vw, 72px);
       }
+      .hero-sub { margin-top: 32px; }
       .hero-cta-wrap { justify-content: flex-start; padding-right: 0; }
       .philosophy-grid,
       .section-head,
@@ -1115,7 +1127,7 @@
     <!-- 01. HERO (SCREEN 1 — ORIGINAL COMPOSITION) -->
     <section class="hero">
       <div class="wrap">
-        <div class="hero-stage">
+        <div class="hero-stage" id="heroStage">
           <h1 class="hero-title" id="heroTitle">
             <span>Искусство</span>
             <span class="line-italic">расстрелять</span>
@@ -1123,18 +1135,16 @@
           <figure class="hero-photo" id="heroPhoto">
             <img src="img/glavnaya.jpg" alt="Три фигуры в чёрных пальто на снежной вершине" width="1728" height="2304" />
           </figure>
+          <p class="hero-sub">Этот день — только ваш. Проведите его по высшей мере.</p>
         </div>
 
-        <div class="hero-foot">
-          <p class="hero-sub">Этот день — только ваш. Проведите его по высшей мере.</p>
-          <div class="hero-cta-wrap">
-            <button class="cta-link" type="button" data-open-modal>
-              <span>Отправить заявку</span>
-              <svg viewBox="0 0 24 12" aria-hidden="true">
-                <path d="M0 6h22M17 1l5 5-5 5" />
-              </svg>
-            </button>
-          </div>
+        <div class="hero-cta-wrap">
+          <button class="cta-link" type="button" data-open-modal>
+            <span>Отправить заявку</span>
+            <svg viewBox="0 0 24 12" aria-hidden="true">
+              <path d="M0 6h22M17 1l5 5-5 5" />
+            </svg>
+          </button>
         </div>
       </div>
     </section>
@@ -1174,7 +1184,7 @@
             <h2>Лучшие точки на карте страны, без бедных глаз и шума среднего класса.</h2>
           </div>
           <p class="section-head-note">
-            Каждая площадка закрывается целиком на сутки. Частный борт, согласование режимного доступа и идеальная погода в кадре — в базовом протоколе.
+            Мы отобрали пространства с чистой линией горизонта, безупречной природной акустикой и правильным зимним светом — места, рядом с которыми любое событие выглядит историческим.
           </p>
         </div>
 
@@ -1235,134 +1245,72 @@
       <div class="wrap reveal">
         <blockquote class="case-quote">
           «Мне хотелось, чтобы всё прошло без суеты и казённого пафоса — как выверенный утренний ритуал в хорошем швейцарском отеле».
-          <cite>Из предцеремониального брифа клиента</cite>
+          <cite>Из брифа клиента</cite>
         </blockquote>
       </div>
     </section>
 
-    <!-- 05. CEREMONIES / SELECTED ARCHIVE -->
-    <section class="ceremonies" id="ceremonies">
+    <!-- 05. PACKAGES -->
+    <section class="packages" id="packages">
       <div class="wrap">
         <div class="section-head reveal">
           <div class="section-head-main">
-            <p class="eyebrow eyebrow--accent">Избранный архив</p>
-            <h2>Церемонии, о которых принято молчать</h2>
+            <h2>Пакеты</h2>
           </div>
-          <p class="section-head-note">
-            Мы публикуем лишь те постановки, где клиенты или их наследники заранее дали письменное согласие на упоминание без имён.
-          </p>
         </div>
 
-        <!-- CASE I -->
-        <article class="case reveal">
-          <div class="case-head">
-            <span class="case-num">I.</span>
-            <div class="case-title-wrap">
-              <h3 class="case-title">Тишина в Архангельском</h3>
+        <div class="packages-grid reveal">
+          <article class="pkg-card">
+            <div>
+              <div class="pkg-tier">
+                <span>I</span>
+                <span>Elopement</span>
+              </div>
+              <h3>Камерный</h3>
+              <p>Для тех, кто не любит лишних свидетелей. Вы, тройка в кашемире, закрытая площадка на рассвете и никаких посторонних.</p>
             </div>
-            <div class="case-meta">
-              Ноябрь · Подмосковье<br />Камерный формат
+            <div class="pkg-foot">
+              <button class="cta-link" type="button" data-open-modal>
+                <span>Запросить протокол</span>
+                <svg viewBox="0 0 24 12" aria-hidden="true"><path d="M0 6h22M17 1l5 5-5 5" /></svg>
+              </button>
             </div>
-          </div>
+          </article>
 
-          <div class="case-intro">
-            <p class="case-subtitle">Утренняя постановка в закрытом парке усадьбы XVIII века</p>
-            <p class="case-text">
-              Туман над старицей, классическая колоннада, камерный струнный квартет и тёплый кашемировый плед для последних слов. Мы отказались от казённой строгости в пользу тихого европейского шика: всё прошло за сорок минут, ровно до того, как в парке открылись ворота.
-            </p>
-          </div>
+          <article class="pkg-card pkg-card--featured">
+            <div>
+              <div class="pkg-tier">
+                <span>II</span>
+                <span>Signature</span>
+              </div>
+              <h3>Высшая мера</h3>
+              <p>Наш флагманский протокол. Частный борт, выбор любой точки на карте страны, струнный квартет и именная гильза в футляре.</p>
+            </div>
+            <div class="pkg-foot">
+              <button class="cta-link" type="button" data-open-modal>
+                <span>Запросить протокол</span>
+                <svg viewBox="0 0 24 12" aria-hidden="true"><path d="M0 6h22M17 1l5 5-5 5" /></svg>
+              </button>
+            </div>
+          </article>
 
-          <div class="photo-grid-2">
-            <div class="photo-slot" data-slot="case-1-main">
-              <span class="photo-slot-tag">Фото · Слот 01</span>
-              <span class="photo-slot-caption">Общий план усадьбы и колоннады на рассвете</span>
+          <article class="pkg-card">
+            <div>
+              <div class="pkg-tier">
+                <span>III</span>
+                <span>Bespoke</span>
+              </div>
+              <h3>Политбюро</h3>
+              <p>Полное закрытие регионального воздушного пространства, индивидуальный пошив формы для караула и банкет для 50 приглашённых.</p>
             </div>
-            <div class="photo-slot photo-slot--tall" data-slot="case-1-detail">
-              <span class="photo-slot-tag">Фото · Слот 02</span>
-              <span class="photo-slot-caption">Детали протокола: шёлковая повязка и футляр</span>
+            <div class="pkg-foot">
+              <button class="cta-link" type="button" data-open-modal>
+                <span>Запросить протокол</span>
+                <svg viewBox="0 0 24 12" aria-hidden="true"><path d="M0 6h22M17 1l5 5-5 5" /></svg>
+              </button>
             </div>
-          </div>
-
-          <div class="timeline">
-            <div class="timeline-step">
-              <h4>06:00 · Акт I</h4>
-              <h5>Прибытие</h5>
-              <p>Подача бронированного седана, эспрессо двойной обжарки и подписание протокола на хлопковой бумаге ручной работы.</p>
-            </div>
-            <div class="timeline-step">
-              <h4>07:15 · Акт II</h4>
-              <h5>Кульминация</h5>
-              <p>Построение у южной колоннады, выверенный рассветный свет и безупречный залп в тональности ре-минор.</p>
-            </div>
-            <div class="timeline-step">
-              <h4>08:00 · Акт III</h4>
-              <h5>Послесловие</h5>
-              <p>Передача фамильной гильзы в бархатном футляре, закрытый завтрак для распорядителей и стерильная уборка парка.</p>
-            </div>
-          </div>
-        </article>
-
-        <!-- CASE II -->
-        <article class="case reveal">
-          <div class="case-head">
-            <span class="case-num">II.</span>
-            <div class="case-title-wrap">
-              <h3 class="case-title">Степной горизонт</h3>
-            </div>
-            <div class="case-meta">
-              Сентябрь · Калмыкия<br />Закрытый выезд
-            </div>
-          </div>
-
-          <div class="case-intro">
-            <p class="case-subtitle">Частный борт и линия горизонта вместо бетонных стен</p>
-            <p class="case-text">
-              Мы перенесли классический ритуал в бескрайнюю степь на закате. Триста шестьдесят градусов пустоты, лаконичный павильон из обожжённого дуба, персональный сомелье под последний тост и абсолютное отсутствие случайных взглядов на сорок километров вокруг.
-            </p>
-          </div>
-
-          <div class="photo-grid-wide">
-            <div class="photo-slot photo-slot--wide" data-slot="case-2-main">
-              <span class="photo-slot-tag">Фото · Слот 03</span>
-              <span class="photo-slot-caption">Закатная степь и приватный павильон</span>
-            </div>
-          </div>
-        </article>
-
-        <!-- CASE III -->
-        <article class="case reveal">
-          <div class="case-head">
-            <span class="case-num">III.</span>
-            <div class="case-title-wrap">
-              <h3 class="case-title">Белая ночь на Неве</h3>
-            </div>
-            <div class="case-meta">
-              Июнь · Санкт-Петербург<br />12 избранных гостей
-            </div>
-          </div>
-
-          <div class="case-intro">
-            <p class="case-subtitle">Двухчастная постановка с участием симфонического ансамбля</p>
-            <p class="case-text">
-              Первый акт — закрытый ужин при свечах в особняке на Английской набережной. Второй акт — приватный гранитный причал в 03:40 утра, когда разведены мосты и город на полчаса принадлежит одному человеку.
-            </p>
-          </div>
-
-          <div class="photo-grid-2">
-            <div class="photo-slot" data-slot="case-3-main">
-              <span class="photo-slot-tag">Фото · Слот 04</span>
-              <span class="photo-slot-caption">Гранитная набережная в белую ночь</span>
-            </div>
-            <div class="photo-slot photo-slot--tall" data-slot="case-3-detail">
-              <span class="photo-slot-tag">Фото · Слот 05</span>
-              <span class="photo-slot-caption">Свечи, хрусталь и партитура финала</span>
-            </div>
-          </div>
-        </article>
-
-        <p class="nda-note reveal">
-          Это лишь малая часть архива — большинство церемоний навсегда остаются под строгим NDA.
-        </p>
+          </article>
+        </div>
       </div>
     </section>
 
@@ -1431,74 +1379,7 @@
       </div>
     </section>
 
-    <!-- 07. PACKAGES -->
-    <section class="packages" id="packages">
-      <div class="wrap">
-        <div class="section-head reveal">
-          <div class="section-head-main">
-            <h2>Протоколы и пакеты</h2>
-          </div>
-          <p class="section-head-note">
-            Три уровня вовлечённости — от камерного рассвета без свидетелей до полного закрытия региона.
-          </p>
-        </div>
-
-        <div class="packages-grid reveal">
-          <article class="pkg-card">
-            <div>
-              <div class="pkg-tier">
-                <span>I</span>
-                <span>Elopement</span>
-              </div>
-              <h3>Камерный</h3>
-              <p>Для тех, кто не любит лишних свидетелей. Вы, тройка в кашемире, закрытая площадка на рассвете и никаких посторонних.</p>
-            </div>
-            <div class="pkg-foot">
-              <button class="cta-link" type="button" data-open-modal>
-                <span>Запросить протокол</span>
-                <svg viewBox="0 0 24 12" aria-hidden="true"><path d="M0 6h22M17 1l5 5-5 5" /></svg>
-              </button>
-            </div>
-          </article>
-
-          <article class="pkg-card pkg-card--featured">
-            <div>
-              <div class="pkg-tier">
-                <span>II</span>
-                <span>Signature</span>
-              </div>
-              <h3>Высшая мера</h3>
-              <p>Наш флагманский протокол. Частный борт, выбор любой точки на карте страны, струнный квартет и именная гильза в футляре.</p>
-            </div>
-            <div class="pkg-foot">
-              <button class="cta-link" type="button" data-open-modal>
-                <span>Запросить протокол</span>
-                <svg viewBox="0 0 24 12" aria-hidden="true"><path d="M0 6h22M17 1l5 5-5 5" /></svg>
-              </button>
-            </div>
-          </article>
-
-          <article class="pkg-card">
-            <div>
-              <div class="pkg-tier">
-                <span>III</span>
-                <span>Bespoke</span>
-              </div>
-              <h3>Политбюро</h3>
-              <p>Полное закрытие регионального воздушного пространства, индивидуальный пошив формы для караула и банкет для 50 приглашённых.</p>
-            </div>
-            <div class="pkg-foot">
-              <button class="cta-link" type="button" data-open-modal>
-                <span>Запросить протокол</span>
-                <svg viewBox="0 0 24 12" aria-hidden="true"><path d="M0 6h22M17 1l5 5-5 5" /></svg>
-              </button>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- 08. CLOSING EDITORIAL STATEMENT -->
+    <!-- 07. CLOSING EDITORIAL STATEMENT -->
     <section class="closing">
       <div class="wrap reveal">
         <h2>Искусство быть<br />в <em>последнем</em> моменте</h2>
