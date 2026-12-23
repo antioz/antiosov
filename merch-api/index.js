@@ -106,6 +106,15 @@ module.exports.handler = async function (event) {
         return json(200, { price_delivery: d.price_rub, days: d.days, total: p.price * qty + d.price_rub });
       }
       case 'wait': { if (method !== 'POST') return json(405, { error: 'method' }); return json(200, await waitlist().add(parseBody(event))); }
+      case 'subscribe': {
+        if (method !== 'POST') return json(405, { error: 'method' });
+        const b = parseBody(event);
+        if (b.consent !== true) throw new HttpError(400, 'validation', { field: 'consent' });
+        const src = String(b.source || '').trim().slice(0, 64) || 'site';
+        const ok = await subscribers().subscribe(b.email, src);
+        if (!ok) throw new HttpError(400, 'validation', { field: 'email' });
+        return json(200, { ok: true });
+      }
       case 'order': {
         if (method !== 'POST') return json(405, { error: 'method' });
         const b = parseBody(event); const r = await orders().createOrder(b);

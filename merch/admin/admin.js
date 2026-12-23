@@ -170,8 +170,8 @@
     const [{ count, subscribers: subs, by_product: bp = {} }, { mailings }, { products: prods }] = await Promise.all([A('admin/subscribers'), A('admin/mailings'), A('admin/products')]);
     const ptitle = Object.fromEntries(prods.map(p => [p.id, p.title])); let aud = ''; const audN = () => aud ? (bp[aud] || 0) : count;
     app.innerHTML = tabs('mail') + `<div class="summary"><a href="#" id="subsT" style="color:inherit">Подписчиков: <b>${count}</b></a></div>
-      <div id="subs" style="display:none;margin:0 0 28px"><table><tr><th>E-mail</th><th>Согласие</th><th>Заказ</th></tr>
-      ${subs.map(x => `<tr><td>${esc(x.email)}</td><td>${d(x.consent_at)}</td><td>${x.source ? `<a href="#order/${esc(x.source)}" style="color:inherit">${esc(x.source)}</a>` : ''}</td></tr>`).join('') || '<tr><td colspan="3" class="meta">пока никого</td></tr>'}</table></div>
+      <div id="subs" style="display:none;margin:0 0 28px"><table><tr><th>E-mail</th><th>Согласие</th><th>Источник</th></tr>
+      ${subs.map(x => `<tr><td>${esc(x.email)}</td><td>${d(x.consent_at)}</td><td>${x.source ? (/^M-/.test(x.source) ? `<a href="#order/${esc(x.source)}" style="color:inherit">${esc(x.source)}</a>` : esc(x.source)) : ''}</td></tr>`).join('') || '<tr><td colspan="3" class="meta">пока никого</td></tr>'}</table></div>
       <form id="mf" style="max-width:640px;margin:0 auto"><label class="field"><span>Кому</span><select id="mAud" style="height:44px;border:1px solid var(--line);font:inherit;font-size:14px;padding:0 8px;background:#fff">
         <option value="">все подписчики (${count})</option>${prods.filter(p => bp[p.id]).map(p => `<option value="${esc(p.id)}">купили «${esc(p.title)}» (${bp[p.id]})</option>`).join('')}</select>
         <small class="meta">только подписчики; купившие — с оплаченным заказом товара</small></label>

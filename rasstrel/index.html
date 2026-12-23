@@ -107,61 +107,154 @@
     }
     .top a:hover { color: var(--ink); }
 
-    /* Minimal editorial sub-nav */
-    .nav-bar {
-      max-width: var(--max);
-      margin: 22px auto 0;
-      padding: 16px var(--pad);
+    /* ============================================================
+       HERO — ORIGINAL MINIMALIST COMPOSITION (SCREEN 1)
+       ============================================================ */
+    .hero {
+      min-height: min(calc(100vh - 54px), 860px);
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 24px;
-      border-top: 1px solid var(--line);
-      border-bottom: 1px solid var(--line);
+      padding: clamp(48px, 7vh, 96px) 0 clamp(56px, 8vh, 104px);
     }
-    .nav-brand {
-      font-family: var(--serif);
-      font-size: 17px;
-      font-weight: 400;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      text-decoration: none;
-      color: var(--ink);
-      white-space: nowrap;
+    .hero .wrap {
+      width: 100%;
+      max-width: 1240px;
     }
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: clamp(16px, 2.4vw, 36px);
-      list-style: none;
+    .hero-stage {
+      position: relative;
+      padding: clamp(44px, 6vw, 76px) 0 clamp(32px, 4.5vw, 56px);
+    }
+    .hero-photo {
+      position: absolute;
+      top: 0;
+      right: clamp(0px, 2vw, 48px);
+      width: clamp(190px, 23vw, 296px);
+      z-index: 1;
       margin: 0;
-      padding: 0;
+      overflow: hidden;
+      background: var(--bg-soft);
     }
-    .nav-links a {
-      font-size: 11px;
-      font-weight: 400;
-      letter-spacing: 0.2em;
+    .hero-photo img {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      object-fit: cover;
+      object-position: center 25%;
+    }
+    .hero-title {
+      position: relative;
+      z-index: 2;
+      margin: 0;
+      font-family: var(--serif);
+      font-weight: 300;
+      font-size: clamp(42px, 10.6vw, 152px);
+      line-height: 0.9;
+      letter-spacing: -0.02em;
       text-transform: uppercase;
-      text-decoration: none;
-      color: var(--dim);
-      transition: color 0.25s ease;
+      color: #000000;
+      pointer-events: none;
     }
-    .nav-links a:hover { color: var(--accent); }
-    .nav-cta {
-      font-size: 11px;
+    .hero-title span {
+      display: block;
+    }
+
+    .hero-foot {
+      margin-top: clamp(32px, 5vh, 64px);
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+    .hero-sub {
+      margin: 0;
+      font-family: var(--sans);
+      font-weight: 300;
+      font-size: clamp(16px, 1.6vw, 21px);
+      line-height: 1.45;
+      color: #2b2b2b;
+    }
+    .hero-cta-wrap {
+      display: flex;
+      justify-content: flex-end;
+      padding-right: clamp(0px, 2vw, 48px);
+    }
+
+    /* Editorial arrow link / button */
+    .cta-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--sans);
+      font-size: 12px;
       font-weight: 500;
-      letter-spacing: 0.2em;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
-      color: var(--accent);
+      color: #000000;
+      text-decoration: none;
       background: none;
       border: none;
-      padding: 0;
+      padding: 6px 0;
       cursor: pointer;
-      font-family: var(--sans);
-      white-space: nowrap;
-      transition: opacity 0.25s ease;
+      transition: color 0.25s ease, gap 0.25s ease;
     }
-    .nav-cta:hover { opacity: 0.65; }
+    .cta-link:hover {
+      color: var(--accent);
+      gap: 18px;
+    }
+    .cta-link svg {
+      width: 22px;
+      height: 12px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.25;
+      flex-shrink: 0;
+    }
+
+    /* ============================================================
+       PHILOSOPHY — ORIGINAL SCREEN 2 (T478 SPLIT)
+       ============================================================ */
+    .philosophy {
+      padding: clamp(48px, 6vw, 80px) 0 clamp(96px, 12vw, 180px);
+    }
+    .philosophy .wrap {
+      max-width: 1240px;
+    }
+    .philosophy-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 0 clamp(24px, 3vw, 40px);
+      align-items: center;
+    }
+    .philosophy-media {
+      grid-column: 1 / 6;
+      margin: 0;
+    }
+    .philosophy-media img {
+      width: 100%;
+      height: clamp(440px, 52vw, 650px);
+      object-fit: cover;
+      object-position: center;
+      background: var(--bg-soft);
+    }
+    .philosophy-body {
+      grid-column: 7 / 13;
+    }
+    .philosophy-body h2 {
+      margin: 0 0 28px;
+      font-family: var(--serif);
+      font-weight: 400;
+      font-style: normal;
+      font-size: clamp(46px, 5.8vw, 80px);
+      line-height: 1;
+      letter-spacing: -0.015em;
+      color: #000000;
+    }
+    .philosophy-lead {
+      margin: 0;
+      font-size: clamp(17px, 1.5vw, 20px);
+      font-weight: 300;
+      line-height: 1.6;
+      color: #111111;
+      text-wrap: pretty;
+    }
 
     /* ============================================================
        LAYOUT CONTAINER
@@ -184,184 +277,6 @@
     }
 
     .eyebrow--accent { color: var(--accent); }
-
-    /* ============================================================
-       HERO — MASSIVE HAIRLINE SERIF OVER EDITORIAL PORTRAIT
-       ============================================================ */
-    .hero {
-      padding: clamp(56px, 8vh, 108px) 0 clamp(64px, 9vh, 112px);
-    }
-    .hero-stage {
-      position: relative;
-      display: grid;
-      grid-template-columns: repeat(12, 1fr);
-      align-items: center;
-      min-height: clamp(360px, 54vh, 580px);
-    }
-    .hero-photo {
-      grid-column: 9 / 13;
-      grid-row: 1;
-      z-index: 1;
-      margin: 0;
-      overflow: hidden;
-      background: var(--bg-soft);
-    }
-    .hero-photo img {
-      width: 100%;
-      aspect-ratio: 3 / 4;
-      object-fit: cover;
-      object-position: center 30%;
-      transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .hero-stage:hover .hero-photo img {
-      transform: scale(1.025);
-    }
-    .hero-title {
-      grid-column: 1 / 12;
-      grid-row: 1;
-      z-index: 2;
-      margin: 0;
-      font-family: var(--serif);
-      font-weight: 300;
-      font-size: clamp(46px, 9.6vw, 146px);
-      line-height: 0.88;
-      letter-spacing: -0.025em;
-      text-transform: uppercase;
-      color: var(--ink);
-      pointer-events: none;
-    }
-    .hero-title span {
-      display: block;
-    }
-    .hero-title .line-2 {
-      padding-left: clamp(0px, 0.5vw, 8px);
-    }
-
-    .hero-foot {
-      margin-top: clamp(32px, 5vh, 56px);
-      padding-top: 28px;
-      border-top: 1px solid var(--line);
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 24px;
-      flex-wrap: wrap;
-    }
-    .hero-sub {
-      margin: 0;
-      font-family: var(--sans);
-      font-weight: 300;
-      font-size: clamp(17px, 1.8vw, 22px);
-      line-height: 1.45;
-      color: var(--ink-soft);
-      max-width: 720px;
-    }
-
-    /* Editorial arrow link / button */
-    .cta-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 14px;
-      font-family: var(--sans);
-      font-size: 12px;
-      font-weight: 500;
-      letter-spacing: 0.22em;
-      text-transform: uppercase;
-      color: var(--ink);
-      text-decoration: none;
-      background: none;
-      border: none;
-      padding: 8px 0;
-      border-bottom: 1px solid var(--ink);
-      cursor: pointer;
-      transition: color 0.25s ease, border-color 0.25s ease, gap 0.25s ease;
-    }
-    .cta-link:hover {
-      color: var(--accent);
-      border-color: var(--accent);
-      gap: 20px;
-    }
-    .cta-link svg {
-      width: 22px;
-      height: 12px;
-      stroke: currentColor;
-      fill: none;
-      stroke-width: 1.25;
-      flex-shrink: 0;
-    }
-
-    /* ============================================================
-       PHILOSOPHY — PRIVATE EXECUTION (EDITORIAL SPLIT)
-       ============================================================ */
-    .philosophy {
-      padding: clamp(72px, 10vw, 136px) 0;
-      border-top: 1px solid var(--line);
-    }
-    .philosophy-grid {
-      display: grid;
-      grid-template-columns: repeat(12, 1fr);
-      gap: clamp(28px, 4vw, 56px);
-      align-items: center;
-    }
-    .philosophy-media {
-      grid-column: 1 / 7;
-      margin: 0;
-    }
-    .philosophy-media img {
-      width: 100%;
-      aspect-ratio: 14 / 10;
-      object-fit: cover;
-      background: var(--bg-soft);
-    }
-    .philosophy-media figcaption {
-      margin-top: 14px;
-      font-size: 11px;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: var(--muted);
-    }
-    .philosophy-body {
-      grid-column: 8 / 13;
-    }
-    .philosophy-body h2 {
-      margin: 0 0 28px;
-      font-family: var(--serif);
-      font-weight: 300;
-      font-style: italic;
-      font-size: clamp(40px, 4.8vw, 68px);
-      line-height: 0.98;
-      letter-spacing: -0.015em;
-    }
-    .philosophy-lead {
-      margin: 0 0 36px;
-      font-size: clamp(16px, 1.35vw, 18.5px);
-      line-height: 1.72;
-      color: var(--ink-soft);
-      text-wrap: pretty;
-    }
-    .pillars {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      border-top: 1px solid var(--line);
-    }
-    .pillars li {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 16px;
-      padding: 14px 0;
-      border-bottom: 1px solid var(--line);
-      font-size: 13px;
-      letter-spacing: 0.04em;
-      color: var(--ink-soft);
-    }
-    .pillars li span:first-child {
-      font-size: 11px;
-      letter-spacing: 0.2em;
-      color: var(--accent);
-      font-weight: 400;
-    }
 
     /* ============================================================
        MONUMENTAL STATEMENT INTERLUDE
@@ -907,6 +822,34 @@
       background: var(--accent);
       border-color: var(--accent);
     }
+    .consent-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin: 20px 0 18px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--dim);
+      cursor: pointer;
+    }
+    .consent-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      margin-top: 2px;
+      flex-shrink: 0;
+      accent-color: var(--accent);
+    }
+    .consent-row a {
+      color: var(--ink);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .form-err {
+      margin: 0 0 12px;
+      font-size: 13px;
+      color: var(--accent);
+      min-height: 18px;
+    }
     .modal-success {
       display: none;
       text-align: center;
@@ -960,26 +903,24 @@
     }
 
     @media (max-width: 820px) {
-      .nav-links { display: none; }
-      .hero-stage {
-        display: block;
-        min-height: 0;
+      .hero { min-height: 0; padding: 36px 0 56px; }
+      .hero-stage { padding: 36px 0 16px; }
+      .hero-photo {
+        width: clamp(132px, 38vw, 220px);
+        right: 0;
       }
       .hero-title {
         font-size: clamp(32px, 10vw, 72px);
-        margin-bottom: 24px;
       }
-      .hero-photo {
-        max-width: 360px;
-        margin-left: auto;
-      }
+      .hero-cta-wrap { justify-content: flex-start; padding-right: 0; }
       .philosophy-grid,
       .section-head,
       .case-head,
       .case-intro {
         display: block;
       }
-      .philosophy-media { margin-bottom: 36px; }
+      .philosophy-media { margin-bottom: 32px; }
+      .philosophy-media img { height: clamp(320px, 85vw, 480px); }
       .section-head-note { margin-top: 16px; }
       .case-num { display: block; margin-bottom: 8px; }
       .case-meta { text-align: left; margin-top: 12px; }
@@ -1002,28 +943,15 @@
   <!-- Стандартная верхняя ссылка сайта antiosov.ru -->
   <div class="top"><a href="/">антиосов</a></div>
 
-  <!-- Навигация дома церемоний -->
-  <nav class="nav-bar" aria-label="Разделы страницы">
-    <a class="nav-brand" href="#top">Высшая мера</a>
-    <ul class="nav-links">
-      <li><a href="#philosophy">Философия</a></li>
-      <li><a href="#locations">Локации</a></li>
-      <li><a href="#ceremonies">Церемонии</a></li>
-      <li><a href="#services">Услуги</a></li>
-      <li><a href="#contacts">Контакты</a></li>
-    </ul>
-    <button class="nav-cta" type="button" data-open-modal>Заявка</button>
-  </nav>
-
   <main id="top">
 
-    <!-- 01. HERO -->
+    <!-- 01. HERO (SCREEN 1 — ORIGINAL COMPOSITION) -->
     <section class="hero">
       <div class="wrap">
         <div class="hero-stage">
           <h1 class="hero-title">
             <span>Искусство</span>
-            <span class="line-2">расстрелять</span>
+            <span>расстрелять</span>
           </h1>
           <figure class="hero-photo">
             <img src="img/soldaty.jpg" alt="Зимний горный пейзаж и почётный караул" width="864" height="1152" />
@@ -1032,36 +960,31 @@
 
         <div class="hero-foot">
           <p class="hero-sub">Этот день — только ваш. Проведите его по высшей мере.</p>
-          <button class="cta-link" type="button" data-open-modal>
-            <span>Отправить заявку</span>
-            <svg viewBox="0 0 24 12" aria-hidden="true">
-              <path d="M0 6h22M17 1l5 5-5 5" />
-            </svg>
-          </button>
+          <div class="hero-cta-wrap">
+            <button class="cta-link" type="button" data-open-modal>
+              <span>Отправить заявку</span>
+              <svg viewBox="0 0 24 12" aria-hidden="true">
+                <path d="M0 6h22M17 1l5 5-5 5" />
+              </svg>
+            </button>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- 02. PHILOSOPHY / PRIVATE EXECUTION -->
+    <!-- 02. PHILOSOPHY / PRIVATE EXECUTION (SCREEN 2 — ORIGINAL T478 LAYOUT) -->
     <section class="philosophy" id="philosophy">
       <div class="wrap">
         <div class="philosophy-grid">
           <figure class="philosophy-media reveal">
             <img src="img/arkhiv.jpg" alt="Историческая архивная фотография" width="1184" height="847" loading="lazy" />
-            <figcaption>Из закрытого архива Дома · Преемственность протокола</figcaption>
           </figure>
 
           <div class="philosophy-body reveal">
-            <p class="eyebrow eyebrow--accent">Философия Дома</p>
             <h2>Private Execution.</h2>
             <p class="philosophy-lead">
               Безупречно срежиссированная церемония в духе тихой роскоши, где каждая деталь — от закрытой исторической локации с видом на вековую кладку до позолоченной гильзы — продумана под ваш статус.
             </p>
-            <ul class="pillars">
-              <li><span>01</span><span>Полная конфиденциальность и закрытый периметр</span></li>
-              <li><span>02</span><span>Индивидуальный калибр и ручная гравировка</span></li>
-              <li><span>03</span><span>Режиссура без свидетелей и лишних слов</span></li>
-            </ul>
           </div>
         </div>
       </div>
@@ -1385,30 +1308,21 @@
 
         <form id="applyForm" novalidate>
           <div class="field">
-            <label for="f-name">Как к вам обращаться</label>
-            <input id="f-name" name="name" type="text" placeholder="Имя или псевдоним" required />
+            <label for="f-email">Электронная почта</label>
+            <input id="f-email" name="email" type="email" autocomplete="email" placeholder="name@domain.ru" required />
           </div>
-          <div class="field">
-            <label for="f-loc">Предпочтительная локация</label>
-            <select id="f-loc" name="location">
-              <option value="kamchatka">Кроноцкая сопка, Камчатка (08:15)</option>
-              <option value="baikal">Озеро Байкал, Малое Море (12:00)</option>
-              <option value="vostochny">Космодром «Восточный» (05:40)</option>
-              <option value="kurshskaya">Куршская коса, Балтика (15:30)</option>
-              <option value="custom">Индивидуальная закрытая площадка</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="f-note">Пожелания к протоколу</label>
-            <textarea id="f-note" name="note" placeholder="Музыка, калибр, последнее желание…"></textarea>
-          </div>
-          <button class="btn-submit" type="submit">Передать распорядителю</button>
+          <label class="consent-row">
+            <input id="f-consent" name="consent" type="checkbox" required />
+            <span>Даю <a href="/consent/rassylka/" target="_blank" rel="noopener">согласие на обработку данных и письма</a> от Дмитрия Антиосова</span>
+          </label>
+          <p class="form-err" id="formErr" role="alert"></p>
+          <button class="btn-submit" type="submit" id="submitBtn">Отправить</button>
         </form>
       </div>
 
       <div class="modal-success" id="modalSuccess">
         <h4>Запрос принят.</h4>
-        <p>Ваш личный распорядитель уже изучает протокол и свяжется с вами до рассвета. Пожалуйста, сохраняйте спокойствие и тишину.</p>
+        <p>Ваш личный распорядитель уже изучает протокол. А пока — загляните в канал <a href="https://t.me/antiosov" target="_blank" rel="noopener" style="color:var(--accent);text-underline-offset:3px">«Да, Антиосов»</a>.</p>
       </div>
     </div>
   </div>
@@ -1451,13 +1365,22 @@
       var form = document.getElementById('applyForm');
       var success = document.getElementById('modalSuccess');
 
+      var API_SUBSCRIBE = 'https://functions.yandexcloud.net/d4eh4qtc4a7fria6mgmt?a=subscribe';
+      var TG_CHANNEL = 'https://t.me/antiosov';
+      var formErr = document.getElementById('formErr');
+      var submitBtn = document.getElementById('submitBtn');
+
       function openModal() {
         formWrap.style.display = 'block';
         success.classList.remove('is-visible');
+        formErr.textContent = '';
+        submitBtn.disabled = false;
         form.reset();
         backdrop.classList.add('is-open');
         backdrop.setAttribute('aria-hidden', 'false');
         document.body.style.overflow = 'hidden';
+        var inp = document.getElementById('f-email');
+        if (inp) setTimeout(function () { inp.focus(); }, 120);
       }
       function closeModal() {
         backdrop.classList.remove('is-open');
@@ -1478,6 +1401,28 @@
 
       form.addEventListener('submit', function (e) {
         e.preventDefault();
+        formErr.textContent = '';
+        var email = String(document.getElementById('f-email').value || '').trim();
+        var consent = document.getElementById('f-consent').checked;
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+          formErr.textContent = 'Укажите корректную почту.';
+          return;
+        }
+        if (!consent) {
+          formErr.textContent = 'Нужно согласие на обработку данных.';
+          return;
+        }
+        submitBtn.disabled = true;
+
+        // Одновременно отправляем почту в базу (с пометкой «расстрел») и открываем ТГ-канал «Да, Антиосов»
+        fetch(API_SUBSCRIBE, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: email, source: 'расстрел', consent: true }),
+          keepalive: true
+        }).catch(function () {});
+
+        window.open(TG_CHANNEL, '_blank', 'noopener');
         formWrap.style.display = 'none';
         success.classList.add('is-visible');
       });
