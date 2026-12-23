@@ -106,6 +106,15 @@
       transition: color 0.25s ease;
     }
     .top a:hover { color: var(--ink); }
+    .top em {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 16px;
+      letter-spacing: 0.04em;
+      text-transform: lowercase;
+      margin: 0 5px;
+      color: inherit;
+    }
 
     /* ============================================================
        HERO — ORIGINAL MINIMALIST COMPOSITION (SCREEN 1)
@@ -633,21 +642,23 @@
        ============================================================ */
     .services {
       padding: clamp(80px, 10vw, 140px) 0;
-      background: var(--bg-soft);
+      background: #eceff2 url('img/services-bg.jpg') center center / cover no-repeat;
       border-top: 1px solid var(--line);
       border-bottom: 1px solid var(--line);
     }
     .services-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      border-top: 1px solid var(--line);
-      border-left: 1px solid var(--line);
+      border-top: 1px solid rgba(13, 13, 13, 0.12);
+      border-left: 1px solid rgba(13, 13, 13, 0.12);
     }
     .service-item {
       padding: clamp(28px, 3.2vw, 44px);
-      border-right: 1px solid var(--line);
-      border-bottom: 1px solid var(--line);
-      background: var(--bg);
+      border-right: 1px solid rgba(13, 13, 13, 0.12);
+      border-bottom: 1px solid rgba(13, 13, 13, 0.12);
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -655,7 +666,7 @@
       transition: background-color 0.35s ease;
     }
     .service-item:hover {
-      background: #fcfbf9;
+      background: rgba(255, 255, 255, 0.9);
     }
     .service-num {
       font-size: 11px;
@@ -792,6 +803,17 @@
       font-style: italic;
       color: var(--accent);
     }
+    .closing-photo {
+      margin: 0;
+      overflow: hidden;
+      background: var(--bg-soft);
+    }
+    .closing-photo img {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      object-position: center;
+    }
 
     /* ============================================================
        CONTACTS & FOOTER
@@ -838,8 +860,8 @@
       font-size: 16px;
       letter-spacing: 0.04em;
       text-transform: lowercase;
-      margin-right: 6px;
-      color: var(--dim);
+      margin: 0 5px;
+      color: inherit;
     }
     .site-footer a {
       color: var(--dim);
@@ -1085,7 +1107,7 @@
 <body>
 
   <!-- Стандартная верхняя ссылка сайта antiosov.ru -->
-  <div class="top"><a href="/">антиосов</a></div>
+  <div class="top"><a href="/">Дом церемоний «Высшая мера» <em>by</em> Антиосов</a></div>
 
   <main id="top">
 
@@ -1479,10 +1501,9 @@
     <section class="closing">
       <div class="wrap reveal">
         <h2>Искусство быть<br />в <em>последнем</em> моменте</h2>
-        <div class="photo-slot photo-slot--wide" data-slot="closing-main">
-          <span class="photo-slot-tag">Фото · Слот 06</span>
-          <span class="photo-slot-caption">Финальный кадр церемонии</span>
-        </div>
+        <figure class="closing-photo">
+          <img src="img/final.jpg" alt="Финальный кадр церемонии — шампанское и кофе на снежной поляне" width="2688" height="1512" loading="lazy" />
+        </figure>
       </div>
     </section>
 
@@ -1505,7 +1526,7 @@
   </main>
 
   <footer class="site-footer">
-    <a href="/"><em>by</em>антиосов</a>
+    <a href="/">Дом церемоний «Высшая мера» <em>by</em> Антиосов</a>
   </footer>
 
   <!-- CONCIERGE MODAL -->
