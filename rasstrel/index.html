@@ -161,6 +161,7 @@
       text-transform: uppercase;
       color: #000000;
       pointer-events: none;
+      will-change: transform;
     }
     .hero-title span {
       display: block;
@@ -1115,11 +1116,11 @@
     <section class="hero">
       <div class="wrap">
         <div class="hero-stage">
-          <h1 class="hero-title">
+          <h1 class="hero-title" id="heroTitle">
             <span>Искусство</span>
             <span class="line-italic">расстрелять</span>
           </h1>
-          <figure class="hero-photo">
+          <figure class="hero-photo" id="heroPhoto">
             <img src="img/glavnaya.jpg" alt="Три фигуры в чёрных пальто на снежной вершине" width="1728" height="2304" />
           </figure>
         </div>
@@ -1591,21 +1592,38 @@
       window.addEventListener('hashchange', function () { setTimeout(revealVisible, 60); });
       window.addEventListener('scroll', revealVisible, { passive: true });
 
-      // Smooth parallax for statement section (works on desktop & iOS Safari)
+      // Smooth parallax for hero title (travels down to vertical center of hero photo on first scroll) + statement section
+      var heroSec = document.querySelector('.hero');
+      var heroTitle = document.getElementById('heroTitle');
+      var heroPhoto = document.getElementById('heroPhoto');
       var stSec = document.getElementById('statement');
       var stBg = document.getElementById('statementBg');
-      if (stSec && stBg && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         var ticking = false;
         function updateParallax() {
           ticking = false;
-          var r = stSec.getBoundingClientRect();
           var vh = window.innerHeight || 900;
-          if (r.bottom < 0 || r.top > vh) return;
-          var progress = (r.top + r.height / 2 - vh / 2) / (vh + r.height);
-          var shift = Math.max(-110, Math.min(110, progress * -180));
-          stBg.style.transform = 'translate3d(0,' + shift.toFixed(1) + 'px,0)';
+
+          if (heroSec && heroTitle && heroPhoto) {
+            var photoMid = heroPhoto.offsetTop + heroPhoto.offsetHeight * 0.5;
+            var titleMid = heroTitle.offsetTop + heroTitle.offsetHeight * 0.5;
+            var maxShift = Math.max(0, photoMid - titleMid);
+            var travelDist = Math.max(240, heroSec.offsetHeight * 0.52);
+            var p = Math.min(1, Math.max(0, window.scrollY / travelDist));
+            heroTitle.style.transform = 'translate3d(0,' + (p * maxShift).toFixed(1) + 'px,0)';
+          }
+
+          if (stSec && stBg) {
+            var r = stSec.getBoundingClientRect();
+            if (r.bottom >= 0 && r.top <= vh) {
+              var progress = (r.top + r.height / 2 - vh / 2) / (vh + r.height);
+              var shift = Math.max(-110, Math.min(110, progress * -180));
+              stBg.style.transform = 'translate3d(0,' + shift.toFixed(1) + 'px,0)';
+            }
+          }
         }
         updateParallax();
+        window.addEventListener('load', updateParallax);
         window.addEventListener('scroll', function () {
           if (!ticking) {
             ticking = true;
