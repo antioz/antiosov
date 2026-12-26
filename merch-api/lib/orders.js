@@ -522,7 +522,8 @@ async function createYd(o) {
   try {
     const r = await ext.yd.createRequest(o, o.product);
     const got = Math.ceil(parseFloat(String(r.price || '0').replace(/[^\d.]/g, ''))) || 0;
-    const err = (got && got !== o.price_delivery) ? `price_diff:${got - o.price_delivery}` : '';
+    // Отрицательный_diff — остаток буфера чекаута, это норма; ошибка только когда магазину пришлось доплатить.
+    const err = got > o.price_delivery ? `price_diff:${got - o.price_delivery}` : '';
     await db.query(`DECLARE $id AS Utf8; DECLARE $r AS Utf8; DECLARE $t AS Utf8; DECLARE $e AS Utf8; UPDATE orders SET yd_request_id = $r, yd_track_url = $t, yd_error = $e, updated_at = CurrentUtcTimestamp() WHERE id = $id;`,
       { $id: db.V.s(o.id), $r: db.V.s(String(r.request_id || '')), $t: db.V.s(String(r.track_url || '')), $e: db.V.s(err) });
   } catch (e) { console.error('yd', o.id, e.message); await setField(o.id, 'yd_error', String(e.code ? e.code + ': ' : '') + String(e.message).slice(0, 500)); }

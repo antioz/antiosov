@@ -60,7 +60,10 @@ async function quote({ pvz_id, weight_g, dims_cm, qty }) {
   if (!Number.isFinite(num)) throw new Error('yd quote: bad pricing_total ' + JSON.stringify(r.pricing_total) + ' in ' + JSON.stringify(r).slice(0, 300));
   const rub = Math.ceil(num);
   if (!(rub > 0)) throw new Error('yd quote empty: ' + JSON.stringify(r).slice(0, 300));
-  return { price_rub: rub, days: r.delivery_days == null ? null : Number(r.delivery_days) };
+  // Итоговый офер Яндекса при создании заявки всегда дороже калькулятора (история price_diff +21…+108) —
+  // буфер 25% с округлением вверх до десятка, чтобы магазин не доплачивал разницу из своего кармана.
+  const buffered = Math.ceil(rub * 1.25 / 10) * 10;
+  return { price_rub: buffered, days: r.delivery_days == null ? null : Number(r.delivery_days) };
 }
 
 // Получатель: у книги ФИО хранится раздельно (orders.addr), у мерча — одной строкой.
