@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Искусство расстрелять — Private Execution · Антиосов</title>
   <meta name="description" content="Private Execution. Безупречно срежиссированная церемония в духе тихой роскоши: этот день — только ваш. Проведите его по высшей мере." />
-  <meta name="robots" content="noindex, nofollow" />
+  <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://antiosov.ru/rasstrel/" />
 
   <!-- Open Graph -->
@@ -36,18 +36,31 @@
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "WebPage",
-    "name": "Искусство расстрелять — Private Execution",
-    "description": "Private Execution. Безупречно срежиссированная церемония в духе тихой роскоши: этот день — только ваш. Проведите его по высшей мере.",
-    "url": "https://antiosov.ru/rasstrel/",
-    "inLanguage": "ru",
-    "image": "https://antiosov.ru/rasstrel/img/glavnaya.jpg",
-    "author": {
-      "@type": "Person",
-      "@id": "https://antiosov.ru/#person",
-      "name": "Дмитрий Антиосов",
-      "url": "https://antiosov.ru/"
-    }
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "name": "Искусство расстрелять — Private Execution",
+        "description": "Private Execution. Безупречно срежиссированная церемония в духе тихой роскоши: этот день — только ваш. Проведите его по высшей мере.",
+        "url": "https://antiosov.ru/rasstrel/",
+        "inLanguage": "ru",
+        "image": "https://antiosov.ru/rasstrel/img/glavnaya.jpg",
+        "isPartOf": { "@id": "https://antiosov.ru/#website" },
+        "author": {
+          "@type": "Person",
+          "@id": "https://antiosov.ru/#person",
+          "name": "Дмитрий Антиосов",
+          "url": "https://antiosov.ru/"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Главная", "item": "https://antiosov.ru/" },
+          { "@type": "ListItem", "position": 2, "name": "Арт", "item": "https://antiosov.ru/art/" },
+          { "@type": "ListItem", "position": 3, "name": "Искусство расстрелять", "item": "https://antiosov.ru/rasstrel/" }
+        ]
+      }
+    ]
   }
   </script>
 

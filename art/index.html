@@ -1,0 +1,135 @@
+<!doctype html>
+<html data-page="art" lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <script>(function(){var d=document.documentElement,t;try{t=localStorage.getItem('theme')||'light';}catch(e){t='light';}d.setAttribute('data-theme',t);})();</script>
+  <link rel="stylesheet" href="/assets/theme.css">
+  <title>Арт — Дмитрий Антиосов</title>
+  <meta name="description" content="Арт-проекты и интерактивные 3D-реконструкции Дмитрия Антиосова." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://antiosov.ru/art/" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://antiosov.ru/art/" />
+  <meta property="og:title" content="Арт — Дмитрий Антиосов" />
+  <meta property="og:description" content="Арт-проекты и интерактивные 3D-реконструкции Дмитрия Антиосова." />
+  <meta property="og:image" content="https://antiosov.ru/art/egogov/cover.jpg" />
+  <meta property="og:locale" content="ru_RU" />
+  <meta property="og:site_name" content="Антиосов" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Арт — Дмитрий Антиосов" />
+  <meta name="twitter:description" content="Арт-проекты и интерактивные 3D-реконструкции Дмитрия Антиосова." />
+  <meta name="twitter:image" content="https://antiosov.ru/art/egogov/cover.jpg" />
+
+  <!-- Schema.org JSON-LD -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "name": "Арт — Дмитрий Антиосов",
+        "description": "Арт-проекты и интерактивные 3D-реконструкции Дмитрия Антиосова.",
+        "url": "https://antiosov.ru/art/",
+        "inLanguage": "ru",
+        "isPartOf": { "@id": "https://antiosov.ru/#website" },
+        "author": { "@id": "https://antiosov.ru/#person" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Главная", "item": "https://antiosov.ru/" },
+          { "@type": "ListItem", "position": 2, "name": "Арт", "item": "https://antiosov.ru/art/" }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400&family=Cormorant+Garamond:ital,wght@1,300;1,400&display=swap">
+
+  <link rel="stylesheet" href="../assets/reveal.css" />
+
+  <style>
+    :root { --bg: #ffffff; --ink: #0a0a0a; --dim: #888888; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); }
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; -webkit-font-smoothing: antialiased; }
+    main { max-width: 1040px; margin: 0 auto; padding: 48px 24px 80px; text-align: center; }
+    .name {
+      margin: 0 0 16px; font-size: 13px; font-weight: 400;
+      letter-spacing: 0.45em; text-indent: 0.45em; text-transform: uppercase;
+    }
+    .name a { color: inherit; text-decoration: none; }
+    h1 {
+      margin: 0 0 48px;
+      font-family: 'Cormorant Garamond', 'Times New Roman', Georgia, serif;
+      font-style: italic; font-weight: 300;
+      font-size: clamp(40px, 6.5vw, 88px); line-height: 1; letter-spacing: -0.01em;
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 40px 28px; justify-items: center; }
+    @media (max-width: 560px) { .grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 28px 16px; } }
+    .card { display: block; width: 100%; max-width: 320px; color: inherit; text-decoration: none; }
+    .card .ph { aspect-ratio: 4/5; background: #f4f4f4; overflow: hidden; margin-bottom: 14px; display: flex; align-items: center; justify-content: center; }
+    .card img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .4s ease; }
+    .card:hover img { transform: scale(1.02); }
+    .card .t {
+      font-family: 'Cormorant Garamond', 'Times New Roman', Georgia, serif;
+      font-style: italic; font-weight: 400; font-size: 26px; line-height: 1.05;
+      color: var(--ink); transition: color .2s ease;
+    }
+    a.card:hover .t { color: var(--dim); }
+    .card .p { margin-top: 6px; font-size: 12px; line-height: 1.4; letter-spacing: 0.06em; color: var(--dim); }
+    footer { display: flex; justify-content: center; padding: 24px 24px 56px; }
+    footer a {
+      font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--dim); text-decoration: none; transition: color .2s ease;
+    }
+    footer a:hover { color: var(--ink); }
+    @media (max-width: 600px) {
+      .name { font-size: 11px; letter-spacing: 0.35em; text-indent: 0.35em; }
+      h1 { margin-bottom: 48px; }
+    }
+  </style>
+  <script src="/assets/theme.js" defer></script>
+  <script src="/assets/consent.js" defer></script>
+</head>
+<body>
+  <main>
+    <p class="name r" style="--i:0"><a href="/">Дмитрий Антиосов</a></p>
+    <h1 class="r" style="--i:1">Арт</h1>
+
+    <div id="grid" class="grid">
+      <a class="card r" style="--i:2" href="/art/egogov/">
+        <div class="ph"><img src="/art/egogov/cover.jpg" alt="ЕГОГОВ — интерактивная 3D-реконструкция" loading="lazy"></div>
+        <div class="t">ЕГОГОВ</div>
+        <div class="p">интерактивная 3D-реконструкция · проспект Большевиков, 2005</div>
+      </a>
+      <a class="card r" style="--i:3" href="/rasstrel/">
+        <div class="ph"><img src="/rasstrel/img/glavnaya.jpg" alt="Искусство расстрелять — Private Execution" loading="lazy"></div>
+        <div class="t">Искусство расстрелять</div>
+        <div class="p">Private Execution · церемония в духе тихой роскоши</div>
+      </a>
+      <a class="card r" style="--i:4" href="/jobcenter/">
+        <div class="ph"><img src="/jobcenter/og.png?v=2" alt="HR-капча — HR НЕ ОТПРАВЛЯТЬ" loading="lazy" style="object-fit:contain;background:#fff;"></div>
+        <div class="t">HR-капча</div>
+        <div class="p">HR НЕ ОТПРАВЛЯТЬ · только для фаундеров</div>
+      </a>
+    </div>
+  </main>
+
+  <footer class="r" style="--i:4">
+    <a href="/">← на главную</a>
+  </footer>
+  <script src="../assets/reveal.js"></script>
+</body>
+</html>
