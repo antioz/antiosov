@@ -166,6 +166,34 @@ const btnStart = document.getElementById('btn-start');
 
 const outroScreen = document.getElementById('outro-screen');
 const btnReplay = document.getElementById('btn-replay');
+const btnShare = document.getElementById('btn-share');
+const shareLinks = document.getElementById('share-links');
+if (btnShare) {
+  const shareUrl = window.location.origin + window.location.pathname;
+  const shareTitle = 'Проспект Большевиков, 2005 — 3D-реконструкция';
+  const tg = document.getElementById('share-tg');
+  const wa = document.getElementById('share-wa');
+  const vk = document.getElementById('share-vk');
+  if (tg) tg.href = `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareTitle)}`;
+  if (wa) wa.href = `https://wa.me/?text=${encodeURIComponent(shareTitle + ' ' + shareUrl)}`;
+  if (vk) vk.href = `https://vk.com/share.php?url=${encodeURIComponent(shareUrl)}&title=${encodeURIComponent(shareTitle)}`;
+  btnShare.addEventListener('click', async () => {
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: shareTitle, url: shareUrl });
+        return;
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      btnShare.textContent = 'Ссылка скопирована ✓';
+      setTimeout(() => { btnShare.textContent = 'Поделиться'; }, 2400);
+    } catch (_) {}
+    if (shareLinks) shareLinks.classList.remove('hidden');
+  });
+}
 
 function getDuration() {
   return sceneData ? sceneData.meta.duration - 0.2 : 387.8;
@@ -756,11 +784,11 @@ function updateSceneAtTime(sec) {
         if (team === 'civilian') { cachedOpp[i] = -1; continue; }
         const oppTeam = team === 'zenit' ? 'spartak' : 'zenit';
         const xi = posX[i], zi = posZ[i];
-        let best = -1, bestD2 = 3.2 * 3.2;
+        let best = -1, bestD2 = 1.45 * 1.45;
         for (let j = 0; j < N; j++) {
           if (agentMeshes[j].meta.team !== oppTeam) continue;
           const dx = posX[j] - xi;
-          if (dx > 3.2 || dx < -3.2) continue;
+          if (dx > 1.45 || dx < -1.45) continue;
           const dz = posZ[j] - zi;
           const d2 = dx * dx + dz * dz;
           if (d2 < bestD2) { bestD2 = d2; best = j; }
@@ -936,9 +964,10 @@ function updateSceneAtTime(sec) {
 
     const nearestOpp = cachedOpp[i];
     const minD2 = cachedDist2[i];
+    const isMovingFast = speed > 1.05;
 
-    // Occasional temporary knockdown inside heavy melee
-    if (nearestOpp !== -1 && (i % 19 === 3) && !(i === flareWaverAgentId && flareWaverActive)) {
+    // Occasional temporary knockdown inside heavy melee (only when standing/fighting, not while sprinting)
+    if (nearestOpp !== -1 && !isMovingFast && (i % 19 === 3) && !(i === flareWaverAgentId && flareWaverActive)) {
       const kdCycle = (sec + ag.meta.phase * 4.5) % 14.0;
       if (kdCycle > 5.5 && kdCycle < 9.0) {
         const drop = Math.min(1, (kdCycle - 5.5) * 3.0) * Math.min(1, (9.0 - kdCycle) * 2.2);
@@ -956,8 +985,8 @@ function updateSceneAtTime(sec) {
       }
     }
 
-    // --- ACTIVE EXPLOSIVE MELEE COMBAT (face-to-face) ---
-    if (nearestOpp !== -1 && !(i === flareWaverAgentId && flareWaverActive)) {
+    // --- ACTIVE MELEE COMBAT (only when planted/stationary; movers chase or flee instead!) ---
+    if (nearestOpp !== -1 && !isMovingFast && !(i === flareWaverAgentId && flareWaverActive)) {
       const dx = posX[nearestOpp] - x;
       const dz = posZ[nearestOpp] - z;
       const faceOppYaw = Math.atan2(dz, dx);
@@ -969,12 +998,13 @@ function updateSceneAtTime(sec) {
       const tCycle = sec * (4.6 + (i % 5) * 0.5) + ag.meta.phase * 2.9;
       const pattern = (i * 7 + Math.floor(sec * 0.6)) % 5;
 
-      const bounce = Math.sin(tCycle * 1.5);
-      ag.hipsGroup.position.y = 0.79 + bounce * 0.035;
-      ag.legL.rotation.x = -0.34 + bounce * 0.10;
-      ag.kneeL.rotation.x = 0.52 - bounce * 0.10;
-      ag.legR.rotation.x = 0.24 - bounce * 0.08;
-      ag.kneeR.rotation.x = 0.38 + bounce * 0.08;
+      // Grounded planted boxing stance (no running legs while fighting)
+      const bounce = Math.sin(tCycle * 1.4);
+      ag.hipsGroup.position.y = 0.81 + bounce * 0.022;
+      ag.legL.rotation.x = -0.22 + bounce * 0.04;
+      ag.kneeL.rotation.x = 0.34 - bounce * 0.04;
+      ag.legR.rotation.x = 0.18 - bounce * 0.03;
+      ag.kneeR.rotation.x = 0.28 + bounce * 0.03;
 
       if (dist < 0.85 || pattern === 3) {
         const w = Math.sin(tCycle * 1.7);
@@ -1064,44 +1094,46 @@ function updateSceneAtTime(sec) {
     ag.root.position.set(x, groundY, -z);
     ag.root.rotation.y = Math.PI * 0.5 - yaw;
 
-    if (speed > 2.4) {
-      const cyc = sec * 6.4 + ag.meta.phase;
+    if (speed > 2.2) {
+      // Natural athletic run (compact stride + proper knee bend on both phases, no speed-skater splits)
+      const cyc = sec * 6.8 + ag.meta.phase;
       const s = Math.sin(cyc);
-      ag.hipsGroup.position.y = 0.84 + Math.abs(Math.cos(cyc)) * 0.045;
-      ag.legL.rotation.x = s * 0.65;
-      ag.legR.rotation.x = -s * 0.65;
-      ag.kneeL.rotation.x = Math.max(0.08, (s > 0 ? s * 0.85 : -s * 0.25) + 0.10);
-      ag.kneeR.rotation.x = Math.max(0.08, (s < 0 ? -s * 0.85 : s * 0.25) + 0.10);
-      ag.torsoGroup.rotation.x = 0.18;
-      ag.torsoGroup.rotation.y = -s * 0.16;
-      ag.armL.rotation.x = -s * 0.62;
-      ag.armR.rotation.x = s * 0.62;
+      ag.hipsGroup.position.y = 0.835 + Math.abs(Math.cos(cyc)) * 0.038;
+      ag.legL.rotation.x = s * 0.44 - 0.06;
+      ag.legR.rotation.x = -s * 0.44 - 0.06;
+      ag.kneeL.rotation.x = 0.28 + (s > 0 ? s * 0.52 : -s * 0.26);
+      ag.kneeR.rotation.x = 0.28 + (s < 0 ? -s * 0.52 : s * 0.26);
+      ag.torsoGroup.rotation.x = 0.16;
+      ag.torsoGroup.rotation.y = -s * 0.14;
+      ag.armL.rotation.x = -s * 0.50;
+      ag.armR.rotation.x = s * 0.50;
       ag.armL.rotation.z = 0.08;
       ag.armR.rotation.z = -0.08;
-      ag.elbowL.rotation.x = -0.55 - Math.max(0, -s) * 0.30;
-      ag.elbowR.rotation.x = -0.55 - Math.max(0, s) * 0.30;
-    } else if (speed > 0.30) {
-      const cyc = sec * (3.1 + Math.min(1.6, speed * 0.78)) + ag.meta.phase;
+      ag.elbowL.rotation.x = -0.78 - Math.max(0, -s) * 0.22;
+      ag.elbowR.rotation.x = -0.78 - Math.max(0, s) * 0.22;
+    } else if (speed > 0.35) {
+      // Natural brisk walk / jog (controlled stride, soft knees)
+      const cyc = sec * (3.4 + Math.min(1.8, speed * 0.85)) + ag.meta.phase;
       const s = Math.sin(cyc);
       const c = Math.cos(cyc);
-      const stride = Math.min(0.46, 0.16 + speed * 0.14);
-      ag.hipsGroup.position.y = 0.855 + Math.abs(c) * 0.032;
-      ag.hipsGroup.rotation.z = s * 0.055;
-      ag.hipsGroup.rotation.y = s * 0.08;
-      ag.legL.rotation.x = s * stride - 0.05;
-      ag.legR.rotation.x = -s * stride - 0.05;
-      ag.kneeL.rotation.x = Math.max(0.08, (s > 0 ? s * 0.68 : 0.10) + 0.06);
-      ag.kneeR.rotation.x = Math.max(0.08, (s < 0 ? -s * 0.68 : 0.10) + 0.06);
-      ag.torsoGroup.rotation.x = 0.07 + speed * 0.035;
-      ag.torsoGroup.rotation.y = -s * 0.16;
-      ag.torsoGroup.rotation.z = -s * 0.045;
-      ag.headGroup.rotation.y = s * 0.10 + Math.sin(sec * 1.3 + ag.meta.phase) * 0.12;
-      ag.armL.rotation.x = -s * stride * 0.80 + 0.04;
-      ag.armR.rotation.x = s * stride * 0.80 + 0.04;
+      const stride = Math.min(0.32, 0.12 + speed * 0.10);
+      ag.hipsGroup.position.y = 0.855 + Math.abs(c) * 0.024;
+      ag.hipsGroup.rotation.z = s * 0.04;
+      ag.hipsGroup.rotation.y = s * 0.06;
+      ag.legL.rotation.x = s * stride - 0.03;
+      ag.legR.rotation.x = -s * stride - 0.03;
+      ag.kneeL.rotation.x = 0.18 + (s > 0 ? s * 0.38 : -s * 0.16);
+      ag.kneeR.rotation.x = 0.18 + (s < 0 ? -s * 0.38 : s * 0.16);
+      ag.torsoGroup.rotation.x = 0.06 + speed * 0.03;
+      ag.torsoGroup.rotation.y = -s * 0.12;
+      ag.torsoGroup.rotation.z = -s * 0.03;
+      ag.headGroup.rotation.y = s * 0.08 + Math.sin(sec * 1.3 + ag.meta.phase) * 0.10;
+      ag.armL.rotation.x = -s * stride * 0.85 + 0.03;
+      ag.armR.rotation.x = s * stride * 0.85 + 0.03;
       ag.armL.rotation.z = 0.09;
       ag.armR.rotation.z = -0.09;
-      ag.elbowL.rotation.x = -0.22 - Math.max(0, -s) * 0.24;
-      ag.elbowR.rotation.x = -0.22 - Math.max(0, s) * 0.24;
+      ag.elbowL.rotation.x = -0.30 - Math.max(0, -s) * 0.22;
+      ag.elbowR.rotation.x = -0.30 - Math.max(0, s) * 0.22;
     } else {
       const b = Math.sin(sec * (2.2 + (i % 4) * 0.35) + ag.meta.phase);
       ag.hipsGroup.position.y = 0.865 + b * 0.012;
@@ -1165,7 +1197,10 @@ function updateSceneAtTime(sec) {
       0,
       -THREE.MathUtils.lerp(v0[i].z, v1[i].z, alpha)
     );
-    mesh.rotation.y = v0[i].yaw;
+    let dYaw = v1[i].yaw - v0[i].yaw;
+    while (dYaw > Math.PI) dYaw -= Math.PI * 2;
+    while (dYaw < -Math.PI) dYaw += Math.PI * 2;
+    mesh.rotation.y = v0[i].yaw + dYaw * alpha;
   }
 
   // Multi-source smoke plumes + flying parabolic flare
@@ -1187,11 +1222,15 @@ function updateSceneAtTime(sec) {
   if (sceneData.flare_arc && sceneData.flare_arc[f0]) {
     const fl0 = sceneData.flare_arc[f0];
     const fl1 = sceneData.flare_arc[f1] || fl0;
+    const bothActive = Boolean(fl0.active && fl1.active);
+    const active = bothActive || Boolean(fl0.active && alpha < 0.5) || Boolean(fl1.active && alpha >= 0.5);
+    const src0 = fl0.active ? fl0 : fl1;
+    const src1 = fl1.active ? fl1 : fl0;
     flareFrame = {
-      active: Boolean(fl0.active || fl1.active),
-      x: THREE.MathUtils.lerp(fl0.x, fl1.x, alpha),
-      y: THREE.MathUtils.lerp(fl0.y, fl1.y, alpha),
-      z: THREE.MathUtils.lerp(fl0.z, fl1.z, alpha),
+      active,
+      x: THREE.MathUtils.lerp(src0.x, src1.x, alpha),
+      y: THREE.MathUtils.lerp(src0.y, src1.y, alpha),
+      z: THREE.MathUtils.lerp(src0.z, src1.z, alpha),
       trail_alpha: THREE.MathUtils.lerp(fl0.trail_alpha ?? 0, fl1.trail_alpha ?? 0, alpha),
     };
   }

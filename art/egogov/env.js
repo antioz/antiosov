@@ -2945,40 +2945,71 @@ function makeBillboardTexture() {
   c.height = H;
   const ctx = c.getContext('2d');
 
-  // Authentic mid-2000s St. Petersburg roadside billboard graphic
+  // Telegram channel "Да, Антиосов" billboard graphic (text + Telegram logo)
   const bg = ctx.createLinearGradient(0, 0, W, H);
-  bg.addColorStop(0.0, '#1e4270');
-  bg.addColorStop(0.55, '#2d629c');
-  bg.addColorStop(1.0, '#173257');
+  bg.addColorStop(0.0, '#0f253d');
+  bg.addColorStop(0.55, '#173d66');
+  bg.addColorStop(1.0, '#0c1d30');
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
 
-  // Diagonal accent stripe
-  ctx.fillStyle = '#e8e4d8';
+  // Subtle diagonal light beam
+  ctx.fillStyle = 'rgba(42, 171, 238, 0.14)';
   ctx.beginPath();
-  ctx.moveTo(0, H * 0.62);
-  ctx.lineTo(W, H * 0.44);
+  ctx.moveTo(W * 0.55, 0);
+  ctx.lineTo(W, 0);
   ctx.lineTo(W, H);
-  ctx.lineTo(0, H);
+  ctx.lineTo(W * 0.35, H);
   ctx.closePath();
   ctx.fill();
 
-  ctx.fillStyle = '#b9362e';
-  ctx.fillRect(24, 24, 148, 34);
-  ctx.fillStyle = '#f5f3ec';
-  ctx.font = 'bold 20px sans-serif';
-  ctx.fillText('САНКТ-ПЕТЕРБУРГ', 34, 48);
+  // Bottom accent strip
+  ctx.fillStyle = '#2AABEE';
+  ctx.fillRect(0, H - 14, W, 14);
 
-  ctx.fillStyle = '#f8f6f0';
-  ctx.font = 'bold 42px sans-serif';
-  ctx.fillText('НОВЫЙ КВАРТАЛ', 26, 114);
+  // Crisp Telegram circular logo on the left
+  const lx = 96;
+  const ly = H * 0.48;
+  const lr = 58;
+  const tgGrad = ctx.createLinearGradient(lx, ly - lr, lx, ly + lr);
+  tgGrad.addColorStop(0, '#37aee2');
+  tgGrad.addColorStop(1, '#1e96c8');
+  ctx.fillStyle = tgGrad;
+  ctx.beginPath();
+  ctx.arc(lx, ly, lr, 0, Math.PI * 2);
+  ctx.fill();
 
-  ctx.fillStyle = '#23364c';
+  // White paper plane inside Telegram circle
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.moveTo(lx - 32, ly + 1);
+  ctx.lineTo(lx + 27, ly - 23);
+  ctx.lineTo(lx + 17, ly + 26);
+  ctx.lineTo(lx - 1, ly + 13);
+  ctx.lineTo(lx - 12, ly + 23);
+  ctx.lineTo(lx - 10, ly + 7);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#d2eaf7';
+  ctx.beginPath();
+  ctx.moveTo(lx - 10, ly + 7);
+  ctx.lineTo(lx + 18, ly - 15);
+  ctx.lineTo(lx - 1, ly + 13);
+  ctx.closePath();
+  ctx.fill();
+
+  // Channel label + Title + handle
+  ctx.fillStyle = '#7dd3fc';
+  ctx.font = 'bold 18px sans-serif';
+  ctx.fillText('TELEGRAM-КАНАЛ', 176, 76);
+
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 48px sans-serif';
+  ctx.fillText('Да, Антиосов', 174, 134);
+
+  ctx.fillStyle = '#bae6fd';
   ctx.font = 'bold 26px sans-serif';
-  ctx.fillText('ПРОСПЕКТ ПЯТИЛЕТОК • ОККЕРВИЛЬ', 26, 206);
-  ctx.fillStyle = '#5c6670';
-  ctx.font = '18px sans-serif';
-  ctx.fillText('ТЕЛ. (812) 325-00-05', 26, 236);
+  ctx.fillText('@antiosov', 176, 178);
 
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
