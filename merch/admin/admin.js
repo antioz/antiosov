@@ -24,7 +24,7 @@
     app.innerHTML = `<form id="lf" class="center" style="max-width:320px"><label class="field"><span>Пароль</span><input type="password" name="p" autofocus></label><button class="btn">Войти</button></form>`;
     app.querySelector('#lf').onsubmit = async e => { e.preventDefault(); try { const r = await api('admin/login', { method: 'POST', body: { password: e.target.p.value } }); token = r.token; try { localStorage.setItem(tokKey, token); } catch (_) {} location.hash = '#orders'; route(); } catch (err) { alert(err.message === 'too_many' ? 'Слишком много попыток, подожди 10 минут' : 'Неверный пароль'); } };
   }
-  const tabs = cur => `<div class="tabs"><a href="#orders" class="${cur === 'orders' ? 'on' : ''}">Заказы</a><a href="#products" class="${cur === 'products' ? 'on' : ''}">Товары</a><a href="#articles" class="${cur === 'articles' || cur === 'article' ? 'on' : ''}">Статьи</a><a href="#book" class="${cur === 'book' ? 'on' : ''}">Книга</a><a href="#mail" class="${cur === 'mail' ? 'on' : ''}">Рассылка</a><a href="#clients" class="${cur === 'clients' ? 'on' : ''}">Клиенты</a><a href="#inbox" class="${cur === 'inbox' || cur === 'letter' ? 'on' : ''}">Письма</a><a href="#" id="logout">Выйти</a></div>`;
+  const tabs = cur => `<div class="tabs"><a href="#orders" class="${cur === 'orders' ? 'on' : ''}">Заказы</a><a href="#products" class="${cur === 'products' ? 'on' : ''}">Товары</a><a href="#articles" class="${cur === 'articles' || cur === 'article' ? 'on' : ''}">Статьи</a><a href="#book" class="${cur === 'book' ? 'on' : ''}">Книга</a><a href="#club" class="${cur === 'club' ? 'on' : ''}">Клуб</a><a href="#mail" class="${cur === 'mail' ? 'on' : ''}">Рассылка</a><a href="#clients" class="${cur === 'clients' ? 'on' : ''}">Клиенты</a><a href="#inbox" class="${cur === 'inbox' || cur === 'letter' ? 'on' : ''}">Письма</a><a href="#" id="logout">Выйти</a></div>`;
   const bindLogout = () => { const l = document.getElementById('logout'); if (l) l.onclick = e => { e.preventDefault(); token = null; try { localStorage.removeItem(tokKey); } catch (_) {} route(); }; };
 
   // Сводка по всем активным товарам и всем, у кого есть продажи. «—» — показатель к товару не относится.
@@ -462,10 +462,120 @@
     bindLogout();
   }
 
+  const CLUB_API = 'https://functions.yandexcloud.net/d4e35qqa67lcv8g2f3q2';
+  const clubReq = async (route, opts = {}) => {
+    const r = await fetch(`${CLUB_API}?route=${encodeURIComponent(route)}`, {
+      method: opts.method || 'GET',
+      headers: {
+        'X-Admin-Token': token || '',
+        ...(opts.body ? { 'Content-Type': 'application/json' } : {}),
+      },
+      ...(opts.body ? { body: JSON.stringify(opts.body) } : {}),
+    });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) { const err = new Error(data.error || ('http_' + r.status)); err.code = r.status; err.data = data; throw err; }
+    return data;
+  };
+  const CLUB_ST = { active: 'активна', cancelled: 'отменена (до конца)', past_due: 'просрочка', pending: 'ждёт оплаты', expired: 'истекла' };
+
+  async function club() {
+    app.innerHTML = tabs('club') + '<p class="meta" style="text-align:center">клуб грузится…</p>';
+    bindLogout();
+    const res = await clubReq('admin_club');
+    const st = res.stats || {};
+    const members = res.members || [];
+    const payments = res.payments || [];
+    const revRub = Math.round((st.totalRevenueKopecks || 0) / 100);
+
+    app.innerHTML = tabs('club') + `
+      <div class="summary">
+        <span>Бот: <a href="https://t.me/${esc(res.botUsername || 'antiosov_bot')}" target="_blank" style="color:inherit"><b>@${esc(res.botUsername || 'antiosov_bot')}</b></a></span>
+        <span>Тариф: <b>${rub(res.priceRub || 1488)} / ${res.days || 30} дн.</b></span>
+        <span>Активных: <b>${st.activeSubscriptions || 0}</b>${st.cancelledActiveSubscriptions ? ` (+${st.cancelledActiveSubscriptions} отм.)` : ''}</span>
+        <span>Просрочка: <b>${st.pastDueSubscriptions || 0}</b></span>
+        <span>Оплат: <b>${st.confirmedPaymentsCount || 0}</b></span>
+        <span>Выручка: <b>${rub(revRub)}</b></span>
+      </div>
+
+      <form id="clubGrantForm" style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;justify-content:center;margin:0 0 28px;padding:16px;border:1px solid var(--line)">
+        <label class="field" style="margin:0;flex:1 1 180px"><span>Telegram ID</span><input name="tgId" placeholder="132055521" required></label>
+        <label class="field" style="margin:0;width:110px"><span>Дней</span><input name="days" type="number" min="1" max="3650" value="${res.days || 30}" required></label>
+        <button class="btn" style="width:auto;padding:0 20px;height:44px;line-height:44px">Выдать доступ</button>
+      </form>
+      <p id="clubMsg" class="meta" style="text-align:center;margin:-16px 0 20px"></p>
+
+      <h2 style="font-size:24px;margin:0 0 12px">Участники (${members.length})</h2>
+      <table style="margin:0 0 32px">
+        <tr><th>Telegram</th><th>Email</th><th>Статус</th><th>До</th><th>Автопродление</th><th>Действия</th></tr>
+        ${members.map(m => {
+          const u = m.user || {}; const s = m.subscription;
+          const who = `${u.username ? '@' + esc(u.username) : esc(u.firstName || '—')}<br><small class="meta">${u.telegramId}</small>`;
+          const stBadge = s ? `<span class="badge ${s.status === 'active' ? 'paid' : (s.status === 'expired' ? 'returned' : '')}">${CLUB_ST[s.status] || esc(s.status)}</span>` : '<span class="meta">без подписки</span>';
+          const until = s && s.currentPeriodEnd ? dd(s.currentPeriodEnd) : '—';
+          const renew = s ? (s.autoRenew ? 'вкл' : 'выкл') + (s.cardPan ? `<br><small class="meta">${esc(s.cardPan)}</small>` : '') : '—';
+          return `<tr>
+            <td>${who}</td>
+            <td>${u.email ? esc(u.email) : '<span class="meta">—</span>'}</td>
+            <td class="st">${stBadge}</td>
+            <td>${until}</td>
+            <td>${renew}</td>
+            <td style="white-space:nowrap">
+              <button class="btn ghost st-next" data-club-grant="${u.telegramId}">+30 дн.</button>
+              ${s && s.status !== 'expired' ? `<button class="btn ghost st-next" style="border-color:#7a1c1c;color:#7a1c1c" data-club-revoke="${u.telegramId}">Отозвать</button>` : ''}
+            </td>
+          </tr>`;
+        }).join('') || '<tr><td colspan="6" class="meta">пока никого</td></tr>'}
+      </table>
+
+      <h2 style="font-size:24px;margin:0 0 12px">Последние платежи (${payments.length})</h2>
+      <table>
+        <tr><th>Дата</th><th>Заказ</th><th>Telegram ID</th><th>Тип</th><th>Сумма</th><th>Статус</th></tr>
+        ${payments.map(p => `<tr>
+          <td>${d(p.createdAt)}</td>
+          <td><code>${esc(p.orderId)}</code></td>
+          <td>${p.telegramId}</td>
+          <td>${p.kind === 'recurrent' ? 'автопродление' : (p.kind === 'rebind' ? 'смена карты' : 'первый')}</td>
+          <td>${rub(Math.round((p.amountKopecks || 0) / 100))}</td>
+          <td><span class="badge ${p.status === 'CONFIRMED' ? 'paid' : (p.status === 'FAILED' || p.status === 'REJECTED' ? 'returned' : '')}">${esc(p.status)}</span>${p.errorMessage ? `<br><small style="color:#7a1c1c">${esc(p.errorMessage)}</small>` : ''}</td>
+        </tr>`).join('') || '<tr><td colspan="6" class="meta">платежей пока нет</td></tr>'}
+      </table>`;
+    bindLogout();
+
+    const msgEl = app.querySelector('#clubMsg');
+    app.querySelector('#clubGrantForm').onsubmit = async ev => {
+      ev.preventDefault();
+      const tgId = Number(ev.target.tgId.value.trim());
+      const days = Number(ev.target.days.value);
+      if (!tgId) return;
+      msgEl.textContent = 'выдаю доступ…';
+      try {
+        const r = await clubReq('admin_grant', { method: 'POST', body: { telegramId: tgId, days } });
+        msgEl.textContent = r.notified ? `доступ выдан на ${days} дн., ссылки отправлены в бот` : `доступ выдан на ${days} дн. (юзер ещё не писал боту, ссылку можно скопировать из бота)`;
+        setTimeout(() => club(), 900);
+      } catch (err) { msgEl.textContent = ''; fail(err); }
+    };
+
+    app.querySelectorAll('[data-club-grant]').forEach(b => b.onclick = async () => {
+      const tgId = Number(b.dataset.clubGrant);
+      if (!confirm(`Продлить доступ пользователю ${tgId} на 30 дней?`)) return;
+      b.disabled = true;
+      try { await clubReq('admin_grant', { method: 'POST', body: { telegramId: tgId, days: 30 } }); await club(); }
+      catch (err) { b.disabled = false; fail(err); }
+    });
+
+    app.querySelectorAll('[data-club-revoke]').forEach(b => b.onclick = async () => {
+      const tgId = Number(b.dataset.clubRevoke);
+      if (!confirm(`Отозвать подписку у ${tgId} и удалить его из канала и чата?`)) return;
+      b.disabled = true;
+      try { await clubReq('admin_revoke', { method: 'POST', body: { telegramId: tgId } }); await club(); }
+      catch (err) { b.disabled = false; fail(err); }
+    });
+  }
+
   async function route() {
     if (!token) return login();
     const h = location.hash.replace(/^#/, '') || 'orders'; const [page, arg] = h.split('/');
-    try { if (page === 'orders') await orders(arg); else if (page === 'order') await order(arg); else if (page === 'products') await products(); else if (page === 'product') await product(arg); else if (page === 'articles') await articles(); else if (page === 'article') await article(arg); else if (page === 'book') await book(); else if (page === 'mail') await mail(); else if (page === 'clients') await clients(); else if (page === 'inbox') await inbox(); else if (page === 'letter') await letter(arg); else location.hash = '#orders'; }
+    try { if (page === 'orders') await orders(arg); else if (page === 'order') await order(arg); else if (page === 'products') await products(); else if (page === 'product') await product(arg); else if (page === 'articles') await articles(); else if (page === 'article') await article(arg); else if (page === 'book') await book(); else if (page === 'club') await club(); else if (page === 'mail') await mail(); else if (page === 'clients') await clients(); else if (page === 'inbox') await inbox(); else if (page === 'letter') await letter(arg); else location.hash = '#orders'; }
     catch (e) { fail(e); }
   }
   window.addEventListener('hashchange', route); route();
